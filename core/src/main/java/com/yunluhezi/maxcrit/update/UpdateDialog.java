@@ -18,7 +18,7 @@ import com.yunluhezi.maxcrit.util.Ui;
  */
 public class UpdateDialog {
 
-    public enum State { HIDDEN, NOTICE, DOWNLOAD, DONE, FAILED }
+    public enum State { HIDDEN, NOTICE, DOWNLOAD, DONE, FAILED, INFO }
 
     private State state = State.HIDDEN;
     private UpdateInfo info;
@@ -26,6 +26,7 @@ public class UpdateDialog {
     private float progress;
     private String statusText = "";
     private String failMessage = "";
+    private String infoMessage = "";
 
     // 布局
     private static final float W = 720f;
@@ -61,6 +62,13 @@ public class UpdateDialog {
         }
     }
 
+    /** 轻提示（已是最新 / 检查失败），仅一个关闭按钮。 */
+    public void showInfo(String message) {
+        this.state = State.INFO;
+        this.infoMessage = message;
+        layoutButtons();
+    }
+
     public boolean isVisible() {
         return state != State.HIDDEN;
     }
@@ -88,6 +96,10 @@ public class UpdateDialog {
         }
         if (state == State.FAILED) {
             if (btnOk.contains(px, py)) return 0;
+            return -1;
+        }
+        if (state == State.INFO) {
+            if (btnOk.contains(px, py)) return 1;
             return -1;
         }
         return -1;
@@ -128,7 +140,8 @@ public class UpdateDialog {
         font.setColor(0.95f, 0.85f, 1f, 1f);
         String title = state == State.DOWNLOAD ? "正在更新"
                 : state == State.DONE ? "安装准备完成"
-                : state == State.FAILED ? "更新失败" : "发现新版本";
+                : state == State.FAILED ? "更新失败"
+                : state == State.INFO ? "检查更新" : "发现新版本";
         font.draw(batch, title, x, y + H - 70f, W, Align.center, false);
         font.getData().setScale(1f);
 
@@ -178,6 +191,10 @@ public class UpdateDialog {
             font.setColor(1f, 0.6f, 0.55f, 1f);
             font.draw(batch, failMessage, x + 40f, y + 180f, W - 80f, Align.center, true);
             drawButton(batch, font, btnOk, "重试", true);
+        } else if (state == State.INFO) {
+            font.setColor(0.85f, 0.9f, 1f, 1f);
+            font.draw(batch, infoMessage, x + 40f, y + 180f, W - 80f, Align.center, true);
+            drawButton(batch, font, btnOk, "关 闭", true);
         }
 
         batch.setColor(com.badlogic.gdx.graphics.Color.WHITE);

@@ -26,25 +26,30 @@ public class MenuScreen extends BaseScreen {
     private final SaveManager save;
     private final UpdateDialog updateDialog = new UpdateDialog();
 
-    private Rectangle btnStart, btnTalent, btnBag, btnTower;
+    private Rectangle btnStart, btnTalent, btnBag, btnTower, btnCheckUpdate;
     private int hovered = -1;
+    /** 手动检查时才把「已是最新/失败」弹成提示框；进入时静默后台检查。 */
+    private boolean manualCheck = false;
 
     public MenuScreen(MaxCritGame game) {
         super(game);
         this.batch = new SpriteBatch();
         this.save = game.saveManager;
         layout();
-        checkUpdate();
+        checkUpdate(false);
     }
 
-    /** 后台检查统一更新器；有新版弹出更新框，不打断现有流程。 */
-    private void checkUpdate() {
+    /** 后台检查统一更新器；有新版弹出更新框。manual=true 时把最新/失败弹成轻提示。 */
+    private void checkUpdate(boolean manual) {
         if (game.updateChecker == null) return;
+        this.manualCheck = manual;
         game.updateChecker.check(new com.yunluhezi.maxcrit.update.UpdateChecker.Callback() {
             @Override public void onUpdateAvailable(UpdateInfo info) {
                 updateDialog.showUpdate(info);
             }
-            @Override public void onUpToDateOrUnavailable(String reason) { }
+            @Override public void onUpToDateOrUnavailable(String reason) {
+                if (manualCheck) updateDialog.showInfo(reason);
+            }
             @Override public void onDownloadProgress(float ratio, String state) {
                 updateDialog.onDownloadProgress(ratio, state);
             }
@@ -59,6 +64,8 @@ public class MenuScreen extends BaseScreen {
         btnTalent = new Rectangle(520, 160, 240, 68);
         btnBag = new Rectangle(300, 160, 200, 68);
         btnTower = new Rectangle(780, 160, 200, 68);
+        // 右上角手动检查更新
+        btnCheckUpdate = new Rectangle(1080, 30f, 170, 56f);
     }
 
     @Override
@@ -98,6 +105,7 @@ public class MenuScreen extends BaseScreen {
         drawButton(batch, btnTalent, "觉醒天赋", 1);
         drawButton(batch, btnBag, "神装背包", 2);
         drawButton(batch, btnTower, "无尽爬塔", 3);
+        drawButton(batch, btnCheckUpdate, "检查更新", 4);
 
         // 动态数据层
         SaveData d = save.data();
@@ -146,11 +154,12 @@ public class MenuScreen extends BaseScreen {
                     startDownload();
                 }
             }
-            // 强制更新时吃掉所有点击；非强制点稍后关闭弹窗
+            // 稍后 / INFO 关闭按钮关闭弹窗
             if (act == 1) updateDialog.hide();
             return true;
         }
 
+        if (btnCheckUpdate.contains(x, y)) { checkUpdate(true); return true; }
         if (btnStart.contains(x, y)) { startGame(); return true; }
         if (btnTalent.contains(x, y)) { game.setScreen(new TalentScreen(game)); return true; }
         if (btnBag.contains(x, y)) { game.setScreen(new BagScreen(game)); return true; }
