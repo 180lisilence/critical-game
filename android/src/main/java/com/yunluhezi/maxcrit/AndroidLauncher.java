@@ -88,6 +88,20 @@ public class AndroidLauncher extends AndroidApplication {
         hideSystemBars();
     }
 
+    /**
+     * 系统返回键统一转发给当前 Screen 的返回钩子。
+     * 消费（返回 true）则拦截默认退栈；未消费才走系统默认退出。
+     * 必须在 Activity 层同步处理：BACK 先于 gdx 异步输入队列触发，仅靠 keyDown 拦不住。
+     */
+    @Override
+    public void onBackPressed() {
+        if (game != null && game.getScreen() instanceof com.yunluhezi.maxcrit.screen.BaseScreen) {
+            boolean consumed = ((com.yunluhezi.maxcrit.screen.BaseScreen) game.getScreen()).onBackPressed();
+            if (consumed) return;
+        }
+        super.onBackPressed();
+    }
+
     private void hideSystemBars() {
         try {
             View decor = getWindow().getDecorView();

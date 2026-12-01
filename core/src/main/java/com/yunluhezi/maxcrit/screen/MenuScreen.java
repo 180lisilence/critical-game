@@ -30,6 +30,9 @@ public class MenuScreen extends BaseScreen {
     private int hovered = -1;
     /** 手动检查时才把「已是最新/失败」弹成提示框；进入时静默后台检查。 */
     private boolean manualCheck = false;
+    /** 返回键二次确认退出：第一次按置位并计时，窗口内再按才真正退出。 */
+    private boolean backConfirm = false;
+    private float backConfirmTimer = 0f;
 
     public MenuScreen(MaxCritGame game) {
         super(game);
@@ -131,6 +134,16 @@ public class MenuScreen extends BaseScreen {
         // 更新弹窗盖在最上层
         updateDialog.render(batch, game.assets.font);
 
+        // 二次确认退出提示
+        if (backConfirm) {
+            backConfirmTimer -= delta;
+            if (backConfirmTimer <= 0f) backConfirm = false;
+            game.assets.font.getData().setScale(1.4f);
+            game.assets.font.setColor(1f, 0.9f, 0.6f, 1f);
+            game.assets.font.draw(batch, "再按一次返回键退出游戏", 0, 90f, 1280, Align.center, false);
+            game.assets.font.getData().setScale(1f);
+        }
+
         batch.end();
     }
 
@@ -145,6 +158,27 @@ public class MenuScreen extends BaseScreen {
         game.assets.font.getData().setScale(1.6f);
         game.assets.font.draw(batch, text, r.x, r.y + r.height / 2f - 8f, r.width, Align.center, false);
         game.assets.font.getData().setScale(1f);
+    }
+
+    @Override
+    public boolean onBackPressed() {
+        // 更新弹窗可见时优先处理弹窗
+        if (updateDialog.isVisible()) {
+            UpdateDialog.State st = updateDialog.getState();
+            boolean closable = st == UpdateDialog.State.INFO || st == UpdateDialog.State.FAILED
+                    || (st == UpdateDialog.State.NOTICE && !updateDialog.isForce());
+            // 下载中 / 安装完成 / 强制更新：返回键不允许关闭
+            if (closable) updateDialog.hide();
+            return true;
+        }
+        // 主菜单二次确认退出
+        if (backConfirm) {
+            Gdx.app.exit();
+            return true;
+        }
+        backConfirm = true;
+        backConfirmTimer = 2f;
+        return true;
     }
 
     @Override

@@ -167,6 +167,13 @@ public class BagScreen extends BaseScreen {
     }
 
     @Override
+    public boolean onBackPressed() {
+        game.saveManager.save();
+        game.setScreen(new MenuScreen(game));
+        return true;
+    }
+
+    @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
