@@ -2,6 +2,13 @@ plugins {
     id 'com.android.application'
 }
 
+// 读取本机私有签名配置（signing.properties 已 gitignore，不入库）
+def signingPropsFile = rootProject.file('signing.properties')
+def signingProps = new Properties()
+if (signingPropsFile.exists()) {
+    signingProps.load(new FileInputStream(signingPropsFile))
+}
+
 android {
     namespace 'com.yunluhezi.maxcrit'
     compileSdk 34
@@ -34,10 +41,19 @@ android {
         }
     }
 
+    signingConfigs {
+        release {
+            storeFile rootProject.file(signingProps.getProperty('MAXCRIT_STORE_FILE', 'android/keystore/maxcrit-release.jks'))
+            storePassword signingProps.getProperty('MAXCRIT_STORE_PASSWORD', '')
+            keyAlias signingProps.getProperty('MAXCRIT_KEY_ALIAS', 'maxcrit')
+            keyPassword signingProps.getProperty('MAXCRIT_KEY_PASSWORD', '')
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 
