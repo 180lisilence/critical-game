@@ -12,15 +12,16 @@ E:\重生之满级暴击\
 │       ├── core/        MaxCritGame 主类、PlatformBridge 平台桥
 │       ├── asset/       GameAssets 资源管理
 │       ├── config/      ConfigHub + SkillDef/MonsterDef/EquipDef/TalentDef/StageDef
-│       ├── save/        SaveManager（CRC 校验存档）、MetaProgress（养成→面板换算）
+│       ├── save/        SaveManager（CRC 校验存档）、MetaProgress（养成→面板换算）、AchievementSystem（成就/装备解锁判定）
+│       ├── update/      UpdateChecker / UpdateDialog / UpdateBridge（统一更新器客户端）
 │       ├── battle/      BattleWorld 战斗核心
 │       │   ├── entity/  玩家 / 怪物 / 子弹 / 经验球 / 召唤物
 │       │   ├── wave/    WaveManager 波次与难度膨胀
 │       │   ├── skill/   SkillSystem 三选一抽取
 │       │   ├── damage/  DamageCalculator 满级暴击乘区
 │       │   └── pool/    Pools 对象池
-│       ├── ui/          Hud、VirtualJoystick、SkillChoiceDialog
-│       ├── screen/      Menu / Game / Talent / Bag
+│       ├── ui/          Hud、VirtualJoystick、SkillChoiceDialog、TutorialGuide（新手引导）
+│       ├── screen/      Menu / Game / Tower / Talent / Bag / Achievement
 │       └── util/        Ui（白纹理/圆形/坐标换算）、Colors
 ├── android/         Android 启动器（applicationId: com.yunluhezi.maxcrit）
 ├── desktop/         Windows 启动器（lwjgl3）
@@ -28,7 +29,7 @@ E:\重生之满级暴击\
 │   ├── textures/icons/  41 个图标/立绘/特效（512px PNG8）
 │   ├── textures/ui/     79 张 UI 成品底板（1280×720 JPG）
 │   ├── ui/font/         deskhan.fnt + deskhan.png（中文 BitmapFont）
-│   ├── config/          skill / monster / equip / talent 四张 JSON 表
+│   ├── config/          skill / monster / equip / talent / achievement / unlock 六张 JSON 表
 │   └── sound/           音效（放入 wav 即可自动加载）
 ├── libs/            本地离线依赖（gdx 1.12.1 全家桶）
 ├── tools/
@@ -38,8 +39,9 @@ E:\重生之满级暴击\
 
 ## 二、构建命令
 
+工程实际目录：`E:\new-address\重生之满级暴击3`。
+
 ```bash
-cd E:/重生之满级暴击
 export JAVA_HOME="D:/TOOL/jdk"
 export ANDROID_HOME="D:/Android/Sdk"
 export ANDROID_SDK_ROOT="D:/Android/Sdk"
@@ -48,12 +50,19 @@ export ANDROID_SDK_ROOT="D:/Android/Sdk"
 E:/tool/gradle-8.9/bin/gradle.bat :android:assembleDebug
 # 产物：android/build/outputs/apk/debug/android-debug.apk
 
+# Android 正式包（自有证书签名，口令走本地 signing.properties，已 gitignore）
+E:/tool/gradle-8.9/bin/gradle.bat :android:assembleRelease
+# 产物：android/build/outputs/apk/release/android-release.apk
+
 # Windows 桌面版
 E:/tool/gradle-8.9/bin/gradle.bat :desktop:run
 
 # 资源重建（改了 sucai/ 之后执行）
-"C:/Users/19513/.workbuddy/binaries/python/versions/3.13.12/python.exe" tools/build_assets.py
+python tools/build_assets.py
 ```
+
+> Gradle 用离线 `--no-daemon`；工程路径含中文，`gradle.properties` 已设 `android.overridePathCheck=true`。
+> 发版：升 `android/build.gradle` 的 versionCode/versionName → 出 release 包 → 投递更新器 `/www/wwwroot/updater/inbox/`（命名 `编号_包名_code_版本.apk`，只增不删）→ 归档到 GitHub Release。当前市场编号 3，包名 `com.yunluhezi.maxcrit`。
 
 > 工程路径含中文，AGP 默认会拒绝；`gradle.properties` 里已设 `android.overridePathCheck=true`。
 
@@ -113,7 +122,8 @@ E:/tool/gradle-8.9/bin/gradle.bat :desktop:run
 
 ## 六、已知限制
 
-- 无尽爬塔与联机模式尚未实现（`network` 包预留空目录），GameScreen 目前只有裂隙闯关。
+- 联机模式尚未实现（`network` 包预留空目录）；无尽爬塔已在 `TowerScreen` 实现并接入成就/解锁结算。
+- 成就（8 条）与装备解锁规则（7 条）由 `assets/config/achievement.json`、`unlock.json` 配置驱动，首局新手引导由 `TutorialGuide` 驱动并落盘 `tutorialSeen`。
 - 符文系统只有接口与 UI 提示，镶嵌逻辑未做。
 - 屏幕外怪物休眠只做了标记位，实际剔除逻辑在 `BattleWorld.cleanup()` 里未启用。
 - UI 底板未做九宫格切分，当前整图拉伸，移动端高分屏下边缘可能略糊。

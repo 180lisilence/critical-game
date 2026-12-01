@@ -92,7 +92,14 @@ public class SaveManager {
             }
             // 关键：payload 必须用与写入时完全相同的规则重建，才能保证 CRC 一致
             String payload = encodeData(dv);
-            if (!crc.isEmpty() && !crc.equals(crc32(payload))) {
+            boolean crcOk = crc.isEmpty() || crc.equals(crc32(payload));
+            if (!crcOk) {
+                // 兼容升级前旧档：旧格式 payload 不含 totalRuns/achievements/tutorialSeen，
+                // 用旧格式串再比对一次；匹配则视为合法旧档，解码后按新格式重算 CRC 落盘。
+                String legacy = encodeDataLegacy(dv);
+                crcOk = crc.equals(crc32(legacy));
+            }
+            if (!crcOk) {
                 platform.log("save crc mismatch, resetting（存档被判定为篡改）");
                 data = new SaveData();
                 applyDefaults();
@@ -186,6 +193,28 @@ public class SaveManager {
         sb.append(",\"totalRuns\":").append(v.getInt("totalRuns", 0));
         sb.append(",\"achievements\":").append(strArray(v.get("achievements")));
         sb.append(",\"tutorialSeen\":").append(v.getBoolean("tutorialSeen", false));
+        sb.append('}');
+        return sb.toString();
+    }
+
+    /** 旧格式（升级前）payload 重建：不含 totalRuns/achievements/tutorialSeen，仅供旧档 CRC 兼容校验。 */
+    private static String encodeDataLegacy(JsonValue v) {
+        StringBuilder sb = new StringBuilder(256);
+        sb.append('{');
+        sb.append("\"echoMarks\":").append(v.getInt("echoMarks", 0));
+        sb.append(",\"unlockedEquips\":").append(strArray(v.get("unlockedEquips")));
+        sb.append(",\"equipped\":").append(strMap(v.get("equipped")));
+        sb.append(",\"runes\":").append(runeMap(v.get("runes")));
+        sb.append(",\"talents\":").append(strArray(v.get("talents")));
+        sb.append(",\"talentPoints\":").append(v.getInt("talentPoints", 3));
+        sb.append(",\"clearedStages\":").append(strArray(v.get("clearedStages")));
+        sb.append(",\"maxTowerFloor\":").append(v.getInt("maxTowerFloor", 0));
+        sb.append(",\"biggestCrit\":").append(v.getFloat("biggestCrit", 0f));
+        sb.append(",\"biggestDamage\":").append(v.getFloat("biggestDamage", 0f));
+        sb.append(",\"unlockedModes\":").append(strArray(v.get("unlockedModes")));
+        sb.append(",\"sfxVolume\":").append(v.getFloat("sfxVolume", 1f));
+        sb.append(",\"bgmVolume\":").append(v.getFloat("bgmVolume", 0.6f));
+        sb.append(",\"lastStage\":\"").append(escape(v.getString("lastStage", "st_void"))).append('"');
         sb.append('}');
         return sb.toString();
     }
