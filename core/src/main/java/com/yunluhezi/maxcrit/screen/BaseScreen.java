@@ -1,6 +1,7 @@
 package com.yunluhezi.maxcrit.screen;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
@@ -34,6 +35,24 @@ public abstract class BaseScreen extends InputAdapter implements Screen {
 
     public InputMultiplexer multiplexer() {
         return new InputMultiplexer(this);
+    }
+
+    /**
+     * 桌面 Esc 走输入处理器拦截。
+     * Android 物理 BACK 由 {@code AndroidLauncher.onBackPressed()} 同步转发到
+     * {@link #onBackPressed()}（系统返回键先于 gdx 异步队列触发，不能只靠 keyDown）。
+     */
+    @Override
+    public boolean keyDown(int keycode) {
+        if (keycode == Keys.ESCAPE) {
+            return onBackPressed();
+        }
+        return super.keyDown(keycode);
+    }
+
+    /** 返回键钩子：true=已消费（拦截默认退出）；false=未处理，交后端默认行为。 */
+    public boolean onBackPressed() {
+        return false;
     }
 
     @Override

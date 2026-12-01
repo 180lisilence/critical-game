@@ -18,6 +18,7 @@ import com.yunluhezi.maxcrit.core.MaxCritGame;
 import com.yunluhezi.maxcrit.util.Ui;
 import com.yunluhezi.maxcrit.save.MetaProgress;
 import com.yunluhezi.maxcrit.ui.Hud;
+import com.yunluhezi.maxcrit.ui.PauseMenuDialog;
 import com.yunluhezi.maxcrit.ui.SkillChoiceDialog;
 import com.yunluhezi.maxcrit.ui.VirtualJoystick;
 import com.yunluhezi.maxcrit.util.Colors;
@@ -36,10 +37,13 @@ public class GameScreen extends BaseScreen {
     private final SkillChoiceDialog skillDialog = new SkillChoiceDialog();
     private final Hud hud = new Hud();
     private final com.yunluhezi.maxcrit.ui.TutorialGuide tutorial;
+    private PauseMenuDialog pauseMenu;
 
     private final String mode;
     private boolean showingResult = false;
     private boolean resultWin = false;
+    /** 打开暂停面板前世界是否在运行；关闭面板时据此决定是否恢复。 */
+    private boolean resumeWorldOnClose = false;
     private final Rectangle btnBack = new Rectangle(570, 150, 140, 64);
 
     /** 摄像机跟随玩家。 */
@@ -65,7 +69,33 @@ public class GameScreen extends BaseScreen {
         joystick = new VirtualJoystick(150f, 180f);
         this.tutorial = new com.yunluhezi.maxcrit.ui.TutorialGuide(
                 !game.saveManager.data().tutorialSeen);
+        pauseMenu = new PauseMenuDialog(game.saveManager.data(),
+                this::togglePause, this::quitToMenu, this::onVolumeChanged);
         Gdx.input.setInputProcessor(this);
+    }
+
+    /** 打开 / 关闭暂停面板；记录进入前的世界暂停态，避免覆盖技能弹窗的暂停。 */
+    private void togglePause() {
+        if (pauseMenu.visible) {
+            pauseMenu.hide();
+            if (resumeWorldOnClose) world.paused = false;
+        } else {
+            resumeWorldOnClose = !world.paused;
+            world.paused = true;
+            pauseMenu.show();
+        }
+    }
+
+    /** 退出本局：落盘后回主菜单。 */
+    private void quitToMenu() {
+        game.saveManager.save();
+        game.setScreen(new MenuScreen(game));
+    }
+
+    /** 面板内音量调节回调：实时应用 BGM 音量并落盘。 */
+    private void onVolumeChanged() {
+        game.assets.applyBgmVolume(game.saveManager.data().bgmVolume);
+        game.saveManager.save();
     }
 
     private void openSkillChoice() {
@@ -73,6 +103,22 @@ public class GameScreen extends BaseScreen {
         if (three.isEmpty()) return;
         world.paused = true;
         skillDialog.show(three);
+    }
+
+    @Override
+    public boolean onBackPressed() {
+        // 技能三选一必须先选择：返回键不关闭、不退出，避免世界卡在暂停态
+        if (skillDialog.visible) return true;
+        // 结算页：返回主菜单（等价屏幕内返回按钮）
+        if (showingResult) {
+            game.setScreen(new MenuScreen(game));
+            return true;
+        }
+        // 新手引导进行中：吞掉返回键，避免误触退出
+        if (tutorial.active) return true;
+        // 对局中：弹出暂停 / 设置面板
+        togglePause();
+        return true;
     }
 
     private void onGameOver() {
@@ -132,6 +178,7 @@ public class GameScreen extends BaseScreen {
         }
         skillDialog.render(batch, game.assets.font, game.assets);
         if (showingResult) drawResult();
+        pauseMenu.render(batch, game.assets.font);
         batch.end();
     }
 
@@ -270,6 +317,12 @@ public class GameScreen extends BaseScreen {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
+        if (pauseMenu.visible) {
+            int act = pauseMenu.touchDown(x, y);
+            if (act == PauseMenuDialog.ACT_RESUME) togglePause();
+            else if (act == PauseMenuDialog.ACT_QUIT) quitToMenu();
+            return true;
+        }
         if (tutorial.active) {
             tutorial.onTap();
             if (tutorial.isFinished()) {
@@ -296,6 +349,7 @@ public class GameScreen extends BaseScreen {
     public boolean touchDragged(int screenX, int screenY, int pointer) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
+        if (pauseMenu.visible) return true;
         if (skillDialog.visible) return true;
         joystick.touchDrag(pointer, x, y);
         return true;
@@ -305,6 +359,7 @@ public class GameScreen extends BaseScreen {
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
+        if (pauseMenu.visible) return true;
         if (skillDialog.visible) {
             int idx = skillDialog.touchUp(x, y);
             if (idx >= 0) {

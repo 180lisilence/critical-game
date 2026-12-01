@@ -205,6 +205,13 @@ public class GameAssets {
         currentMusicPlayingName = name;
     }
 
+    /** 实时调整当前正在播放的 BGM 音量（无播放时忽略）。 */
+    public void applyBgmVolume(float volume) {
+        if (currentMusic != null) {
+            currentMusic.setVolume(Math.max(0f, Math.min(1f, volume)));
+        }
+    }
+
     public void stopMusic() {
         if (currentMusic != null) {
             currentMusic.stop();

@@ -15,6 +15,7 @@ import com.yunluhezi.maxcrit.battle.entity.Summon;
 import com.yunluhezi.maxcrit.core.MaxCritGame;
 import com.yunluhezi.maxcrit.save.MetaProgress;
 import com.yunluhezi.maxcrit.ui.Hud;
+import com.yunluhezi.maxcrit.ui.PauseMenuDialog;
 import com.yunluhezi.maxcrit.ui.SkillChoiceDialog;
 import com.yunluhezi.maxcrit.ui.VirtualJoystick;
 import com.yunluhezi.maxcrit.util.Colors;
@@ -38,6 +39,9 @@ public class TowerScreen extends BaseScreen {
     private int floor = 1;
     private float camX, camY;
     private boolean showingResult = false;
+    private PauseMenuDialog pauseMenu;
+    /** 打开暂停面板前世界是否在运行；关闭面板时据此决定是否恢复。 */
+    private boolean resumeWorldOnClose = false;
     private final Rectangle btnBack = new Rectangle(570, 150, 140, 64);
     /** 本局最大单次暴击伤害。 */
     private float biggestHit = 0f;
@@ -56,7 +60,47 @@ public class TowerScreen extends BaseScreen {
         world.onGameOver = this::onGameOver;
 
         joystick = new VirtualJoystick(150f, 180f);
+        pauseMenu = new PauseMenuDialog(game.saveManager.data(),
+                this::togglePause, this::quitToMenu, this::onVolumeChanged);
         Gdx.input.setInputProcessor(this);
+    }
+
+    /** 打开 / 关闭暂停面板；记录进入前的世界暂停态，避免覆盖技能弹窗的暂停。 */
+    private void togglePause() {
+        if (pauseMenu.visible) {
+            pauseMenu.hide();
+            if (resumeWorldOnClose) world.paused = false;
+        } else {
+            resumeWorldOnClose = !world.paused;
+            world.paused = true;
+            pauseMenu.show();
+        }
+    }
+
+    /** 退出本局：落盘后回主菜单。 */
+    private void quitToMenu() {
+        game.saveManager.save();
+        game.setScreen(new MenuScreen(game));
+    }
+
+    /** 面板内音量调节回调：实时应用 BGM 音量并落盘。 */
+    private void onVolumeChanged() {
+        game.assets.applyBgmVolume(game.saveManager.data().bgmVolume);
+        game.saveManager.save();
+    }
+
+    @Override
+    public boolean onBackPressed() {
+        // 技能三选一必须先选择：返回键不关闭、不退出
+        if (skillDialog.visible) return true;
+        // 结算页：返回主菜单
+        if (showingResult) {
+            game.setScreen(new MenuScreen(game));
+            return true;
+        }
+        // 对局中：弹出暂停 / 设置面板
+        togglePause();
+        return true;
     }
 
     private void openSkillChoice() {
@@ -112,6 +156,7 @@ public class TowerScreen extends BaseScreen {
         }
         skillDialog.render(batch, game.assets.font, game.assets);
         if (showingResult) drawResult();
+        pauseMenu.render(batch, game.assets.font);
         batch.end();
     }
 
@@ -224,6 +269,12 @@ public class TowerScreen extends BaseScreen {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
+        if (pauseMenu.visible) {
+            int act = pauseMenu.touchDown(x, y);
+            if (act == PauseMenuDialog.ACT_RESUME) togglePause();
+            else if (act == PauseMenuDialog.ACT_QUIT) quitToMenu();
+            return true;
+        }
         if (skillDialog.visible) {
             skillDialog.touchDown(x, y);
             return true;
@@ -238,6 +289,7 @@ public class TowerScreen extends BaseScreen {
 
     @Override
     public boolean touchDragged(int screenX, int screenY, int pointer) {
+        if (pauseMenu.visible) return true;
         if (skillDialog.visible) return true;
         joystick.touchDrag(pointer, Ui.toWorldX(uiVp, screenX), Ui.toWorldY(uiVp, screenY));
         return true;
@@ -247,6 +299,7 @@ public class TowerScreen extends BaseScreen {
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
+        if (pauseMenu.visible) return true;
         if (skillDialog.visible) {
             int idx = skillDialog.touchUp(x, y);
             if (idx >= 0) {
