@@ -3,12 +3,14 @@ package com.yunluhezi.maxcrit.screen;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 import com.yunluhezi.maxcrit.config.TalentDef;
 import com.yunluhezi.maxcrit.core.MaxCritGame;
-import com.yunluhezi.maxcrit.util.Ui;
+import com.yunluhezi.maxcrit.ui.UiKit;
 import com.yunluhezi.maxcrit.util.Colors;
+import com.yunluhezi.maxcrit.util.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,9 +20,22 @@ public class TalentScreen extends BaseScreen {
 
     private final SpriteBatch batch;
     private final List<TalentDef> defs = new ArrayList<>();
-    private final List<Rectangle> boxes = new ArrayList<>();
-    private final Rectangle btnBack = new Rectangle(30, 30, 120, 56);
-    private int hovered = -1;
+
+    private static final String[] BRANCHES = {"kill", "endless", "bless"};
+    private static final String[] BRANCH_NAMES = {"瞬 杀", "永 续", "神 佑"};
+    private static final float[] COL_CX = {240f, 640f, 1040f};
+    private static final float[] TIER_Y = {424f, 284f, 144f};
+    private static final float CARD_W = 300f, CARD_H = 136f;
+
+    private final TalentDef[][] cards = new TalentDef[3][3];
+    private final Rectangle[][] boxes = new Rectangle[3][3];
+
+    private final Rectangle btnBack = new Rectangle(30, 30, 120, 52);
+    private final Rectangle btnContinue = new Rectangle(930, 30, 320, 84);
+    private final Rectangle btnActivate = new Rectangle(720, 40, 160, 52);
+
+    /** 当前选中查看详情的天赋；null 表示未选。 */
+    private TalentDef selected = null;
 
     public TalentScreen(MaxCritGame game) {
         super(game);
@@ -31,19 +46,36 @@ public class TalentScreen extends BaseScreen {
     }
 
     private void layout() {
-        boxes.clear();
-        // 三系分列
-        String[] branches = {"kill", "endless", "bless"};
-        for (int b = 0; b < branches.length; b++) {
-            float cx = 240f + b * 400f;
-            int tier = 0;
-            for (TalentDef t : defs) {
-                if (!t.branch.equals(branches[b])) continue;
-                float y = 520f - tier * 170f;
-                boxes.add(new Rectangle(cx - 110f, y - 60f, 220f, 120f));
-                tier++;
+        for (int b = 0; b < 3; b++) {
+            for (int t = 0; t < 3; t++) {
+                cards[b][t] = null;
+                boxes[b][t] = new Rectangle(COL_CX[b] - CARD_W / 2f, TIER_Y[t], CARD_W, CARD_H);
             }
         }
+        for (TalentDef t : defs) {
+            int b = branchIndex(t.branch);
+            int tier = t.tier - 1;
+            if (b < 0 || tier < 0 || tier > 2) continue;
+            cards[b][tier] = t;
+        }
+    }
+
+    private int branchIndex(String branch) {
+        for (int i = 0; i < BRANCHES.length; i++) if (BRANCHES[i].equals(branch)) return i;
+        return -1;
+    }
+
+    private boolean owned(TalentDef t) {
+        return game.saveManager.data().talents.contains(t.id, false);
+    }
+
+    private boolean parentOk(TalentDef t) {
+        if (t.parent == null) return true;
+        return game.saveManager.data().talents.contains(t.parent, false);
+    }
+
+    private boolean canBuy(TalentDef t) {
+        return !owned(t) && game.saveManager.data().talentPoints >= t.cost && parentOk(t);
     }
 
     @Override
@@ -51,8 +83,7 @@ public class TalentScreen extends BaseScreen {
         batch.setProjectionMatrix(uiVp.getCamera().combined);
         batch.begin();
 
-        // 背景
-        com.badlogic.gdx.graphics.g2d.TextureRegion bg = game.assets.region("ui_screen_038");
+        TextureRegion bg = game.assets.region("ui_screen_038");
         if (bg != null) {
             batch.setColor(1f, 1f, 1f, 1f);
             batch.draw(bg, 0, 0, 1280, 720);
@@ -61,65 +92,107 @@ public class TalentScreen extends BaseScreen {
             Ui.rect(batch, 0, 0, 1280, 720);
         }
 
-        game.assets.font.getData().setScale(2.4f);
-        game.assets.font.setColor(0.95f, 0.85f, 1f, 1f);
-        game.assets.font.draw(batch, "觉 醒 天 赋", 0, 660, 1280, Align.center, false);
-        game.assets.font.getData().setScale(1f);
+        // 大标题
+        UiKit.drawLabel(batch, game.assets.font, "觉 醒 天 赋", 0, 664, 1280,
+                Align.center, UiKit.FS_BIG, UiKit.TEXT_LIGHT, true);
 
-        // 剩余天赋点
-        game.assets.font.setColor(1f, 0.85f, 0.45f, 1f);
-        game.assets.font.draw(batch, "可用天赋点: " + game.saveManager.data().talentPoints, 40f, 700f);
+        // 点数发光徽章（左上）
+        UiKit.panel(batch, 30, 656, 210, 48, UiKit.GOLD_SOFT);
+        UiKit.text(batch, game.assets.font, "天赋点  " + game.saveManager.data().talentPoints,
+                46, 672, 180, Align.left, UiKit.FS_BODY, UiKit.GOLD);
 
         // 分支标题
-        String[] bn = {"瞬 杀", "永 续", "神 佑"};
         for (int b = 0; b < 3; b++) {
-            game.assets.font.setColor(0.8f, 0.6f, 1f, 1f);
-            game.assets.font.draw(batch, bn[b], 0, 620f, 240f + b * 400f, Align.center, false);
+            UiKit.text(batch, game.assets.font, BRANCH_NAMES[b], COL_CX[b] - 130, 596, 260,
+                    Align.center, UiKit.FS_BODY, UiKit.PURPLE);
         }
 
-        int idx = 0;
+        // 天赋卡片
         for (int b = 0; b < 3; b++) {
-            for (TalentDef t : defs) {
-                if (t.tier != b + 1) continue;
-                if (!t.branch.equals(new String[]{"kill", "endless", "bless"}[b])) continue;
-                Rectangle r = boxes.get(idx++);
-                boolean owned = game.saveManager.data().talents.contains(t.id, false);
-                boolean canBuy = game.saveManager.data().talentPoints >= t.cost
-                        && parentOk(t) && !owned;
-
-                batch.setColor(Colors.pick(owned,
-                        Colors.of(0.2f, 0.35f, 0.18f, 0.92f),
-                        Colors.pick(canBuy, Colors.of(0.18f, 0.11f, 0.32f, 0.92f),
-                                Colors.of(0.10f, 0.08f, 0.14f, 0.85f))));
-                Ui.rect(batch, r.x, r.y, r.width, r.height);
-                batch.setColor(Colors.pick(canBuy, Colors.of(1f, 0.85f, 0.4f, 1f), Colors.of(0.5f, 0.4f, 0.7f, 0.8f)));
-                Ui.rect(batch, r.x, r.y, r.width, 3f);
-                Ui.rect(batch, r.x, r.y + r.height - 3f, r.width, 3f);
-                Ui.rect(batch, r.x, r.y, 3f, r.height);
-                Ui.rect(batch, r.x + r.width - 3f, r.y, 3f, r.height);
-
-                game.assets.font.setColor(Colors.pick(owned, Colors.of(0.6f, 1f, 0.6f, 1f), Colors.of(1f, 0.92f, 0.75f, 1f)));
-                game.assets.font.draw(batch, t.name, r.x, r.y + r.height - 34f, r.width, Align.center, false);
-                game.assets.font.setColor(0.85f, 0.85f, 0.95f, 1f);
-                game.assets.font.draw(batch, t.desc, r.x + 10f, r.y + 30f, r.width - 20f, Align.center, true);
-                game.assets.font.setColor(0.7f, 0.6f, 1f, 1f);
-                game.assets.font.draw(batch, (owned ? "已激活" : "天赋点 " + t.cost),
-                        r.x, r.y + 8f, r.width, Align.center, false);
+            for (int t = 0; t < 3; t++) {
+                TalentDef def = cards[b][t];
+                if (def == null) continue;
+                renderCard(boxes[b][t], def, def == selected);
             }
         }
 
-        // 返回
-        batch.setColor(0.16f, 0.09f, 0.30f, 0.9f);
-        Ui.rect(batch, btnBack.x, btnBack.y, btnBack.width, btnBack.height);
-        game.assets.font.setColor(1f, 0.92f, 0.75f, 1f);
-        game.assets.font.draw(batch, "返 回", btnBack.x, btnBack.y + 20f, btnBack.width, Align.center, false);
+        renderDetailPanel();
+
+        // 返回 / 继续冒险
+        UiKit.chip(batch, btnBack, "返 回", game.assets.font, false);
+        UiKit.button(batch, btnContinue, "继续冒险", game.assets.font, true, false);
 
         batch.end();
     }
 
-    private boolean parentOk(TalentDef t) {
-        if (t.parent == null) return true;
-        return game.saveManager.data().talents.contains(t.parent, false);
+    private void renderCard(Rectangle r, TalentDef t, boolean isSelected) {
+        boolean own = owned(t);
+        boolean buy = canBuy(t);
+
+        Color border;
+        Color fill;
+        if (own) {
+            border = new Color(0.5f, 0.9f, 0.55f, 0.9f);
+            fill = new Color(0.16f, 0.30f, 0.16f, 0.82f);
+        } else if (buy) {
+            border = isSelected ? UiKit.GOLD : UiKit.GOLD_SOFT;
+            fill = new Color(0.20f, 0.12f, 0.34f, 0.85f);
+        } else {
+            border = new Color(0.45f, 0.40f, 0.58f, 0.6f);
+            fill = new Color(0.09f, 0.07f, 0.13f, 0.78f);
+        }
+
+        batch.setColor(fill);
+        Ui.rect(batch, r.x, r.y, r.width, r.height);
+        batch.setColor(border);
+        float th = 3f;
+        Ui.rect(batch, r.x, r.y, r.width, th);
+        Ui.rect(batch, r.x, r.y + r.height - th, r.width, th);
+        Ui.rect(batch, r.x, r.y, th, r.height);
+        Ui.rect(batch, r.x + r.width - th, r.y, th, r.height);
+
+        // 名称
+        Color nameColor = own ? new Color(0.65f, 1f, 0.65f, 1f)
+                : buy ? UiKit.GOLD : UiKit.TEXT_DIM;
+        UiKit.drawLabel(batch, game.assets.font, t.name, r.x, r.y + r.height - 30, r.width,
+                Align.center, UiKit.FS_BODY, nameColor, true);
+        // 效果（单行短文案）
+        UiKit.text(batch, game.assets.font, t.desc, r.x + 12, r.y + 64, r.width - 24,
+                Align.center, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
+        // 状态 / 费用
+        String status = own ? "已激活" : ("天赋点 " + t.cost);
+        UiKit.text(batch, game.assets.font, status, r.x, r.y + 12, r.width,
+                Align.center, UiKit.FS_SMALL, buy ? UiKit.GOLD_SOFT : UiKit.TEXT_DIM);
+    }
+
+    /** 底部固定详情面板：选中天赋的完整信息 + 激活按钮。 */
+    private void renderDetailPanel() {
+        UiKit.panelSolid(batch, 140, 26, 760, 92, UiKit.PURPLE_SOFT);
+
+        if (selected == null) {
+            UiKit.text(batch, game.assets.font, "点击上方天赋节点查看详情", 160, 62, 720,
+                    Align.left, UiKit.FS_BODY, UiKit.TEXT_DIM);
+            return;
+        }
+
+        boolean own = owned(selected);
+        boolean buy = canBuy(selected);
+
+        UiKit.drawLabel(batch, game.assets.font, selected.name, 160, 86, 300,
+                Align.left, UiKit.FS_BIG, own ? new Color(0.65f, 1f, 0.65f, 1f) : UiKit.GOLD, true);
+        UiKit.text(batch, game.assets.font, selected.desc, 160, 56, 520,
+                Align.left, UiKit.FS_BODY, UiKit.TEXT_LIGHT);
+
+        String state;
+        if (own) state = "已激活";
+        else if (buy) state = "消耗 " + selected.cost + " 天赋点";
+        else if (!parentOk(selected)) state = "需先激活前置天赋";
+        else state = "天赋点不足";
+        UiKit.text(batch, game.assets.font, state, 160, 34, 520,
+                Align.left, UiKit.FS_SMALL, buy ? UiKit.GOLD : UiKit.TEXT_DIM);
+
+        // 激活按钮：仅可购买时高亮可点
+        UiKit.button(batch, btnActivate, own ? "已激活" : "激 活", game.assets.font, buy, buy);
     }
 
     @Override
@@ -133,22 +206,31 @@ public class TalentScreen extends BaseScreen {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
-        if (btnBack.contains(x, y)) {
+
+        if (btnBack.contains(x, y) || btnContinue.contains(x, y)) {
             game.saveManager.save();
             game.setScreen(new MenuScreen(game));
             return true;
         }
-        int i = 0;
+
+        // 详情面板激活按钮
+        if (selected != null && btnActivate.contains(x, y) && canBuy(selected)) {
+            game.saveManager.data().talentPoints -= selected.cost;
+            game.saveManager.data().talents.add(selected.id);
+            game.saveManager.save();
+            return true;
+        }
+
+        // 卡片选中 / 可购买直接激活
         for (int b = 0; b < 3; b++) {
-            for (TalentDef t : defs) {
-                if (t.tier != b + 1) continue;
-                if (!t.branch.equals(new String[]{"kill", "endless", "bless"}[b])) continue;
-                Rectangle r = boxes.get(i++);
-                if (r.contains(x, y)) {
-                    if (!game.saveManager.data().talents.contains(t.id, false)
-                            && game.saveManager.data().talentPoints >= t.cost && parentOk(t)) {
-                        game.saveManager.data().talentPoints -= t.cost;
-                        game.saveManager.data().talents.add(t.id);
+            for (int t = 0; t < 3; t++) {
+                TalentDef def = cards[b][t];
+                if (def == null) continue;
+                if (boxes[b][t].contains(x, y)) {
+                    selected = def;
+                    if (canBuy(def)) {
+                        game.saveManager.data().talentPoints -= def.cost;
+                        game.saveManager.data().talents.add(def.id);
                         game.saveManager.save();
                     }
                     return true;

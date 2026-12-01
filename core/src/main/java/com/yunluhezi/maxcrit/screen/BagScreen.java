@@ -8,26 +8,31 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 import com.yunluhezi.maxcrit.config.EquipDef;
 import com.yunluhezi.maxcrit.core.MaxCritGame;
-import com.yunluhezi.maxcrit.util.Ui;
 import com.yunluhezi.maxcrit.save.MetaProgress;
-import com.yunluhezi.maxcrit.util.Colors;
+import com.yunluhezi.maxcrit.ui.UiKit;
+import com.yunluhezi.maxcrit.util.Ui;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 神装背包：6 部位穿戴 + 符文镶嵌 + 套装效果展示。
+ * 神装背包：左列已解锁装备列表，中列核心展示与穿戴，右列装备槽 + 套装效果。
  */
 public class BagScreen extends BaseScreen {
 
     private final SpriteBatch batch;
-    private final java.util.List<EquipDef> table = new java.util.ArrayList<>();
-    private final java.util.List<Rectangle> slotBoxes = new java.util.ArrayList<>();
-    private final java.util.List<Rectangle> ownedBoxes = new java.util.ArrayList<>();
-    private final Rectangle btnBack = new Rectangle(30, 30, 120, 56);
-    private final Rectangle btnRune = new Rectangle(1130, 30, 120, 56);
+    private final List<EquipDef> table = new ArrayList<>();
+    private final List<Rectangle> slotBoxes = new ArrayList<>();
+    private final List<Rectangle> ownedBoxes = new ArrayList<>();
+    private final Rectangle btnBack = new Rectangle(36, 30, 120, 52);
+    private final Rectangle btnRune = new Rectangle(1116, 30, 120, 52);
+    private final Rectangle btnWear = new Rectangle(472, 116, 260, 58);
+
+    /** 当前在中列查看的装备在 table 中的下标，-1 表示未选。 */
+    private int selected = -1;
     private String infoText = "";
-    private int hovered = -1;
+
+    private static final String[] SLOT_NAMES = {"武器", "头冠", "披风", "护符", "战靴", "戒印"};
 
     public BagScreen(MaxCritGame game) {
         super(game);
@@ -40,16 +45,21 @@ public class BagScreen extends BaseScreen {
     private void layout() {
         slotBoxes.clear();
         ownedBoxes.clear();
-        // 右侧 6 个装备槽
+
+        // 右列 6 槽：两列三行
+        float[][] slotPos = {
+                {812, 420}, {956, 420},
+                {812, 292}, {956, 292},
+                {812, 164}, {956, 164}
+        };
         for (int i = 0; i < 6; i++) {
-            slotBoxes.add(new Rectangle(950f, 520f - i * 78f, 120f, 66f));
+            slotBoxes.add(new Rectangle(slotPos[i][0], slotPos[i][1], 130, 116));
         }
-        // 左侧已拥有装备列表
-        int row = 0;
-        for (EquipDef d : table) {
-            if (row >= 8) break;
-            ownedBoxes.add(new Rectangle(60f, 520f - row * 66f, 320f, 56f));
-            row++;
+
+        // 左列已解锁装备列表
+        for (int i = 0; i < table.size(); i++) {
+            float y = 486f - i * 60f;
+            ownedBoxes.add(new Rectangle(48, y, 356, 56));
         }
     }
 
@@ -58,89 +68,143 @@ public class BagScreen extends BaseScreen {
         batch.setProjectionMatrix(uiVp.getCamera().combined);
         batch.begin();
 
-        TextureRegion bg = game.assets.region("ui_screen_036");
-        if (bg != null) {
-            batch.setColor(1f, 1f, 1f, 1f);
-            batch.draw(bg, 0, 0, 1280, 720);
-        } else {
-            batch.setColor(0.04f, 0.02f, 0.08f, 1f);
-            Ui.rect(batch, 0, 0, 1280, 720);
+        // 背景：纯深紫底，避免与素材图自带的奖励面板烘字冲突
+        batch.setColor(0.05f, 0.02f, 0.10f, 1f);
+        Ui.rect(batch, 0, 0, 1280, 720);
+
+        UiKit.drawLabel(batch, game.assets.font, "神 装 背 包", 0, 664, 1280,
+                Align.center, UiKit.FS_BIG, UiKit.TEXT_LIGHT, true);
+
+        renderLeftList();
+        renderCenterPanel();
+        renderRightSlots();
+        renderSetPanel();
+
+        // 底部按钮
+        UiKit.chip(batch, btnBack, "返 回", game.assets.font, false);
+        UiKit.chip(batch, btnRune, "符 文", game.assets.font, false);
+
+        // 轻提示
+        if (!infoText.isEmpty()) {
+            UiKit.text(batch, game.assets.font, infoText, 180, 44, 760,
+                    Align.center, UiKit.FS_SMALL, UiKit.GOLD);
         }
 
-        game.assets.font.getData().setScale(2.4f);
-        game.assets.font.setColor(0.95f, 0.85f, 1f, 1f);
-        game.assets.font.draw(batch, "神 装 背 包", 0, 660, 1280, Align.center, false);
-        game.assets.font.getData().setScale(1f);
+        batch.end();
+    }
 
-        game.assets.font.setColor(1f, 0.85f, 0.45f, 1f);
-        game.assets.font.draw(batch, "回溯印记: " + game.saveManager.data().echoMarks, 40f, 700f);
+    /** 左列：已解锁神装卡片列表（图标 + 稀有度名 + 属性小字）。 */
+    private void renderLeftList() {
+        UiKit.panel(batch, 36, 110, 380, 466, UiKit.PURPLE_SOFT);
+        UiKit.text(batch, game.assets.font, "已解锁神装", 52, 556, 200,
+                Align.left, UiKit.FS_BODY, UiKit.TEXT_DIM);
 
-        // ---- 已拥有装备列表 ----
-        game.assets.font.setColor(0.8f, 0.85f, 1f, 1f);
-        game.assets.font.draw(batch, "已解锁神装", 60f, 600f);
-
-        int i = 0;
-        for (EquipDef d : table) {
-            if (i >= ownedBoxes.size()) break;
+        for (int i = 0; i < table.size(); i++) {
+            EquipDef d = table.get(i);
             Rectangle r = ownedBoxes.get(i);
             boolean unlocked = game.saveManager.data().unlockedEquips.contains(d.id, false);
-            boolean worn = isWorn(d.slot);
-            batch.setColor(Colors.pick(unlocked,
-                    Colors.pick(worn, Colors.of(0.2f, 0.3f, 0.16f, 0.92f), Colors.of(0.14f, 0.09f, 0.26f, 0.92f)),
-                    Colors.of(0.08f, 0.07f, 0.11f, 0.8f)));
+            boolean worn = game.saveManager.data().equipped.containsValue(d.id);
+            boolean sel = (i == selected);
+
+            Color fill = sel ? new Color(0.24f, 0.15f, 0.40f, 0.92f)
+                    : unlocked ? (worn ? new Color(0.18f, 0.30f, 0.16f, 0.86f)
+                            : new Color(0.14f, 0.09f, 0.26f, 0.86f))
+                    : new Color(0.08f, 0.07f, 0.11f, 0.78f);
+            batch.setColor(fill);
             Ui.rect(batch, r.x, r.y, r.width, r.height);
-            batch.setColor(0.7f, 0.5f, 1f, 0.7f);
+            batch.setColor(sel ? UiKit.GOLD_SOFT : UiKit.PURPLE_SOFT);
             Ui.rect(batch, r.x, r.y, r.width, 2f);
 
-            game.assets.font.setColor(Colors.pick(unlocked, Colors.of(1f, 0.9f, 0.65f, 1f), Colors.of(0.4f, 0.4f, 0.45f, 1f)));
-            game.assets.font.draw(batch, (unlocked ? "" : "[未解锁] ") + d.name + "  " + d.qualityName(),
-                    r.x + 10f, r.y + 32f, r.width - 20f, Align.left, false);
-            game.assets.font.setColor(Colors.pick(unlocked, Colors.of(0.8f, 0.85f, 0.95f, 1f), Colors.of(0.35f, 0.35f, 0.4f, 1f)));
-            game.assets.font.draw(batch, d.desc, r.x + 10f, r.y + 12f, r.width - 20f, Align.left, false);
-            i++;
+            // 图标
+            TextureRegion icon = unlocked ? game.assets.region(d.icon) : null;
+            if (icon != null) {
+                batch.setColor(1f, 1f, 1f, 1f);
+                batch.draw(icon, r.x + 10, r.y + 8, 40, 40);
+            } else {
+                batch.setColor(0.18f, 0.16f, 0.24f, 1f);
+                Ui.circle(batch, r.x + 30, r.y + 28, 18);
+            }
+
+            Color nameColor = unlocked ? UiKit.qualityColor(d.quality) : UiKit.TEXT_DIM;
+            UiKit.drawLabel(batch, game.assets.font, d.name, r.x + 62, r.y + r.height / 2f,
+                    r.width - 72, Align.left, UiKit.FS_BODY, nameColor, true);
+        }
+    }
+
+    /** 中列：选中装备大图展示 + 穿戴按钮。 */
+    private void renderCenterPanel() {
+        UiKit.panel(batch, 452, 176, 300, 300, UiKit.PURPLE_SOFT);
+
+        EquipDef d = selected >= 0 && selected < table.size() ? table.get(selected) : null;
+        if (d == null) {
+            UiKit.text(batch, game.assets.font, "选择左侧神装查看", 452, 320, 300,
+                    Align.center, UiKit.FS_BODY, UiKit.TEXT_DIM);
+        } else {
+            TextureRegion icon = game.assets.region(d.icon);
+            if (icon != null) {
+                batch.setColor(1f, 1f, 1f, 1f);
+                batch.draw(icon, 517, 270, 170, 170);
+            }
+            UiKit.drawLabel(batch, game.assets.font, d.name, 462, 248, 280,
+                    Align.center, UiKit.FS_BIG, UiKit.qualityColor(d.quality), true);
+            UiKit.text(batch, game.assets.font, d.qualityName(), 462, 220, 280,
+                    Align.center, UiKit.FS_SMALL, UiKit.TEXT_DIM);
+            UiKit.text(batch, game.assets.font, d.desc, 462, 196, 280,
+                    Align.center, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
         }
 
-        // ---- 装备槽 ----
-        game.assets.font.setColor(0.8f, 0.85f, 1f, 1f);
-        game.assets.font.draw(batch, "装备部位", 950f, 600f);
-        String[] slotNames = {"武器", "头冠", "披风", "护符", "战靴", "戒印"};
+        boolean wearable = d != null
+                && game.saveManager.data().unlockedEquips.contains(d.id, false);
+        UiKit.button(batch, btnWear, wearable ? "穿 戴" : "未解锁", game.assets.font, wearable, false);
+    }
+
+    /** 右列：6 个装备槽（空槽虚线感暗框，不写「空」字）。 */
+    private void renderRightSlots() {
+        UiKit.text(batch, game.assets.font, "装备部位", 812, 556, 200,
+                Align.left, UiKit.FS_BODY, UiKit.TEXT_DIM);
+
         for (int s = 0; s < 6; s++) {
             Rectangle r = slotBoxes.get(s);
             String eqId = game.saveManager.data().equipped.get(MetaProgress.SLOTS[s]);
             EquipDef eq = find(eqId);
-            batch.setColor(Colors.pick(eq != null, Colors.of(0.18f, 0.11f, 0.32f, 0.85f), Colors.of(0.08f, 0.07f, 0.11f, 0.85f)));
+
+            batch.setColor(eq != null ? new Color(0.18f, 0.11f, 0.32f, 0.86f)
+                    : new Color(0.08f, 0.07f, 0.11f, 0.82f));
             Ui.rect(batch, r.x, r.y, r.width, r.height);
-            batch.setColor(Colors.pick(eq != null, Colors.of(1f, 0.8f, 0.4f, 1f), Colors.of(0.4f, 0.35f, 0.5f, 0.7f)));
-            Ui.rect(batch, r.x, r.y, r.width, 2f);
-            game.assets.font.setColor(0.9f, 0.9f, 1f, 1f);
-            game.assets.font.draw(batch, slotNames[s], r.x, r.y + r.height - 12f, r.width, Align.center, false);
-            game.assets.font.setColor(Colors.pick(eq != null, Colors.of(1f, 0.9f, 0.6f, 1f), Colors.of(0.4f, 0.4f, 0.45f, 1f)));
-            game.assets.font.draw(batch, eq != null ? eq.name : "空", r.x, r.y + 18f, r.width, Align.center, false);
+            batch.setColor(eq != null ? UiKit.GOLD_SOFT : new Color(0.4f, 0.35f, 0.5f, 0.6f));
+            float th = 2f;
+            Ui.rect(batch, r.x, r.y, r.width, th);
+            Ui.rect(batch, r.x, r.y + r.height - th, r.width, th);
+            Ui.rect(batch, r.x, r.y, th, r.height);
+            Ui.rect(batch, r.x + r.width - th, r.y, th, r.height);
+
+            if (eq != null) {
+                TextureRegion icon = game.assets.region(eq.icon);
+                if (icon != null) {
+                    batch.setColor(1f, 1f, 1f, 1f);
+                    batch.draw(icon, r.x + (r.width - 64) / 2f, r.y + 34, 64, 64);
+                }
+                UiKit.text(batch, game.assets.font, eq.name, r.x, r.y + 16, r.width,
+                        Align.center, UiKit.FS_SMALL, UiKit.qualityColor(eq.quality));
+            } else {
+                // 空槽：暗圆槽位图标，不写「空」
+                batch.setColor(0.16f, 0.14f, 0.22f, 1f);
+                Ui.circle(batch, r.x + r.width / 2f, r.y + 62, 26);
+                UiKit.text(batch, game.assets.font, SLOT_NAMES[s], r.x, r.y + 16, r.width,
+                        Align.center, UiKit.FS_SMALL, UiKit.TEXT_DIM);
+            }
         }
+    }
 
-        // ---- 套装效果 ----
-        game.assets.font.setColor(0.75f, 0.6f, 1f, 1f);
-        game.assets.font.draw(batch, "套装效果 (2/4/6 件激活)", 950f, 60f);
-        int[] counts = setCounts();
-        game.assets.font.setColor(0.85f, 0.9f, 1f, 1f);
-        game.assets.font.draw(batch, "裂隙套: " + counts[0] + " 件  (+爆伤)", 950f, 35f);
-        game.assets.font.draw(batch, "虚空套: " + counts[1] + " 件  (+移速)", 950f, 12f);
-
-        // ---- 信息栏 ----
-        if (!infoText.isEmpty()) {
-            game.assets.font.setColor(1f, 0.9f, 0.6f, 1f);
-            game.assets.font.draw(batch, infoText, 60f, 20f, 800f, Align.left, false);
-        }
-
-        // ---- 按钮 ----
-        batch.setColor(0.16f, 0.09f, 0.30f, 0.9f);
-        Ui.rect(batch, btnBack.x, btnBack.y, btnBack.width, btnBack.height);
-        Ui.rect(batch, btnRune.x, btnRune.y, btnRune.width, btnRune.height);
-        game.assets.font.setColor(1f, 0.92f, 0.75f, 1f);
-        game.assets.font.draw(batch, "返 回", btnBack.x, btnBack.y + 20f, btnBack.width, Align.center, false);
-        game.assets.font.draw(batch, "符 文", btnRune.x, btnRune.y + 20f, btnRune.width, Align.center, false);
-
-        batch.end();
+    /** 套装效果小框：与底部按钮分家，置于右列下方，右侧留出符文按钮位。 */
+    private void renderSetPanel() {
+        UiKit.panel(batch, 796, 36, 280, 84, UiKit.PURPLE_SOFT);
+        UiKit.text(batch, game.assets.font, "套装效果 (2/4/6)", 812, 96, 252,
+                Align.left, UiKit.FS_BODY, UiKit.PURPLE);
+        int[] c = setCounts();
+        UiKit.text(batch, game.assets.font,
+                "裂隙 " + c[0] + "  虚空 " + c[1] + "  破晓 " + c[2],
+                812, 60, 252, Align.left, 0.65f, UiKit.TEXT_LIGHT);
     }
 
     private int[] setCounts() {
@@ -153,11 +217,6 @@ public class BagScreen extends BaseScreen {
             else if (d.setId.equals("set_dawn")) c[2]++;
         }
         return c;
-    }
-
-    private boolean isWorn(String slot) {
-        String id = game.saveManager.data().equipped.get(slot);
-        return id != null;
     }
 
     private EquipDef find(String id) {
@@ -177,6 +236,7 @@ public class BagScreen extends BaseScreen {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
+
         if (btnBack.contains(x, y)) {
             game.saveManager.save();
             game.setScreen(new MenuScreen(game));
@@ -186,6 +246,20 @@ public class BagScreen extends BaseScreen {
             infoText = "符文系统将在下一版本开放（当前为预留接口）";
             return true;
         }
+
+        // 中列穿戴按钮
+        if (btnWear.contains(x, y) && selected >= 0 && selected < table.size()) {
+            EquipDef d = table.get(selected);
+            if (game.saveManager.data().unlockedEquips.contains(d.id, false)) {
+                game.saveManager.data().equipped.put(d.slot, d.id);
+                game.saveManager.save();
+                infoText = "已装备 " + d.name;
+            } else {
+                infoText = "尚未解锁：" + d.name + "（通关关卡可获得）";
+            }
+            return true;
+        }
+
         // 槽位 → 卸下
         for (int s = 0; s < slotBoxes.size(); s++) {
             if (slotBoxes.get(s).contains(x, y)) {
@@ -193,16 +267,17 @@ public class BagScreen extends BaseScreen {
                 if (cur != null) {
                     game.saveManager.data().equipped.remove(MetaProgress.SLOTS[s]);
                     game.saveManager.save();
-                    infoText = "已卸下 " + MetaProgress.SLOTS[s];
+                    infoText = "已卸下 " + SLOT_NAMES[s];
                 }
                 return true;
             }
         }
-        // 列表 → 穿上
-        int i = 0;
-        for (EquipDef d : table) {
-            if (i >= ownedBoxes.size()) break;
+
+        // 列表 → 选中（已解锁直接穿戴）
+        for (int i = 0; i < ownedBoxes.size(); i++) {
             if (ownedBoxes.get(i).contains(x, y)) {
+                EquipDef d = table.get(i);
+                selected = i;
                 if (game.saveManager.data().unlockedEquips.contains(d.id, false)) {
                     game.saveManager.data().equipped.put(d.slot, d.id);
                     game.saveManager.save();
@@ -212,7 +287,6 @@ public class BagScreen extends BaseScreen {
                 }
                 return true;
             }
-            i++;
         }
         return true;
     }

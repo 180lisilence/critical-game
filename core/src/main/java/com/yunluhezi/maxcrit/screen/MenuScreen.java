@@ -1,24 +1,20 @@
 package com.yunluhezi.maxcrit.screen;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.yunluhezi.maxcrit.core.MaxCritGame;
-import com.yunluhezi.maxcrit.util.Ui;
 import com.yunluhezi.maxcrit.save.SaveManager;
 import com.yunluhezi.maxcrit.save.SaveManager.SaveData;
+import com.yunluhezi.maxcrit.ui.UiKit;
 import com.yunluhezi.maxcrit.update.UpdateDialog;
 import com.yunluhezi.maxcrit.update.UpdateInfo;
+import com.yunluhezi.maxcrit.util.Ui;
 
 /**
- * 主菜单：以成品 UI 稿为底板，叠加动态数据层（回溯印记、最高层数等）。
+ * 主菜单：以成品 UI 稿为底板，叠加分组数据徽章、图标子菜单与主行动按钮。
  */
 public class MenuScreen extends BaseScreen {
 
@@ -26,7 +22,12 @@ public class MenuScreen extends BaseScreen {
     private final SaveManager save;
     private final UpdateDialog updateDialog = new UpdateDialog();
 
-    private Rectangle btnStart, btnTalent, btnBag, btnTower, btnCheckUpdate, btnAch;
+    private Rectangle btnStart, btnCheckUpdate;
+    /** 四个图标子菜单：天赋 / 背包 / 爬塔 / 成就。 */
+    private final Rectangle[] iconBtns = new Rectangle[4];
+    private static final String[] ICON_NAMES = {"icon_tree", "equip_amulet", "icon_tower", "icon_realm"};
+    private static final String[] ICON_LABELS = {"天赋", "背包", "爬塔", "成就"};
+
     private int hovered = -1;
     /** 手动检查时才把「已是最新/失败」弹成提示框；进入时静默后台检查。 */
     private boolean manualCheck = false;
@@ -69,13 +70,18 @@ public class MenuScreen extends BaseScreen {
     }
 
     private void layout() {
-        btnStart = new Rectangle(520, 250, 240, 78);
-        btnTalent = new Rectangle(520, 160, 240, 68);
-        btnBag = new Rectangle(300, 160, 200, 68);
-        btnTower = new Rectangle(780, 160, 200, 68);
+        // 主行动按钮：居中偏下，最华丽
+        btnStart = new Rectangle(440, 168, 400, 92);
         // 右上角手动检查更新
-        btnCheckUpdate = new Rectangle(1080, 30f, 170, 56f);
-        btnAch = new Rectangle(1000, 160, 200, 68);
+        btnCheckUpdate = new Rectangle(1080, 660, 170, 48);
+
+        // 子菜单图标行：四个等宽图标 + 间距，水平居中
+        float size = 96f, gap = 24f;
+        float total = 4 * size + 3 * gap;
+        float startX = (1280f - total) / 2f;
+        for (int i = 0; i < 4; i++) {
+            iconBtns[i] = new Rectangle(startX + i * (size + gap), 296f, size, 132f);
+        }
     }
 
     @Override
@@ -89,7 +95,7 @@ public class MenuScreen extends BaseScreen {
         batch.begin();
 
         // 背景：优先用成品 UI 稿做底板
-        com.badlogic.gdx.graphics.g2d.TextureRegion bg = game.assets.region("ui_screen_021");
+        TextureRegion bg = game.assets.region("ui_screen_021");
         if (bg != null) {
             batch.setColor(1f, 1f, 1f, 1f);
             batch.draw(bg, 0, 0, 1280, 720);
@@ -98,38 +104,27 @@ public class MenuScreen extends BaseScreen {
             Ui.rect(batch, 0, 0, 1280, 720);
         }
 
-        // 标题
-        com.badlogic.gdx.graphics.g2d.TextureRegion logo = game.assets.region("logo_banner");
+        // 标题横幅
+        TextureRegion logo = game.assets.region("logo_banner");
         if (logo != null) {
             batch.setColor(1f, 1f, 1f, 1f);
             batch.draw(logo, 340, 470, 600, 220);
         } else {
-            game.assets.font.getData().setScale(4f);
-            game.assets.font.setColor(0.95f, 0.8f, 1f, 1f);
-            game.assets.font.draw(batch, "重生之满级暴击", 0, 570, 1280, Align.center, false);
-            game.assets.font.getData().setScale(1f);
+            UiKit.drawLabel(batch, game.assets.font, "重生之满级暴击", 0, 570, 1280,
+                    Align.center, UiKit.FS_TITLE, UiKit.GOLD, true);
         }
 
-        // 按钮（半透明底板 + 文字，真实可点）
-        drawButton(batch, btnStart, "开 始 游 戏", 0);
-        drawButton(batch, btnTalent, "觉醒天赋", 1);
-        drawButton(batch, btnBag, "神装背包", 2);
-        drawButton(batch, btnTower, "无尽爬塔", 3);
-        drawButton(batch, btnAch, "成就录", 5);
-        drawButton(batch, btnCheckUpdate, "检查更新", 4);
+        renderDataBadge();
+        renderIconRow();
 
-        // 动态数据层
-        SaveData d = save.data();
-        game.assets.font.setColor(1f, 0.85f, 0.45f, 1f);
-        game.assets.font.draw(batch, "回溯印记: " + d.echoMarks, 30f, 690f);
-        game.assets.font.setColor(0.75f, 0.85f, 1f, 1f);
-        game.assets.font.draw(batch, "最高层数: " + d.maxTowerFloor, 30f, 655f);
-        game.assets.font.draw(batch, "历史最大暴击: " + (int) d.biggestCrit, 30f, 620f);
+        // 主行动按钮
+        UiKit.button(batch, btnStart, "开始游戏", game.assets.font, true, hovered == 0);
+        // 检查更新
+        UiKit.chip(batch, btnCheckUpdate, "检查更新", game.assets.font, hovered == 4);
 
-        game.assets.font.setColor(0.6f, 0.6f, 0.75f, 1f);
-        game.assets.font.getData().setScale(0.85f);
-        game.assets.font.draw(batch, "云麓盒子 · LibGDX", 0, 20f, 1280, Align.center, false);
-        game.assets.font.getData().setScale(1f);
+        // 底部版权（弱化）
+        UiKit.text(batch, game.assets.font, "云麓盒子 · LibGDX", 0, 22, 1280,
+                Align.center, UiKit.FS_SMALL, UiKit.TEXT_DIM);
 
         // 更新弹窗盖在最上层
         updateDialog.render(batch, game.assets.font);
@@ -138,26 +133,52 @@ public class MenuScreen extends BaseScreen {
         if (backConfirm) {
             backConfirmTimer -= delta;
             if (backConfirmTimer <= 0f) backConfirm = false;
-            game.assets.font.getData().setScale(1.4f);
-            game.assets.font.setColor(1f, 0.9f, 0.6f, 1f);
-            game.assets.font.draw(batch, "再按一次返回键退出游戏", 0, 90f, 1280, Align.center, false);
-            game.assets.font.getData().setScale(1f);
+            UiKit.drawLabel(batch, game.assets.font, "再按一次返回键退出游戏", 0, 96, 1280,
+                    Align.center, UiKit.FS_BIG, UiKit.GOLD, true);
         }
 
         batch.end();
     }
 
-    private void drawButton(SpriteBatch batch, Rectangle r, String text, int id) {
-        boolean hov = (id == hovered);
-        batch.setColor(0.16f, 0.09f, 0.30f, hov ? 0.95f : 0.75f);
-        Ui.rect(batch, r.x, r.y, r.width, r.height);
-        batch.setColor(0.75f, 0.5f, 1f, hov ? 1f : 0.7f);
-        Ui.rect(batch, r.x, r.y, r.width, 3f);
-        Ui.rect(batch, r.x, r.y + r.height - 3f, r.width, 3f);
-        game.assets.font.setColor(1f, 0.92f, 0.75f, 1f);
-        game.assets.font.getData().setScale(1.6f);
-        game.assets.font.draw(batch, text, r.x, r.y + r.height / 2f - 8f, r.width, Align.center, false);
-        game.assets.font.getData().setScale(1f);
+    /** 左上角分组数据徽章：回溯印记 / 最高层数 / 历史最大暴击。 */
+    private void renderDataBadge() {
+        SaveData d = save.data();
+        UiKit.panel(batch, 30, 592, 384, 108, UiKit.PURPLE_SOFT);
+        float x = 50f;
+        UiKit.text(batch, game.assets.font, "回溯印记", x, 672, 120, Align.left,
+                UiKit.FS_SMALL, UiKit.TEXT_DIM);
+        UiKit.text(batch, game.assets.font, String.valueOf(d.echoMarks), x + 150, 672, 120,
+                Align.left, UiKit.FS_SMALL, UiKit.GOLD);
+
+        UiKit.text(batch, game.assets.font, "最高层数", x, 640, 120, Align.left,
+                UiKit.FS_SMALL, UiKit.TEXT_DIM);
+        UiKit.text(batch, game.assets.font, String.valueOf(d.maxTowerFloor), x + 150, 640, 120,
+                Align.left, UiKit.FS_SMALL, new com.badlogic.gdx.graphics.Color(0.75f, 0.85f, 1f, 1f));
+
+        UiKit.text(batch, game.assets.font, "最大暴击", x, 608, 120, Align.left,
+                UiKit.FS_SMALL, UiKit.TEXT_DIM);
+        UiKit.text(batch, game.assets.font, String.valueOf((int) d.biggestCrit), x + 150, 608, 120,
+                Align.left, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
+    }
+
+    /** 子菜单图标行：图标底 + 图标 + 下方小字。 */
+    private void renderIconRow() {
+        for (int i = 0; i < 4; i++) {
+            Rectangle r = iconBtns[i];
+            boolean hov = (hovered == i + 1);
+            float box = 96f;
+            float bx = r.x, by = r.y + 28f;
+            UiKit.panel(batch, bx, by, box, box, hov ? UiKit.GOLD_SOFT : UiKit.PURPLE_SOFT);
+
+            TextureRegion icon = game.assets.region(ICON_NAMES[i]);
+            if (icon != null) {
+                float is = 68f;
+                batch.setColor(1f, 1f, 1f, 1f);
+                batch.draw(icon, bx + (box - is) / 2f, by + (box - is) / 2f, is, is);
+            }
+            UiKit.drawLabel(batch, game.assets.font, ICON_LABELS[i], r.x, r.y + 6f, r.width,
+                    Align.center, UiKit.FS_SMALL, UiKit.TEXT_LIGHT, true);
+        }
     }
 
     @Override
@@ -202,17 +223,30 @@ public class MenuScreen extends BaseScreen {
         }
 
         if (btnCheckUpdate.contains(x, y)) { checkUpdate(true); return true; }
-        if (btnAch.contains(x, y)) { game.setScreen(new AchievementScreen(game)); return true; }
         if (btnStart.contains(x, y)) { startGame(); return true; }
-        if (btnTalent.contains(x, y)) { game.setScreen(new TalentScreen(game)); return true; }
-        if (btnBag.contains(x, y)) { game.setScreen(new BagScreen(game)); return true; }
-        if (btnTower.contains(x, y)) { game.setScreen(new TowerScreen(game)); return true; }
+        for (int i = 0; i < 4; i++) {
+            if (iconBtns[i].contains(x, y)) {
+                switch (i) {
+                    case 0: game.setScreen(new TalentScreen(game)); break;
+                    case 1: game.setScreen(new BagScreen(game)); break;
+                    case 2: game.setScreen(new TowerScreen(game)); break;
+                    default: game.setScreen(new AchievementScreen(game)); break;
+                }
+                return true;
+            }
+        }
         return false;
     }
 
     public boolean touchMoved(int screenX, int screenY) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
+        hovered = -1;
+        if (btnStart.contains(x, y)) hovered = 0;
+        else if (btnCheckUpdate.contains(x, y)) hovered = 4;
+        else {
+            for (int i = 0; i < 4; i++) if (iconBtns[i].contains(x, y)) hovered = i + 1;
+        }
         return true;
     }
 

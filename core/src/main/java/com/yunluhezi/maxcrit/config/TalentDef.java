@@ -21,13 +21,13 @@ public class TalentDef {
         List<TalentDef> l = new ArrayList<>();
         add(l, "tl_k1", "锋锐", "kill", "暴击率 +5%", 1, 1, null, 5f);
         add(l, "tl_k2", "碎星", "kill", "爆伤 +20%", 2, 1, "tl_k1", 20f);
-        add(l, "tl_k3", "瞬杀", "kill", "对残血目标额外 +25% 伤害", 3, 2, "tl_k2", 25f);
+        add(l, "tl_k3", "瞬杀", "kill", "残血额外 +25% 伤害", 3, 2, "tl_k2", 25f);
         add(l, "tl_e1", "迅捷", "endless", "移速 +8%", 1, 1, null, 8f);
-        add(l, "tl_e2", "永续", "endless", "最大生命 +15%", 2, 1, "tl_e1", 15f);
+        add(l, "tl_e2", "永续", "endless", "生命 +15%", 2, 1, "tl_e1", 15f);
         add(l, "tl_e3", "不息", "endless", "攻速 +10%", 3, 2, "tl_e2", 10f);
-        add(l, "tl_b1", "护盾", "bless", "开局获得 1 次护盾", 1, 1, null, 1f);
-        add(l, "tl_b2", "神佑", "bless", "受到的伤害 -12%", 2, 1, "tl_b1", 12f);
-        add(l, "tl_b3", "回溯", "bless", "每局开始时回复 30% 生命", 3, 2, "tl_b2", 30f);
+        add(l, "tl_b1", "护盾", "bless", "开局 1 次护盾", 1, 1, null, 1f);
+        add(l, "tl_b2", "神佑", "bless", "受伤 -12%", 2, 1, "tl_b1", 12f);
+        add(l, "tl_b3", "回溯", "bless", "开局回 30% 生命", 3, 2, "tl_b2", 30f);
         return l;
     }
 
