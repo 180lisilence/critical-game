@@ -5,9 +5,10 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.math.MathUtils;
+import com.yunluhezi.maxcrit.update.UpdateBridge;
 
 /**
- * 平台桥接：把「读档路径 / 震动」等平台差异隔离出去，core 内部不直接碰 Android API。
+ * 平台桥接：把「读档路径 / 震动 / 版本号 / 安装」等平台差异隔离出去，core 内部不直接碰 Android API。
  */
 public class PlatformBridge {
 
@@ -16,8 +17,24 @@ public class PlatformBridge {
     private final JsonReader reader = new JsonReader();
     private String savePath = "maxcrit_save.json";
 
+    /** 更新桥接实现；默认空实现，Android 端由启动器覆盖注入。 */
+    private UpdateBridge updateBridge = new UpdateBridge() {
+        @Override public int getInstalledVersionCode() { return 0; }
+        @Override public String getInstalledVersionName() { return ""; }
+        @Override public boolean installApk(String absoluteApkPath) { return false; }
+        @Override public String downloadDir() { return null; }
+    };
+
     public PlatformBridge(MaxCritGame game) {
         this.game = game;
+    }
+
+    public void setUpdateBridge(UpdateBridge bridge) {
+        if (bridge != null) this.updateBridge = bridge;
+    }
+
+    public UpdateBridge getUpdateBridge() {
+        return updateBridge;
     }
 
     public void setSavePath(String p) {

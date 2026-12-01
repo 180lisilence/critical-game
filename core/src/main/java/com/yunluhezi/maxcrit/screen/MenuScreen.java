@@ -14,6 +14,8 @@ import com.yunluhezi.maxcrit.core.MaxCritGame;
 import com.yunluhezi.maxcrit.util.Ui;
 import com.yunluhezi.maxcrit.save.SaveManager;
 import com.yunluhezi.maxcrit.save.SaveManager.SaveData;
+import com.yunluhezi.maxcrit.update.UpdateDialog;
+import com.yunluhezi.maxcrit.update.UpdateInfo;
 
 /**
  * 主菜单：以成品 UI 稿为底板，叠加动态数据层（回溯印记、最高层数等）。
@@ -22,6 +24,7 @@ public class MenuScreen extends BaseScreen {
 
     private final SpriteBatch batch;
     private final SaveManager save;
+    private final UpdateDialog updateDialog = new UpdateDialog();
 
     private Rectangle btnStart, btnTalent, btnBag, btnTower;
     private int hovered = -1;
@@ -31,6 +34,24 @@ public class MenuScreen extends BaseScreen {
         this.batch = new SpriteBatch();
         this.save = game.saveManager;
         layout();
+        checkUpdate();
+    }
+
+    /** 后台检查统一更新器；有新版弹出更新框，不打断现有流程。 */
+    private void checkUpdate() {
+        if (game.updateChecker == null) return;
+        game.updateChecker.check(new com.yunluhezi.maxcrit.update.UpdateChecker.Callback() {
+            @Override public void onUpdateAvailable(UpdateInfo info) {
+                updateDialog.showUpdate(info);
+            }
+            @Override public void onUpToDateOrUnavailable(String reason) { }
+            @Override public void onDownloadProgress(float ratio, String state) {
+                updateDialog.onDownloadProgress(ratio, state);
+            }
+            @Override public void onInstallLaunched(boolean ok, String message) {
+                updateDialog.onInstallLaunched(ok, message);
+            }
+        });
     }
 
     private void layout() {
@@ -91,6 +112,9 @@ public class MenuScreen extends BaseScreen {
         game.assets.font.draw(batch, "云麓盒子 · LibGDX", 0, 20f, 1280, Align.center, false);
         game.assets.font.getData().setScale(1f);
 
+        // 更新弹窗盖在最上层
+        updateDialog.render(batch, game.assets.font);
+
         batch.end();
     }
 
@@ -111,6 +135,22 @@ public class MenuScreen extends BaseScreen {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
+
+        // 更新弹窗优先拦截
+        if (updateDialog.isVisible()) {
+            int act = updateDialog.touchDown(x, y);
+            if (act == 0) {
+                if (updateDialog.getState() == UpdateDialog.State.NOTICE) {
+                    startDownload();
+                } else if (updateDialog.getState() == UpdateDialog.State.FAILED) {
+                    startDownload();
+                }
+            }
+            // 强制更新时吃掉所有点击；非强制点稍后关闭弹窗
+            if (act == 1) updateDialog.hide();
+            return true;
+        }
+
         if (btnStart.contains(x, y)) { startGame(); return true; }
         if (btnTalent.contains(x, y)) { game.setScreen(new TalentScreen(game)); return true; }
         if (btnBag.contains(x, y)) { game.setScreen(new BagScreen(game)); return true; }
@@ -126,6 +166,22 @@ public class MenuScreen extends BaseScreen {
 
     private void startGame() {
         game.setScreen(new GameScreen(game, "mode_rift"));
+    }
+
+    /** 开始下载当前更新条目。 */
+    private void startDownload() {
+        UpdateInfo info = updateDialog.getInfo();
+        if (game.updateChecker == null || info == null) return;
+        game.updateChecker.downloadAndInstall(info, new com.yunluhezi.maxcrit.update.UpdateChecker.Callback() {
+            @Override public void onUpdateAvailable(UpdateInfo i) { }
+            @Override public void onUpToDateOrUnavailable(String reason) { }
+            @Override public void onDownloadProgress(float ratio, String state) {
+                updateDialog.onDownloadProgress(ratio, state);
+            }
+            @Override public void onInstallLaunched(boolean ok, String message) {
+                updateDialog.onInstallLaunched(ok, message);
+            }
+        });
     }
 
     @Override

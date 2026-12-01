@@ -24,6 +24,8 @@ public class MaxCritGame extends Game {
     public PlatformBridge platform;
     /** 存档管理器（全局唯一）。 */
     public com.yunluhezi.maxcrit.save.SaveManager saveManager;
+    /** 统一更新器客户端。 */
+    public com.yunluhezi.maxcrit.update.UpdateChecker updateChecker;
     /** 启动失败时的错误信息（非空则说明启动异常）。 */
     public String bootError;
 
@@ -38,6 +40,7 @@ public class MaxCritGame extends Game {
 
             stage = "save";
             platform = new PlatformBridge(this);
+            updateChecker = new com.yunluhezi.maxcrit.update.UpdateChecker(platform.getUpdateBridge());
             saveManager = new com.yunluhezi.maxcrit.save.SaveManager(platform);
             saveManager.load();
             Gdx.app.log("MaxCrit", "step2 save ok, marks=" + saveManager.data().echoMarks);

@@ -43,6 +43,9 @@ public class AndroidLauncher extends AndroidApplication {
      * 走的是父类 initialize(listener) 里 new 出来的默认配置。
      * 现在统一为：onCreate 里 super 之后，用自己的 buildConfig() 调一次 initialize。
      */
+    /** 持有 game 实例，便于启动后注入平台桥接。 */
+    private MaxCritGame game;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // 崩溃捕获必须在任何 gdx 代码之前就位
@@ -53,8 +56,10 @@ public class AndroidLauncher extends AndroidApplication {
         mark("super.onCreate done");
 
         try {
-            initialize(new MaxCritGame(), buildConfig());
+            game = new MaxCritGame();
+            initialize(game, buildConfig());
             mark("gdx initialize done");
+            attachUpdateBridge();
         } catch (Throwable t) {
             CrashTrap.log("gdx initialize", t);
             mark("gdx initialize FAILED: " + t);
@@ -95,6 +100,19 @@ public class AndroidLauncher extends AndroidApplication {
                             | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         } catch (Throwable t) {
             CrashTrap.log("hideSystemBars", t);
+        }
+    }
+
+    /** 启动后把 Android 更新桥接挂到 platform 上，并重建更新检查器。 */
+    private void attachUpdateBridge() {
+        try {
+            if (game == null || game.platform == null) return;
+            AndroidUpdateBridge bridge = new AndroidUpdateBridge(this);
+            game.platform.setUpdateBridge(bridge);
+            game.updateChecker = new com.yunluhezi.maxcrit.update.UpdateChecker(bridge);
+            mark("update bridge attached");
+        } catch (Throwable t) {
+            CrashTrap.log("attach update bridge", t);
         }
     }
 

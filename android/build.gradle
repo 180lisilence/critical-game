@@ -53,4 +53,6 @@ dependencies {
     implementation project(':core')
 
     implementation files('../libs/gdx-backend-android-1.12.1.aar')
+    // FileProvider：targetSdk 34 安装私有目录 APK 必须用 content:// 授权
+    implementation 'androidx.core:core:1.13.1'
 }
