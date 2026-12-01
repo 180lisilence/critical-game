@@ -241,7 +241,7 @@ public class TowerScreen extends BaseScreen {
         game.assets.font.getData().setScale(3.2f);
         game.assets.font.setColor(0.95f, 0.45f, 0.5f, 1f);
         game.assets.font.draw(batch, "爬 塔 结 束", 0, 500, 1280, Align.center, false);
-        game.assets.font.getData().setScale(1.4f);
+        game.assets.font.getData().setScale(1.25f);
 
         String[] rows = {
                 "到达层数: " + floor,
@@ -251,11 +251,11 @@ public class TowerScreen extends BaseScreen {
                 "暴击次数: " + world.totalCrits,
                 "满级暴击: " + world.overCritCount,
         };
-        float y = 400f;
+        float y = 452f;
         for (String r : rows) {
             game.assets.font.setColor(0.9f, 0.9f, 1f, 1f);
             game.assets.font.draw(batch, r, 0, y, 1280, Align.center, false);
-            y -= 38f;
+            y -= 44f;
         }
         game.assets.font.getData().setScale(1f);
 

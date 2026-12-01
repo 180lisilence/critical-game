@@ -12,6 +12,7 @@ public class Hud {
 
     public void render(SpriteBatch batch, BitmapFont font, BattleWorld w) {
         float sw = 1280f, sh = 720f;
+        font.getData().setScale(0.7f);
 
         // ===== 顶部：关卡/波次/计时 =====
         font.setColor(0.85f, 0.8f, 1f, 1f);
@@ -20,7 +21,7 @@ public class Hud {
         font.draw(batch, time, sw - 120f, sh - 26f);
         if (w.wave != null && w.wave.berserk) {
             font.setColor(1f, 0.35f, 0.3f, 1f);
-            font.draw(batch, "狂 暴", sw - 120f, sh - 48f);
+            font.draw(batch, "狂 暴", sw - 120f, sh - 52f);
         }
 
         // ===== 左上：血条 =====
@@ -59,7 +60,7 @@ public class Hud {
         sb.append("Lv.").append(w.player.level).append("   ");
         sb.append("暴击 ").append((int) (w.player.stats.critRate + w.extraCritRate)).append("%  ");
         sb.append("爆伤 ").append((int) (w.player.stats.critDamage + w.extraCritDamage)).append("%");
-        font.draw(batch, sb.toString(), px, py + 18f);
+        font.draw(batch, sb.toString(), px, py + 24f);
 
         font.setColor(1f, 0.85f, 0.45f, 0.95f);
         StringBuilder sb2 = new StringBuilder();
@@ -67,20 +68,21 @@ public class Hud {
         sb2.append("   满级暴击 ").append(w.overCritCount);
         sb2.append("   印记 ").append(w.echoEarned);
         if (w.crystals > 0) sb2.append("   突破晶 ").append(w.crystals);
-        font.draw(batch, sb2.toString(), px, py);
+        font.draw(batch, sb2.toString(), px, py + 2f);
 
         // ===== 右侧：满级暴击进度 =====
-        float bx = sw - 260f, by = sh - 190f;
+        float bx = sw - 260f, by = sh - 200f;
         font.setColor(0.75f, 0.6f, 1f, 1f);
-        font.draw(batch, "满级暴击", bx, by + 66f);
+        font.draw(batch, "满级暴击", bx, by + 62f);
         float cr = Math.min(1f, (w.player.stats.critRate + w.extraCritRate) / 85f);
         float cd = Math.min(1f, (w.player.stats.critDamage + w.extraCritDamage) / 150f);
-        drawBar(batch, bx, by + 40f, 230f, 12f, cr, 0.9f, 0.3f, 0.9f);
-        drawBar(batch, bx, by + 16f, 230f, 12f, cd, 1f, 0.75f, 0.25f);
         font.setColor(1f, 0.95f, 0.7f, 1f);
-        font.draw(batch, "暴击率 " + (int) (w.player.stats.critRate + w.extraCritRate) + "/85", bx, by + 82f);
-        font.draw(batch, "爆伤 " + (int) (w.player.stats.critDamage + w.extraCritDamage) + "/150", bx, by + 58f);
+        font.draw(batch, "暴击率 " + (int) (w.player.stats.critRate + w.extraCritRate) + "/85", bx, by + 46f);
+        drawBar(batch, bx, by + 32f, 230f, 12f, cr, 0.9f, 0.3f, 0.9f);
+        font.draw(batch, "爆伤 " + (int) (w.player.stats.critDamage + w.extraCritDamage) + "/150", bx, by + 20f);
+        drawBar(batch, bx, by + 6f, 230f, 12f, cd, 1f, 0.75f, 0.25f);
 
+        font.getData().setScale(1f);
         batch.setColor(Color.WHITE);
     }
 

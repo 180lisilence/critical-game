@@ -3,7 +3,6 @@ package com.yunluhezi.maxcrit.screen;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
@@ -84,14 +83,10 @@ public class TalentScreen extends BaseScreen {
         batch.setProjectionMatrix(uiVp.getCamera().combined);
         batch.begin();
 
-        TextureRegion bg = game.assets.region("ui_screen_038");
-        if (bg != null) {
-            batch.setColor(1f, 1f, 1f, 1f);
-            batch.draw(bg, 0, 0, 1280, 720);
-        } else {
-            batch.setColor(0.04f, 0.02f, 0.08f, 1f);
-            Ui.rect(batch, 0, 0, 1280, 720);
-        }
+        // 纯色深底：原 ui_screen_038 是自带路线横幅/节点标签/按钮的成品爬塔图，
+        // 与天赋卡片、标题、按钮直接叠字，解耦后不再作为天赋屏背景。
+        batch.setColor(0.04f, 0.02f, 0.08f, 1f);
+        Ui.rect(batch, 0, 0, 1280, 720);
 
         // 大标题
         UiKit.drawLabel(batch, game.assets.font, "觉 醒 天 赋", 0, 664, 1280,
@@ -179,9 +174,9 @@ public class TalentScreen extends BaseScreen {
         boolean own = owned(selected);
         boolean buy = canBuy(selected);
 
-        UiKit.drawLabel(batch, game.assets.font, selected.name, 160, 86, 300,
+        UiKit.drawLabel(batch, game.assets.font, selected.name, 160, 88, 300,
                 Align.left, UiKit.FS_BIG, own ? new Color(0.65f, 1f, 0.65f, 1f) : UiKit.GOLD, true);
-        UiKit.text(batch, game.assets.font, selected.desc, 160, 56, 520,
+        UiKit.text(batch, game.assets.font, selected.desc, 160, 58, 520,
                 Align.left, UiKit.FS_BODY, UiKit.TEXT_LIGHT);
 
         String state;
@@ -189,7 +184,7 @@ public class TalentScreen extends BaseScreen {
         else if (buy) state = "消耗 " + selected.cost + " 天赋点";
         else if (!parentOk(selected)) state = "需先激活前置天赋";
         else state = "天赋点不足";
-        UiKit.text(batch, game.assets.font, state, 160, 34, 520,
+        UiKit.text(batch, game.assets.font, state, 160, 32, 520,
                 Align.left, UiKit.FS_SMALL, buy ? UiKit.GOLD : UiKit.TEXT_DIM);
 
         // 激活按钮：仅可购买时高亮可点
