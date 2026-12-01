@@ -98,4 +98,21 @@ public final class Ui {
     public static float toWorldY(Viewport viewport, float screenY) {
         return toWorld(viewport, 0f, screenY).y;
     }
+
+    /** 主线程复用的临时向量，避免拖拽时每帧分配。 */
+    private static final Vector2 tmp = new Vector2();
+
+    /**
+     * 屏幕像素坐标 → UI 世界坐标（单次完整反投影）。
+     * 【修复】原 toWorldX / toWorldY 把 x、y 拆开各自 unproject：在竖屏或
+     * 带黑边（letterbox）的 FitViewport 下，被拆走的那一轴用 0 像素参与
+     * 归一化，导致竖直方向落点错位。这里必须用同一个 (screenX, screenY)
+     * 一次性反投影，x、y 取自同一结果。返回的向量在下一次调用前有效。
+     */
+    public static Vector2 touch(Viewport viewport, float screenX, float screenY) {
+        Vector3 v3 = new Vector3(screenX, screenY, 0f);
+        viewport.getCamera().unproject(v3, viewport.getScreenX(), viewport.getScreenY(),
+                viewport.getScreenWidth(), viewport.getScreenHeight());
+        return tmp.set(v3.x, v3.y);
+    }
 }

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.yunluhezi.maxcrit.battle.BattleWorld;
@@ -315,8 +316,8 @@ public class GameScreen extends BaseScreen {
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-        float x = Ui.toWorldX(uiVp, screenX);
-        float y = Ui.toWorldY(uiVp, screenY);
+        Vector2 w = Ui.touch(uiVp, screenX, screenY);
+        float x = w.x, y = w.y;
         if (pauseMenu.visible) {
             int act = pauseMenu.touchDown(x, y);
             if (act == PauseMenuDialog.ACT_RESUME) togglePause();
@@ -347,8 +348,8 @@ public class GameScreen extends BaseScreen {
 
     @Override
     public boolean touchDragged(int screenX, int screenY, int pointer) {
-        float x = Ui.toWorldX(uiVp, screenX);
-        float y = Ui.toWorldY(uiVp, screenY);
+        Vector2 w = Ui.touch(uiVp, screenX, screenY);
+        float x = w.x, y = w.y;
         if (pauseMenu.visible) return true;
         if (skillDialog.visible) return true;
         joystick.touchDrag(pointer, x, y);
@@ -357,8 +358,8 @@ public class GameScreen extends BaseScreen {
 
     @Override
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-        float x = Ui.toWorldX(uiVp, screenX);
-        float y = Ui.toWorldY(uiVp, screenY);
+        Vector2 w = Ui.touch(uiVp, screenX, screenY);
+        float x = w.x, y = w.y;
         if (pauseMenu.visible) return true;
         if (skillDialog.visible) {
             int idx = skillDialog.touchUp(x, y);

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.yunluhezi.maxcrit.config.EquipDef;
 import com.yunluhezi.maxcrit.core.MaxCritGame;
@@ -234,8 +235,8 @@ public class BagScreen extends BaseScreen {
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-        float x = Ui.toWorldX(uiVp, screenX);
-        float y = Ui.toWorldY(uiVp, screenY);
+        Vector2 w = Ui.touch(uiVp, screenX, screenY);
+        float x = w.x, y = w.y;
 
         if (btnBack.contains(x, y)) {
             game.saveManager.save();
