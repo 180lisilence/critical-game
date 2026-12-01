@@ -36,11 +36,12 @@ public class MenuScreen extends BaseScreen {
         this.batch = new SpriteBatch();
         this.save = game.saveManager;
         layout();
-        // 旧存档回流补发成就与装备解锁
-        com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
+        // 旧存档回流补发成就与装备解锁；有新达成才落盘，避免无谓写档
+        java.util.List<String> newly = com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
                 game.saveManager.data(),
                 game.assets.config.achievements,
                 game.assets.config.unlocks);
+        if (newly != null && !newly.isEmpty()) game.saveManager.save();
         checkUpdate(false);
     }
 
