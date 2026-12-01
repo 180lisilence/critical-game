@@ -3,6 +3,7 @@ package com.yunluhezi.maxcrit.core;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.yunluhezi.maxcrit.asset.GameAssets;
 import com.yunluhezi.maxcrit.screen.BootErrorScreen;
@@ -36,6 +37,10 @@ public class MaxCritGame extends Game {
             Gdx.app.log("MaxCrit", "=== boot begin ===");
             stage = "viewport";
             viewport = new FitViewport(DESIGN_W, DESIGN_H);
+            // create() 在 GL 线程同步加载资产期间不会渲染，先把缓冲清成深紫黑，
+            // 避免加载窗口露出未初始化/上一帧残留的白色缓冲。
+            Gdx.gl.glClearColor(0.05f, 0.02f, 0.08f, 1f);
+            Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
             Gdx.app.log("MaxCrit", "step1 viewport ok");
 
             stage = "save";
@@ -93,6 +98,11 @@ public class MaxCritGame extends Game {
     public void render() {
         Screen s = getScreen();
         if (s == null) return;
+        // 统一清屏兜底：各 Screen 的自绘背景未必铺满 letterbox 边缘、对局相机首帧
+        // 视野或界面转场瞬间；若不清屏，真机缓冲初始值/上一帧残留会露出一片白。
+        // 清屏色与全局深紫黑背景一致，未被背景覆盖的区域也保持深色。
+        Gdx.gl.glClearColor(0.05f, 0.02f, 0.08f, 1f);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         try {
             if (s instanceof com.yunluhezi.maxcrit.screen.GameScreen) {
                 ((com.yunluhezi.maxcrit.screen.GameScreen) s).syncInput();
