@@ -95,9 +95,11 @@ public class AndroidLauncher extends AndroidApplication {
      */
     @Override
     public void onBackPressed() {
-        if (game != null && game.getScreen() instanceof com.yunluhezi.maxcrit.screen.BaseScreen) {
-            boolean consumed = ((com.yunluhezi.maxcrit.screen.BaseScreen) game.getScreen()).onBackPressed();
-            if (consumed) return;
+        if (game != null) {
+            // 拦截默认退栈；返回决策、切屏与新建 Screen/SpriteBatch 等 GL 资源一律
+            // 延迟到 GL 线程执行，避免在 UI 线程编译 shader 失败而被杀进程。
+            game.dispatchBackPressed();
+            return;
         }
         super.onBackPressed();
     }
