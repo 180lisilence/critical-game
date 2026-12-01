@@ -133,6 +133,23 @@ public class MaxCritGame extends Game {
         }
     }
 
+    /**
+     * 把系统返回键的处理切回 GL 线程执行。
+     * Android 的 onBackPressed 跑在 UI 线程；若在此同步 new Screen / SpriteBatch，
+     * 会在非 GL 上下文创建 shader、纹理而抛 "Error compiling shader" 并被强杀。
+     * 这里只拦截按键，真正的返回决策、切屏、新建 GL 资源一律 post 到 GL 线程。
+     */
+    public void dispatchBackPressed() {
+        Gdx.app.postRunnable(new Runnable() {
+            @Override public void run() {
+                Screen s = getScreen();
+                if (s instanceof com.yunluhezi.maxcrit.screen.BaseScreen) {
+                    ((com.yunluhezi.maxcrit.screen.BaseScreen) s).onBackPressed();
+                }
+            }
+        });
+    }
+
     @Override
     public void pause() {
         super.pause();

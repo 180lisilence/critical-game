@@ -147,6 +147,9 @@ public class TowerScreen extends BaseScreen {
         batch.setProjectionMatrix(vp.getCamera().combined);
         batch.begin();
         drawWorld();
+        // 世界层结束后必须先 end，再切固定屏幕投影开 UI 层；
+        // 否则未 end 直接 begin 会抛 "end must be called before begin"，整屏空黑。
+        batch.end();
         // 【修复】HUD/摇杆/弹窗必须用固定屏幕投影，
         // 原来与 drawWorld 共用跟随相机的世界投影，导致 UI 随玩家飘出屏幕。
         batch.setProjectionMatrix(uiVp.getCamera().combined);
