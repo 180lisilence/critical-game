@@ -20,6 +20,8 @@ public class ConfigHub {
     public final List<EquipDef> equips = new ArrayList<>();
     public final List<TalentDef> talents = new ArrayList<>();
     public final List<StageDef> stages = new ArrayList<>();
+    public final List<AchievementDef> achievements = new ArrayList<>();
+    public final List<UnlockRule> unlocks = new ArrayList<>();
 
     public void loadAll() {
         skills.clear();
@@ -27,11 +29,15 @@ public class ConfigHub {
         equips.clear();
         talents.clear();
         stages.clear();
+        achievements.clear();
+        unlocks.clear();
 
         loadArray("config/skill.json", "skills", SkillDef.class, skills);
         loadArray("config/monster.json", "monsters", MonsterDef.class, monsters);
         loadArray("config/equip.json", "equips", EquipDef.class, equips);
         loadArray("config/talent.json", "talents", TalentDef.class, talents);
+        loadArray("config/achievement.json", "achievements", AchievementDef.class, achievements);
+        loadArray("config/unlock.json", "unlocks", UnlockRule.class, unlocks);
 
         if (skills.isEmpty()) skills.addAll(ConfigHub.defaultSkills());
         if (monsters.isEmpty()) monsters.addAll(ConfigHub.defaultMonsters());

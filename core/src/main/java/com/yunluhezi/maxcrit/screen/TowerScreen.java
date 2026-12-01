@@ -73,6 +73,9 @@ public class TowerScreen extends BaseScreen {
         if (floor > d.maxTowerFloor) d.maxTowerFloor = floor;
         if (biggestHit > d.biggestCrit) d.biggestCrit = biggestHit;
         d.echoMarks += 5 + floor / 2;
+        d.totalRuns++;
+        com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
+                d, game.assets.config.achievements, game.assets.config.unlocks);
         game.saveManager.save();
     }
 

@@ -1,0 +1,84 @@
+{
+ "achievements": [
+  {
+   "id": "ach_first_run",
+   "name": "初入裂隙",
+   "desc": "完成第一局战斗",
+   "metric": "totalRuns",
+   "op": ">=",
+   "target": 1,
+   "rewardEcho": 10,
+   "rewardTalentPoint": 0
+  },
+  {
+   "id": "ach_tower_10",
+   "name": "拾阶而上",
+   "desc": "无尽模式到达第 10 层",
+   "metric": "maxTowerFloor",
+   "op": ">=",
+   "target": 10,
+   "rewardEcho": 20,
+   "rewardTalentPoint": 0
+  },
+  {
+   "id": "ach_tower_25",
+   "name": "深渊行者",
+   "desc": "无尽模式到达第 25 层",
+   "metric": "maxTowerFloor",
+   "op": ">=",
+   "target": 25,
+   "rewardEcho": 40,
+   "rewardTalentPoint": 1
+  },
+  {
+   "id": "ach_crit_3000",
+   "name": "一击千钧",
+   "desc": "单次暴击达到 3000",
+   "metric": "biggestCrit",
+   "op": ">=",
+   "target": 3000,
+   "rewardEcho": 30,
+   "rewardTalentPoint": 0
+  },
+  {
+   "id": "ach_damage_50000",
+   "name": "裂隙主宰",
+   "desc": "单局累计伤害达到 50000",
+   "metric": "biggestDamage",
+   "op": ">=",
+   "target": 50000,
+   "rewardEcho": 40,
+   "rewardTalentPoint": 1
+  },
+  {
+   "id": "ach_echo_100",
+   "name": "印记收藏家",
+   "desc": "累计持有 100 回溯印记",
+   "metric": "echoMarks",
+   "op": ">=",
+   "target": 100,
+   "rewardEcho": 0,
+   "rewardTalentPoint": 1
+  },
+  {
+   "id": "ach_equip_3",
+   "name": "装备收藏家",
+   "desc": "解锁 3 件神装",
+   "metric": "unlockedEquips",
+   "op": ">=",
+   "target": 3,
+   "rewardEcho": 25,
+   "rewardTalentPoint": 0
+  },
+  {
+   "id": "ach_talent_3",
+   "name": "天赋初成",
+   "desc": "解锁 3 个天赋",
+   "metric": "talents",
+   "op": ">=",
+   "target": 3,
+   "rewardEcho": 25,
+   "rewardTalentPoint": 0
+  }
+ ]
+}

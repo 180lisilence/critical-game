@@ -1,0 +1,53 @@
+{
+ "unlocks": [
+  {
+   "equip": "eq_wpn_01",
+   "metric": "clearedStages",
+   "op": ">=",
+   "target": 1,
+   "hint": "通关任意裂隙关卡后解锁"
+  },
+  {
+   "equip": "eq_wpn_02",
+   "metric": "maxTowerFloor",
+   "op": ">=",
+   "target": 10,
+   "hint": "无尽模式到达第 10 层后解锁"
+  },
+  {
+   "equip": "eq_hlm_01",
+   "metric": "echoMarks",
+   "op": ">=",
+   "target": 30,
+   "hint": "持有 30 回溯印记后解锁"
+  },
+  {
+   "equip": "eq_cape_01",
+   "metric": "maxTowerFloor",
+   "op": ">=",
+   "target": 15,
+   "hint": "无尽模式到达第 15 层后解锁"
+  },
+  {
+   "equip": "eq_amn_01",
+   "metric": "biggestDamage",
+   "op": ">=",
+   "target": 30000,
+   "hint": "单局累计伤害达到 30000 后解锁"
+  },
+  {
+   "equip": "eq_bts_01",
+   "metric": "echoMarks",
+   "op": ">=",
+   "target": 15,
+   "hint": "持有 15 回溯印记后解锁"
+  },
+  {
+   "equip": "eq_rng_01",
+   "metric": "biggestCrit",
+   "op": ">=",
+   "target": 2000,
+   "hint": "单次暴击达到 2000 后解锁"
+  }
+ ]
+}
