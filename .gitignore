@@ -29,3 +29,6 @@ android/keystore/
 *.keystore
 # 本机签名口令单独存私有文件，gradle.properties 仍入库（仅含 AGP 配置）
 signing.properties
+
+# 历史逆向/修复归档（多版 APK、反编译与补丁产物，不入库）
+8xcxx/

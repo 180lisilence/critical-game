@@ -35,6 +35,7 @@ public class GameScreen extends BaseScreen {
     private final VirtualJoystick joystick;
     private final SkillChoiceDialog skillDialog = new SkillChoiceDialog();
     private final Hud hud = new Hud();
+    private final com.yunluhezi.maxcrit.ui.TutorialGuide tutorial;
 
     private final String mode;
     private boolean showingResult = false;
@@ -62,6 +63,8 @@ public class GameScreen extends BaseScreen {
         world.onGameOver = this::onGameOver;
 
         joystick = new VirtualJoystick(150f, 180f);
+        this.tutorial = new com.yunluhezi.maxcrit.ui.TutorialGuide(
+                !game.saveManager.data().tutorialSeen);
         Gdx.input.setInputProcessor(this);
     }
 
@@ -84,6 +87,11 @@ public class GameScreen extends BaseScreen {
         }
         game.saveManager.data().biggestCrit = Math.max(game.saveManager.data().biggestCrit,
                 (float) world.player.stats.attack);
+        game.saveManager.data().totalRuns++;
+        com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
+                game.saveManager.data(),
+                game.assets.config.achievements,
+                game.assets.config.unlocks);
         game.saveManager.save();
     }
 
@@ -119,6 +127,8 @@ public class GameScreen extends BaseScreen {
         if (!showingResult) {
             hud.render(batch, game.assets.font, world);
             joystick.render(batch, game.assets.font);
+            tutorial.update(dt);
+            tutorial.render(batch, game.assets.font);
         }
         skillDialog.render(batch, game.assets.font, game.assets);
         if (showingResult) drawResult();
@@ -237,7 +247,7 @@ public class GameScreen extends BaseScreen {
                 "累计伤害: " + world.totalDamage,
                 "暴击次数: " + world.totalCrits,
                 "满级暴击: " + world.overCritCount,
-                "获得回溯印记: " + (resultWin ? 20 + world.player.level * 3 : 8 + world.player.level) + world.echoEarned,
+                "获得回溯印记: " + ((resultWin ? 20 + world.player.level * 3 : 8 + world.player.level) + world.echoEarned),
         };
         float y = 400f;
         for (String r : rows) {
@@ -260,6 +270,14 @@ public class GameScreen extends BaseScreen {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         float x = Ui.toWorldX(uiVp, screenX);
         float y = Ui.toWorldY(uiVp, screenY);
+        if (tutorial.active) {
+            tutorial.onTap();
+            if (tutorial.isFinished()) {
+                game.saveManager.data().tutorialSeen = true;
+                game.saveManager.save();
+            }
+            return true;
+        }
         if (skillDialog.visible) {
             skillDialog.touchDown(x, y);
             return true;

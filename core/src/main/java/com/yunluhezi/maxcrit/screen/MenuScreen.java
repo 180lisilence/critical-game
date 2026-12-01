@@ -26,7 +26,7 @@ public class MenuScreen extends BaseScreen {
     private final SaveManager save;
     private final UpdateDialog updateDialog = new UpdateDialog();
 
-    private Rectangle btnStart, btnTalent, btnBag, btnTower, btnCheckUpdate;
+    private Rectangle btnStart, btnTalent, btnBag, btnTower, btnCheckUpdate, btnAch;
     private int hovered = -1;
     /** 手动检查时才把「已是最新/失败」弹成提示框；进入时静默后台检查。 */
     private boolean manualCheck = false;
@@ -36,6 +36,11 @@ public class MenuScreen extends BaseScreen {
         this.batch = new SpriteBatch();
         this.save = game.saveManager;
         layout();
+        // 旧存档回流补发成就与装备解锁
+        com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
+                game.saveManager.data(),
+                game.assets.config.achievements,
+                game.assets.config.unlocks);
         checkUpdate(false);
     }
 
@@ -66,6 +71,7 @@ public class MenuScreen extends BaseScreen {
         btnTower = new Rectangle(780, 160, 200, 68);
         // 右上角手动检查更新
         btnCheckUpdate = new Rectangle(1080, 30f, 170, 56f);
+        btnAch = new Rectangle(1000, 160, 200, 68);
     }
 
     @Override
@@ -105,6 +111,7 @@ public class MenuScreen extends BaseScreen {
         drawButton(batch, btnTalent, "觉醒天赋", 1);
         drawButton(batch, btnBag, "神装背包", 2);
         drawButton(batch, btnTower, "无尽爬塔", 3);
+        drawButton(batch, btnAch, "成就录", 5);
         drawButton(batch, btnCheckUpdate, "检查更新", 4);
 
         // 动态数据层
@@ -160,6 +167,7 @@ public class MenuScreen extends BaseScreen {
         }
 
         if (btnCheckUpdate.contains(x, y)) { checkUpdate(true); return true; }
+        if (btnAch.contains(x, y)) { game.setScreen(new AchievementScreen(game)); return true; }
         if (btnStart.contains(x, y)) { startGame(); return true; }
         if (btnTalent.contains(x, y)) { game.setScreen(new TalentScreen(game)); return true; }
         if (btnBag.contains(x, y)) { game.setScreen(new BagScreen(game)); return true; }

@@ -51,6 +51,12 @@ public class SaveManager {
         public float bgmVolume = 0.6f;
         /** 上次选中的关卡。 */
         public String lastStage = "st_void";
+        /** 累计完成对局数（成就统计）。 */
+        public int totalRuns = 0;
+        /** 已达成成就 id 列表。 */
+        public Array<String> achievements = new Array<>();
+        /** 新手引导是否已完成。 */
+        public boolean tutorialSeen = false;
     }
 
     private final PlatformBridge platform;
@@ -152,6 +158,9 @@ public class SaveManager {
         sb.append(",\"sfxVolume\":").append(d.sfxVolume);
         sb.append(",\"bgmVolume\":").append(d.bgmVolume);
         sb.append(",\"lastStage\":\"").append(escape(d.lastStage)).append('"');
+        sb.append(",\"totalRuns\":").append(d.totalRuns);
+        sb.append(",\"achievements\":").append(strArray(d.achievements));
+        sb.append(",\"tutorialSeen\":").append(d.tutorialSeen);
         sb.append('}');
         return sb.toString();
     }
@@ -174,6 +183,9 @@ public class SaveManager {
         sb.append(",\"sfxVolume\":").append(v.getFloat("sfxVolume", 1f));
         sb.append(",\"bgmVolume\":").append(v.getFloat("bgmVolume", 0.6f));
         sb.append(",\"lastStage\":\"").append(escape(v.getString("lastStage", "st_void"))).append('"');
+        sb.append(",\"totalRuns\":").append(v.getInt("totalRuns", 0));
+        sb.append(",\"achievements\":").append(strArray(v.get("achievements")));
+        sb.append(",\"tutorialSeen\":").append(v.getBoolean("tutorialSeen", false));
         sb.append('}');
         return sb.toString();
     }
@@ -197,6 +209,9 @@ public class SaveManager {
             d.sfxVolume = v.getFloat("sfxVolume", 1f);
             d.bgmVolume = v.getFloat("bgmVolume", 0.6f);
             d.lastStage = v.getString("lastStage", "st_void");
+            d.totalRuns = v.getInt("totalRuns", 0);
+            d.achievements = toArray(v.get("achievements"));
+            d.tutorialSeen = v.getBoolean("tutorialSeen", false);
             return d;
         } catch (Exception e) {
             platform.log("save decode failed: " + e.getMessage());
