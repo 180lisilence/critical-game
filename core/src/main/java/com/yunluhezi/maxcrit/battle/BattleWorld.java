@@ -56,6 +56,10 @@ public class BattleWorld {
     public int crystals;
     /** 主武器攻击距离。 */
     public float weaponRange = 520f;
+    /** 离屏剔除半径：超出则怪物休眠，不再跑 AI / 参与碰撞。 */
+    private static final float CULL_RADIUS = 950f;
+    /** 唤醒半径：低于此值才解除休眠，与剔除半径形成迟滞，避免边界抖动。 */
+    private static final float WAKE_RADIUS = 780f;
     /** 玩家死亡回调。 */
     public Runnable onGameOver;
 
@@ -136,6 +140,9 @@ public class BattleWorld {
             endGame(true);
             return;
         }
+
+        // 离屏怪物休眠/唤醒（视口剔除，跳过 AI 与碰撞）
+        cullOffscreen();
 
         // 实体更新
         for (BattleMonster m : monsters) {
@@ -403,6 +410,29 @@ public class BattleWorld {
         running = false;
         victory = win;
         if (onGameOver != null) onGameOver.run();
+    }
+
+    /**
+     * 视口剔除：离玩家过远的怪物置休眠，跳过 AI 移动与碰撞/锁敌；
+     * 回到唤醒半径内再激活。BOSS 不休眠，保证首领战始终在场。
+     * 休眠只是停逻辑，不回收对象（仍由对象池在死亡后释放）。
+     */
+    private void cullOffscreen() {
+        for (BattleMonster m : monsters) {
+            if (!m.alive) continue;
+            if (m.boss) {
+                m.dormant = false;
+                continue;
+            }
+            float dx = m.pos.x - player.pos.x;
+            float dy = m.pos.y - player.pos.y;
+            float d2 = dx * dx + dy * dy;
+            if (m.dormant) {
+                if (d2 <= WAKE_RADIUS * WAKE_RADIUS) m.dormant = false;
+            } else if (d2 > CULL_RADIUS * CULL_RADIUS) {
+                m.dormant = true;
+            }
+        }
     }
 
     public void cleanup() {
