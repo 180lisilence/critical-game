@@ -26,7 +26,7 @@ public class BagScreen extends BaseScreen {
     private final List<Rectangle> slotBoxes = new ArrayList<>();
     private final List<Rectangle> ownedBoxes = new ArrayList<>();
     private final Rectangle btnBack = new Rectangle(36, 30, 120, 52);
-    private final Rectangle btnRune = new Rectangle(1116, 30, 120, 52);
+    private final Rectangle btnRune = new Rectangle(1100, 30, 120, 52);
     private final Rectangle btnWear = new Rectangle(472, 116, 260, 58);
 
     /** 当前在中列查看的装备在 table 中的下标，-1 表示未选。 */
@@ -146,11 +146,11 @@ public class BagScreen extends BaseScreen {
                 batch.setColor(1f, 1f, 1f, 1f);
                 batch.draw(icon, 517, 270, 170, 170);
             }
-            UiKit.drawLabel(batch, game.assets.font, d.name, 462, 248, 280,
+            UiKit.drawLabel(batch, game.assets.font, d.name, 462, 244, 280,
                     Align.center, UiKit.FS_BIG, UiKit.qualityColor(d.quality), true);
-            UiKit.text(batch, game.assets.font, d.qualityName(), 462, 220, 280,
+            UiKit.text(batch, game.assets.font, d.qualityName(), 462, 214, 280,
                     Align.center, UiKit.FS_SMALL, UiKit.TEXT_DIM);
-            UiKit.text(batch, game.assets.font, d.desc, 462, 196, 280,
+            UiKit.text(batch, game.assets.font, d.desc, 462, 188, 280,
                     Align.center, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
         }
 
@@ -199,13 +199,13 @@ public class BagScreen extends BaseScreen {
 
     /** 套装效果小框：与底部按钮分家，置于右列下方，右侧留出符文按钮位。 */
     private void renderSetPanel() {
-        UiKit.panel(batch, 796, 36, 280, 84, UiKit.PURPLE_SOFT);
-        UiKit.text(batch, game.assets.font, "套装效果 (2/4/6)", 812, 96, 252,
+        UiKit.panel(batch, 796, 36, 256, 84, UiKit.PURPLE_SOFT);
+        UiKit.text(batch, game.assets.font, "套装效果 (2/4/6)", 812, 96, 228,
                 Align.left, UiKit.FS_BODY, UiKit.PURPLE);
         int[] c = setCounts();
         UiKit.text(batch, game.assets.font,
                 "裂隙 " + c[0] + "  虚空 " + c[1] + "  破晓 " + c[2],
-                812, 60, 252, Align.left, 0.65f, UiKit.TEXT_LIGHT);
+                812, 60, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
     }
 
     private int[] setCounts() {

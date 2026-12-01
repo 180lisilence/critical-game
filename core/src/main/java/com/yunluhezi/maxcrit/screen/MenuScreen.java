@@ -144,21 +144,21 @@ public class MenuScreen extends BaseScreen {
     /** 左上角分组数据徽章：回溯印记 / 最高层数 / 历史最大暴击。 */
     private void renderDataBadge() {
         SaveData d = save.data();
-        UiKit.panel(batch, 30, 592, 384, 108, UiKit.PURPLE_SOFT);
+        UiKit.panel(batch, 30, 586, 384, 116, UiKit.PURPLE_SOFT);
         float x = 50f;
-        UiKit.text(batch, game.assets.font, "回溯印记", x, 672, 120, Align.left,
+        UiKit.text(batch, game.assets.font, "回溯印记", x, 676, 120, Align.left,
                 UiKit.FS_SMALL, UiKit.TEXT_DIM);
-        UiKit.text(batch, game.assets.font, String.valueOf(d.echoMarks), x + 150, 672, 120,
+        UiKit.text(batch, game.assets.font, String.valueOf(d.echoMarks), x + 150, 676, 120,
                 Align.left, UiKit.FS_SMALL, UiKit.GOLD);
 
-        UiKit.text(batch, game.assets.font, "最高层数", x, 640, 120, Align.left,
+        UiKit.text(batch, game.assets.font, "最高层数", x, 636, 120, Align.left,
                 UiKit.FS_SMALL, UiKit.TEXT_DIM);
-        UiKit.text(batch, game.assets.font, String.valueOf(d.maxTowerFloor), x + 150, 640, 120,
+        UiKit.text(batch, game.assets.font, String.valueOf(d.maxTowerFloor), x + 150, 636, 120,
                 Align.left, UiKit.FS_SMALL, new com.badlogic.gdx.graphics.Color(0.75f, 0.85f, 1f, 1f));
 
-        UiKit.text(batch, game.assets.font, "最大暴击", x, 608, 120, Align.left,
+        UiKit.text(batch, game.assets.font, "最大暴击", x, 596, 120, Align.left,
                 UiKit.FS_SMALL, UiKit.TEXT_DIM);
-        UiKit.text(batch, game.assets.font, String.valueOf((int) d.biggestCrit), x + 150, 608, 120,
+        UiKit.text(batch, game.assets.font, String.valueOf((int) d.biggestCrit), x + 150, 596, 120,
                 Align.left, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
     }
 

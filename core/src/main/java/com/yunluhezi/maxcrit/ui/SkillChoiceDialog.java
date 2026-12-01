@@ -115,26 +115,26 @@ public class SkillChoiceDialog {
             com.badlogic.gdx.graphics.g2d.TextureRegion r = assets.region(d.icon);
             if (r != null) {
                 batch.setColor(1f, 1f, 1f, a);
-                float is = 130f;
+                float is = 108f;
                 float ix = x + (CARD_W - is) / 2f;
-                float iy = cardY + CARD_H - is - 30f;
+                float iy = cardY + CARD_H - is - 22f;
                 batch.draw(r, ix, iy, is, is);
             }
 
             // 名称
             font.setColor(1f, 0.9f, 0.6f, a);
             font.getData().setScale(1.5f);
-            font.draw(batch, d.name, x + 10f, cardY + CARD_H - 200f, CARD_W - 20f, Align.center, false);
+            font.draw(batch, d.name, x + 10f, cardY + CARD_H - 174f, CARD_W - 20f, Align.center, false);
 
             // 稀有度
             font.getData().setScale(1.0f);
             font.setColor(0.75f, 0.5f, 1f, a);
-            font.draw(batch, "★".repeat(Math.max(1, d.rarity)), x + 10f, cardY + CARD_H - 230f,
+            font.draw(batch, "★".repeat(Math.max(1, d.rarity)), x + 10f, cardY + CARD_H - 222f,
                     CARD_W - 20f, Align.center, false);
 
             // 描述
             font.setColor(0.9f, 0.9f, 0.95f, a);
-            font.draw(batch, d.desc, x + 18f, cardY + CARD_H - 280f, CARD_W - 36f, Align.center, true);
+            font.draw(batch, d.desc, x + 18f, cardY + CARD_H - 270f, CARD_W - 36f, Align.center, true);
 
             // 流派
             font.setColor(0.6f, 0.85f, 1f, a);
