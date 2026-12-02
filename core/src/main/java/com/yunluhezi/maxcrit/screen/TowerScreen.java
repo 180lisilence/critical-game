@@ -1,10 +1,8 @@
 package com.yunluhezi.maxcrit.screen;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.yunluhezi.maxcrit.battle.BattleWorld;
@@ -17,9 +15,9 @@ import com.yunluhezi.maxcrit.core.MaxCritGame;
 import com.yunluhezi.maxcrit.save.MetaProgress;
 import com.yunluhezi.maxcrit.ui.Hud;
 import com.yunluhezi.maxcrit.ui.PauseMenuDialog;
+import com.yunluhezi.maxcrit.ui.ResultDialog;
 import com.yunluhezi.maxcrit.ui.SkillChoiceDialog;
 import com.yunluhezi.maxcrit.ui.VirtualJoystick;
-import com.yunluhezi.maxcrit.util.Colors;
 import com.yunluhezi.maxcrit.util.Ui;
 
 import java.util.List;
@@ -41,9 +39,9 @@ public class TowerScreen extends BaseScreen {
     private float camX, camY;
     private boolean showingResult = false;
     private PauseMenuDialog pauseMenu;
+    private final ResultDialog resultDialog = new ResultDialog();
     /** 打开暂停面板前世界是否在运行；关闭面板时据此决定是否恢复。 */
     private boolean resumeWorldOnClose = false;
-    private final Rectangle btnBack = new Rectangle(570, 150, 140, 64);
     /** 本局最大单次暴击伤害。 */
     private float biggestHit = 0f;
     public TowerScreen(MaxCritGame game) {
@@ -122,6 +120,17 @@ public class TowerScreen extends BaseScreen {
         com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
                 d, game.assets.config.achievements, game.assets.config.unlocks);
         game.saveManager.save();
+
+        String[] rows = {
+                "到达层数: " + floor,
+                "历史最高: " + d.maxTowerFloor,
+                "存活时间: " + (int) world.elapsed + " 秒",
+                "累计伤害: " + world.totalDamage,
+                "暴击次数: " + world.totalCrits,
+                "满级暴击: " + world.overCritCount,
+        };
+        resultDialog.configure("爬塔结束", false, "ui_death", rows);
+        resultDialog.show();
     }
 
     @Override
@@ -159,7 +168,7 @@ public class TowerScreen extends BaseScreen {
             joystick.render(batch, game.assets.font);
         }
         skillDialog.render(batch, game.assets.font, game.assets);
-        if (showingResult) drawResult();
+        if (showingResult) resultDialog.render(batch, game.assets.font, game.assets);
         pauseMenu.render(batch, game.assets.font);
         batch.end();
     }
@@ -234,36 +243,6 @@ public class TowerScreen extends BaseScreen {
         game.assets.font.draw(batch, "最高记录: " + game.saveManager.data().maxTowerFloor, 20f, 660f);
     }
 
-    private void drawResult() {
-        batch.setColor(0.02f, 0.01f, 0.05f, 0.88f);
-        Ui.rect(batch, 0, 0, 1280, 720);
-
-        game.assets.font.getData().setScale(3.2f);
-        game.assets.font.setColor(0.95f, 0.45f, 0.5f, 1f);
-        game.assets.font.draw(batch, "爬 塔 结 束", 0, 500, 1280, Align.center, false);
-        game.assets.font.getData().setScale(1.25f);
-
-        String[] rows = {
-                "到达层数: " + floor,
-                "历史最高: " + game.saveManager.data().maxTowerFloor,
-                "存活时间: " + (int) world.elapsed + " 秒",
-                "累计伤害: " + world.totalDamage,
-                "暴击次数: " + world.totalCrits,
-                "满级暴击: " + world.overCritCount,
-        };
-        float y = 452f;
-        for (String r : rows) {
-            game.assets.font.setColor(0.9f, 0.9f, 1f, 1f);
-            game.assets.font.draw(batch, r, 0, y, 1280, Align.center, false);
-            y -= 44f;
-        }
-        game.assets.font.getData().setScale(1f);
-
-        Ui.rect(batch, btnBack.x, btnBack.y, btnBack.width, btnBack.height);
-        game.assets.font.setColor(1f, 0.92f, 0.75f, 1f);
-        game.assets.font.draw(batch, "返 回", btnBack.x, btnBack.y + 24f, btnBack.width, Align.center, false);
-    }
-
     /** 每帧由 Game.update 调用。 */
     public void syncInput() {
         world.player.moveInput.set(joystick.dir);
@@ -284,7 +263,12 @@ public class TowerScreen extends BaseScreen {
             return true;
         }
         if (showingResult) {
-            if (btnBack.contains(x, y)) game.setScreen(new MenuScreen(game));
+            int act = resultDialog.touchDown(x, y);
+            if (act == ResultDialog.ACT_RETRY) {
+                game.setScreen(new TowerScreen(game));
+            } else if (act == ResultDialog.ACT_MENU) {
+                game.setScreen(new MenuScreen(game));
+            }
             return true;
         }
         joystick.touchDown(pointer, x, y);

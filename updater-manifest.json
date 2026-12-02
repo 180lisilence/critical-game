@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T13:10:00+08:00",
+  "generatedAt": "2026-12-02T13:50:00+08:00",
   "note": "兜底静态清单：自建更新器不可用时，客户端回退读取本文件，APK 从 GitHub Release 资产下载。随版本更新提交到 main 分支。",
   "apps": [
     {
@@ -8,11 +8,11 @@
       "no": 3,
       "name": "重生之满级暴击",
       "packageName": "com.yunluhezi.maxcrit",
-      "versionCode": 6,
-      "versionName": "1.0.1",
-      "url": "https://github.com/180lisilence/critical-game/releases/download/v1.0.1/maxcrit-1.0.1-release.apk",
-      "size": 0,
-      "sha256": "",
+      "versionCode": 7,
+      "versionName": "1.1",
+      "url": "https://github.com/180lisilence/critical-game/releases/download/v1.1/maxcrit-1.1-release.apk",
+      "size": 42347198,
+      "sha256": "89eb809e534a009a7e884f36d05f43ffa88bb38ccc87a942598068c3ea233bf4",
       "notes": "兜底清单：自建更新器不可用时从 GitHub Release 安装。",
       "force": false,
       "updatedAt": "2026-12-02"

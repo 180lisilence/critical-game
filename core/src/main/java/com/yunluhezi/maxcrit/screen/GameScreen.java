@@ -4,7 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -20,6 +19,7 @@ import com.yunluhezi.maxcrit.util.Ui;
 import com.yunluhezi.maxcrit.save.MetaProgress;
 import com.yunluhezi.maxcrit.ui.Hud;
 import com.yunluhezi.maxcrit.ui.PauseMenuDialog;
+import com.yunluhezi.maxcrit.ui.ResultDialog;
 import com.yunluhezi.maxcrit.ui.SkillChoiceDialog;
 import com.yunluhezi.maxcrit.ui.VirtualJoystick;
 import com.yunluhezi.maxcrit.util.Colors;
@@ -39,13 +39,13 @@ public class GameScreen extends BaseScreen {
     private final Hud hud = new Hud();
     private final com.yunluhezi.maxcrit.ui.TutorialGuide tutorial;
     private PauseMenuDialog pauseMenu;
+    private final ResultDialog resultDialog = new ResultDialog();
 
     private final String mode;
     private boolean showingResult = false;
     private boolean resultWin = false;
     /** 打开暂停面板前世界是否在运行；关闭面板时据此决定是否恢复。 */
     private boolean resumeWorldOnClose = false;
-    private final Rectangle btnBack = new Rectangle(570, 150, 140, 64);
 
     /** 摄像机跟随玩家。 */
     private float camX, camY;
@@ -140,6 +140,18 @@ public class GameScreen extends BaseScreen {
                 game.assets.config.achievements,
                 game.assets.config.unlocks);
         game.saveManager.save();
+
+        String[] rows = {
+                "存活时间: " + (int) world.elapsed + " 秒",
+                "等级: " + world.player.level,
+                "累计伤害: " + world.totalDamage,
+                "暴击次数: " + world.totalCrits,
+                "满级暴击: " + world.overCritCount,
+                "获得回溯印记: " + gain,
+        };
+        resultDialog.configure(resultWin ? "通关胜利" : "重生归零", resultWin,
+                resultWin ? "ui_victory" : "ui_death", rows);
+        resultDialog.show();
     }
 
     public void onPauseGame() {
@@ -178,7 +190,7 @@ public class GameScreen extends BaseScreen {
             tutorial.render(batch, game.assets.font);
         }
         skillDialog.render(batch, game.assets.font, game.assets);
-        if (showingResult) drawResult();
+        if (showingResult) resultDialog.render(batch, game.assets.font, game.assets);
         pauseMenu.render(batch, game.assets.font);
         batch.end();
     }
@@ -279,39 +291,6 @@ public class GameScreen extends BaseScreen {
         batch.setColor(Color.WHITE);
     }
 
-    private void drawResult() {
-        batch.setColor(0.02f, 0.01f, 0.05f, 0.85f);
-        Ui.rect(batch, 0, 0, 1280, 720);
-
-        game.assets.font.getData().setScale(3.2f);
-        game.assets.font.setColor(Colors.pick(resultWin, Colors.of(1f, 0.9f, 0.5f, 1f), Colors.of(0.9f, 0.4f, 0.4f, 1f)));
-        game.assets.font.draw(batch, resultWin ? "通 关 胜 利" : "重 生 归 零",
-                0, 500, 1280, Align.center, false);
-        game.assets.font.getData().setScale(1.25f);
-
-        String[] rows = {
-                "存活时间: " + (int) world.elapsed + " 秒",
-                "等级: " + world.player.level,
-                "累计伤害: " + world.totalDamage,
-                "暴击次数: " + world.totalCrits,
-                "满级暴击: " + world.overCritCount,
-                "获得回溯印记: " + ((resultWin ? 20 + world.player.level * 3 : 8 + world.player.level) + world.echoEarned),
-        };
-        float y = 452f;
-        for (String r : rows) {
-            game.assets.font.setColor(0.9f, 0.9f, 1f, 1f);
-            game.assets.font.draw(batch, r, 0, y, 1280, Align.center, false);
-            y -= 44f;
-        }
-        game.assets.font.getData().setScale(1f);
-
-        // 返回按钮
-        batch.setColor(0.16f, 0.09f, 0.30f, 0.9f);
-        Ui.rect(batch, btnBack.x, btnBack.y, btnBack.width, btnBack.height);
-        game.assets.font.setColor(1f, 0.92f, 0.75f, 1f);
-        game.assets.font.draw(batch, "返 回", btnBack.x, btnBack.y + 24f, btnBack.width, Align.center, false);
-    }
-
     // ================= 输入 =================
 
     @Override
@@ -337,7 +316,10 @@ public class GameScreen extends BaseScreen {
             return true;
         }
         if (showingResult) {
-            if (btnBack.contains(x, y)) {
+            int act = resultDialog.touchDown(x, y);
+            if (act == ResultDialog.ACT_RETRY) {
+                game.setScreen(new GameScreen(game, mode));
+            } else if (act == ResultDialog.ACT_MENU) {
                 game.setScreen(new MenuScreen(game));
             }
             return true;

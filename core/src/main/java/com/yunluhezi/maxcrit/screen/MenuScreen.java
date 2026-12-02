@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.Align;
 import com.yunluhezi.maxcrit.core.MaxCritGame;
 import com.yunluhezi.maxcrit.save.SaveManager;
 import com.yunluhezi.maxcrit.save.SaveManager.SaveData;
+import com.yunluhezi.maxcrit.ui.NoticeDialog;
 import com.yunluhezi.maxcrit.ui.SettingsDialog;
 import com.yunluhezi.maxcrit.ui.UiKit;
 import com.yunluhezi.maxcrit.update.UpdateDialog;
@@ -23,6 +24,7 @@ public class MenuScreen extends BaseScreen {
     private final SpriteBatch batch;
     private final SaveManager save;
     private final UpdateDialog updateDialog = new UpdateDialog();
+    private final NoticeDialog noticeDialog = new NoticeDialog();
     private SettingsDialog settingsDialog;
 
     private Rectangle btnStart, btnSettings;
@@ -52,6 +54,8 @@ public class MenuScreen extends BaseScreen {
         settingsDialog = new SettingsDialog(save.data(), this::onSettingsCheck,
                 this::onVolumeChanged, this::closeSettings);
         checkUpdate(false);
+        // 进入应用即展示项目收尾公告
+        noticeDialog.show();
     }
 
     /** 后台检查统一更新器；有新版弹出更新框。manual=true 时把最新/失败弹成轻提示。 */
@@ -133,6 +137,9 @@ public class MenuScreen extends BaseScreen {
         // 更新弹窗盖在最上层
         updateDialog.render(batch, game.assets.font);
 
+        // 收尾公告盖在最前
+        noticeDialog.render(batch, game.assets.font);
+
         // 二次确认退出提示
         if (backConfirm) {
             backConfirmTimer -= delta;
@@ -187,6 +194,8 @@ public class MenuScreen extends BaseScreen {
 
     @Override
     public boolean onBackPressed() {
+        // 收尾公告可见时优先关闭
+        if (noticeDialog.visible) { noticeDialog.hide(); return true; }
         // 更新弹窗可见时优先处理弹窗
         if (updateDialog.isVisible()) {
             UpdateDialog.State st = updateDialog.getState();
@@ -212,6 +221,12 @@ public class MenuScreen extends BaseScreen {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         Vector2 w = Ui.touch(uiVp, screenX, screenY);
         float x = w.x, y = w.y;
+
+        // 收尾公告最优先拦截
+        if (noticeDialog.visible) {
+            noticeDialog.touchDown(x, y);
+            return true;
+        }
 
         // 更新弹窗优先拦截
         if (updateDialog.isVisible()) {
