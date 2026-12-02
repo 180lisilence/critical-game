@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.yunluhezi.maxcrit.config.EquipDef;
+import com.yunluhezi.maxcrit.config.RuneDef;
 import com.yunluhezi.maxcrit.core.MaxCritGame;
 import com.yunluhezi.maxcrit.save.MetaProgress;
 import com.yunluhezi.maxcrit.ui.UiKit;
@@ -226,6 +227,27 @@ public class BagScreen extends BaseScreen {
         return null;
     }
 
+    /** 符文面板预留入口：玩法未定型，仅回显已镶嵌占位与开放提示，不做镶嵌操作。 */
+    private void openRunePanel() {
+        if (selected < 0 || selected >= table.size()) {
+            infoText = "符文系统将在下一版本开放（当前为预留接口）";
+            return;
+        }
+        EquipDef d = table.get(selected);
+        com.badlogic.gdx.utils.Array<String> runeIds = game.saveManager.data().runes.get(d.id);
+        if (runeIds == null || runeIds.size == 0) {
+            infoText = "符文槽位预留中，将在下一版本开放镶嵌";
+            return;
+        }
+        StringBuilder sb = new StringBuilder("已镶嵌：");
+        for (int i = 0; i < runeIds.size; i++) {
+            RuneDef r = game.assets.config.rune(runeIds.get(i));
+            sb.append(r != null ? r.name : runeIds.get(i));
+            if (i < runeIds.size - 1) sb.append("、");
+        }
+        infoText = sb.toString();
+    }
+
     @Override
     public boolean onBackPressed() {
         game.saveManager.save();
@@ -244,7 +266,7 @@ public class BagScreen extends BaseScreen {
             return true;
         }
         if (btnRune.contains(x, y)) {
-            infoText = "符文系统将在下一版本开放（当前为预留接口）";
+            openRunePanel();
             return true;
         }
 
