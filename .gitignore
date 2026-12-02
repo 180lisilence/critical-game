@@ -14,8 +14,8 @@
 # 资源管线临时输入（tools/install_*.py 的原始包，交接文档标注可清理）
 tools/tmp/
 
-# 注意：android/build/outputs/apk/debug/*.apk 为交付成品，务必保留入库
-# release 产物为可再生产物，不入库
+# debug / release 构建产物均为可再生产物，不入库（在架包已投递市场与 GitHub Release）
+android/build/outputs/apk/debug/
 android/build/outputs/apk/release/
 android/build/outputs/sdk-dependencies/
 
@@ -32,3 +32,30 @@ signing.properties
 
 # 历史逆向/修复归档（多版 APK、反编译与补丁产物，不入库）
 8xcxx/
+
+# 历史版本一次性投递/换包/重签脚本（含本机私有口令，不入库）
+tools/deploy_v9_030.py
+tools/redeploy_030_resign.py
+tools/redeploy_r2.py
+tools/swap_v9_030.py
+tools/resign_030.ps1
+
+# 只读探查 / 报告类一次性临时脚本（不入库）
+tools/_check_v9.py
+tools/_probe_101.py
+tools/_probe_v9.py
+tools/_site_probe.py
+tools/probe_updater.py
+tools/report_readonly.py
+
+# 历史重签包与 v9 反编译/构建中间产物（不入库）
+tools/resign/
+tools/v9_build/
+
+# 字体生成器产物：编译 class、原生 dll、原图备份（源码 .java/.py 入库）
+tools/fontgen/classes/
+tools/fontgen/natives/
+tools/fontgen/backup/
+
+# 本地评估附件（不入库）
+_attach_win03.md
