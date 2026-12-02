@@ -62,3 +62,14 @@ _attach_win03.md
 
 # 本地私有部署配置（主机/口令，不入库）
 tools/deploy.local.properties
+
+# 素材加工中间产物（原图/切图/选图/Alpha 底图；运行时与打包均不引用，磁盘保留供生产脚本使用）
+/sucai/
+/sucai_parts/
+/sucai_parts_selected/
+/sucai_ui/
+/sucai_split/
+
+# 根级临时检查产物 / 散放原生库（不入库）
+/tmp_font_check.png
+/gdx64.dll
