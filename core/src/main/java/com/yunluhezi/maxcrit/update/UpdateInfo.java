@@ -11,6 +11,8 @@ public class UpdateInfo {
     public String versionName;
     /** APK 绝对下载地址，支持 Range 断点续传。 */
     public String url;
+    /** 可选下载兜底地址（主地址失败时回退，如 GitHub Release 资产直链）。 */
+    public String fallbackUrl = "";
     /** 整包字节数；0 表示清单未给。 */
     public long size;
     /** 整包 sha256（小写十六进制）；空串表示不校验。 */

@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.Align;
 import com.yunluhezi.maxcrit.core.MaxCritGame;
 import com.yunluhezi.maxcrit.save.SaveManager;
 import com.yunluhezi.maxcrit.save.SaveManager.SaveData;
+import com.yunluhezi.maxcrit.ui.SettingsDialog;
 import com.yunluhezi.maxcrit.ui.UiKit;
 import com.yunluhezi.maxcrit.update.UpdateDialog;
 import com.yunluhezi.maxcrit.update.UpdateInfo;
@@ -22,8 +23,9 @@ public class MenuScreen extends BaseScreen {
     private final SpriteBatch batch;
     private final SaveManager save;
     private final UpdateDialog updateDialog = new UpdateDialog();
+    private SettingsDialog settingsDialog;
 
-    private Rectangle btnStart, btnCheckUpdate;
+    private Rectangle btnStart, btnSettings;
     /** 四个图标子菜单：天赋 / 背包 / 爬塔 / 成就。 */
     private final Rectangle[] iconBtns = new Rectangle[4];
     private static final String[] ICON_NAMES = {"icon_tree", "equip_amulet", "icon_tower", "icon_realm"};
@@ -47,6 +49,8 @@ public class MenuScreen extends BaseScreen {
                 game.assets.config.achievements,
                 game.assets.config.unlocks);
         if (newly != null && !newly.isEmpty()) game.saveManager.save();
+        settingsDialog = new SettingsDialog(save.data(), this::onSettingsCheck,
+                this::onVolumeChanged, this::closeSettings);
         checkUpdate(false);
     }
 
@@ -73,8 +77,8 @@ public class MenuScreen extends BaseScreen {
     private void layout() {
         // 主行动按钮：居中偏下，最华丽
         btnStart = new Rectangle(440, 168, 400, 92);
-        // 右上角手动检查更新
-        btnCheckUpdate = new Rectangle(1080, 660, 170, 48);
+        // 右上角设置入口（替代原检查更新）
+        btnSettings = new Rectangle(1080, 660, 170, 48);
 
         // 子菜单图标行：四个等宽图标 + 间距，水平居中
         float size = 96f, gap = 24f;
@@ -120,12 +124,11 @@ public class MenuScreen extends BaseScreen {
 
         // 主行动按钮
         UiKit.button(batch, btnStart, "开始游戏", game.assets.font, true, hovered == 0);
-        // 检查更新
-        UiKit.chip(batch, btnCheckUpdate, "检查更新", game.assets.font, hovered == 4);
+        // 设置入口
+        UiKit.chip(batch, btnSettings, "设置", game.assets.font, hovered == 4);
 
-        // 底部版权（弱化）
-        UiKit.text(batch, game.assets.font, "云麓盒子 · LibGDX", 0, 22, 1280,
-                Align.center, UiKit.FS_SMALL, UiKit.TEXT_DIM);
+        // 设置面板
+        settingsDialog.render(batch, game.assets.font);
 
         // 更新弹窗盖在最上层
         updateDialog.render(batch, game.assets.font);
@@ -193,6 +196,8 @@ public class MenuScreen extends BaseScreen {
             if (closable) updateDialog.hide();
             return true;
         }
+        // 设置面板可见时优先关闭
+        if (settingsDialog.visible) { settingsDialog.hide(); return true; }
         // 主菜单二次确认退出
         if (backConfirm) {
             Gdx.app.exit();
@@ -223,7 +228,9 @@ public class MenuScreen extends BaseScreen {
             return true;
         }
 
-        if (btnCheckUpdate.contains(x, y)) { checkUpdate(true); return true; }
+        if (settingsDialog.visible) { settingsDialog.touchDown(x, y); return true; }
+
+        if (btnSettings.contains(x, y)) { settingsDialog.show(); return true; }
         if (btnStart.contains(x, y)) { startGame(); return true; }
         for (int i = 0; i < 4; i++) {
             if (iconBtns[i].contains(x, y)) {
@@ -244,7 +251,7 @@ public class MenuScreen extends BaseScreen {
         float x = w.x, y = w.y;
         hovered = -1;
         if (btnStart.contains(x, y)) hovered = 0;
-        else if (btnCheckUpdate.contains(x, y)) hovered = 4;
+        else if (btnSettings.contains(x, y)) hovered = 4;
         else {
             for (int i = 0; i < 4; i++) if (iconBtns[i].contains(x, y)) hovered = i + 1;
         }
@@ -253,6 +260,22 @@ public class MenuScreen extends BaseScreen {
 
     private void startGame() {
         game.setScreen(new GameScreen(game, "mode_rift"));
+    }
+
+    /** 设置面板「检查更新」：先关面板，再手动触发检查。 */
+    private void onSettingsCheck() {
+        settingsDialog.hide();
+        checkUpdate(true);
+    }
+
+    /** 设置面板音量回调：实时应用 BGM 并落盘。 */
+    private void onVolumeChanged() {
+        game.assets.applyBgmVolume(game.saveManager.data().bgmVolume);
+        game.saveManager.save();
+    }
+
+    private void closeSettings() {
+        settingsDialog.hide();
     }
 
     /** 开始下载当前更新条目。 */

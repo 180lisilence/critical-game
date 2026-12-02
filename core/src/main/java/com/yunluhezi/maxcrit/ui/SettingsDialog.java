@@ -1,0 +1,166 @@
+package com.yunluhezi.maxcrit.ui;
+
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Align;
+import com.yunluhezi.maxcrit.save.SaveManager.SaveData;
+import com.yunluhezi.maxcrit.util.Colors;
+import com.yunluhezi.maxcrit.util.Ui;
+
+/**
+ * 主菜单设置面板：检查更新入口 + 音乐/音效音量调节。
+ * 平台无关，SpriteBatch + 位图字体，与暂停面板同风格。
+ */
+public class SettingsDialog {
+
+    private static final float W = 560f;
+    private static final float H = 430f;
+    private static final float X = (1280f - W) / 2f;
+    private static final float Y = (720f - H) / 2f;
+
+    private final SaveData data;
+    private final Runnable onCheckUpdate;
+    private final Runnable onVolumeChanged;
+    private final Runnable onClose;
+
+    public boolean visible = false;
+
+    // 控件命中区
+    private final Rectangle btnCheck = new Rectangle();
+    private final Rectangle bgmMinus = new Rectangle();
+    private final Rectangle bgmPlus = new Rectangle();
+    private final Rectangle sfxMinus = new Rectangle();
+    private final Rectangle sfxPlus = new Rectangle();
+    private final Rectangle btnClose = new Rectangle();
+
+    public SettingsDialog(SaveData data, Runnable onCheckUpdate,
+                          Runnable onVolumeChanged, Runnable onClose) {
+        this.data = data;
+        this.onCheckUpdate = onCheckUpdate;
+        this.onVolumeChanged = onVolumeChanged;
+        this.onClose = onClose;
+        layout();
+    }
+
+    private void layout() {
+        // 检查更新整行按钮
+        btnCheck.set(X + 50f, Y + H - 158f, W - 100f, 60f);
+
+        // 音量行：标签在左，[－] 数值 [＋] 在右
+        float btnW = 72f, btnH = 52f;
+        float row1 = Y + H - 240f;
+        float row2 = Y + H - 310f;
+        float minusX = X + W - 250f;
+        float plusX = X + W - 110f;
+        bgmMinus.set(minusX, row1, btnW, btnH);
+        bgmPlus.set(plusX, row1, btnW, btnH);
+        sfxMinus.set(minusX, row2, btnW, btnH);
+        sfxPlus.set(plusX, row2, btnW, btnH);
+
+        // 底部关闭
+        btnClose.set((1280f - 260f) / 2f, Y + 52f, 260f, 60f);
+    }
+
+    public void show() {
+        visible = true;
+    }
+
+    public void hide() {
+        visible = false;
+    }
+
+    /** 命中判定：音量在内部直接改存档并回调；检查更新/关闭走外部回调。 */
+    public void touchDown(float x, float y) {
+        if (!visible) return;
+        if (btnCheck.contains(x, y)) { if (onCheckUpdate != null) onCheckUpdate.run(); return; }
+        if (bgmMinus.contains(x, y)) { stepVolume(true, -1); return; }
+        if (bgmPlus.contains(x, y)) { stepVolume(true, 1); return; }
+        if (sfxMinus.contains(x, y)) { stepVolume(false, -1); return; }
+        if (sfxPlus.contains(x, y)) { stepVolume(false, 1); return; }
+        if (btnClose.contains(x, y)) { if (onClose != null) onClose.run(); }
+    }
+
+    private void stepVolume(boolean bgm, int dir) {
+        float v = bgm ? data.bgmVolume : data.sfxVolume;
+        v = Math.round((v + dir * 0.1f) * 10f) / 10f;
+        v = Math.max(0f, Math.min(1f, v));
+        if (bgm) data.bgmVolume = v; else data.sfxVolume = v;
+        if (onVolumeChanged != null) onVolumeChanged.run();
+    }
+
+    public void render(SpriteBatch batch, BitmapFont font) {
+        if (!visible) return;
+
+        // 遮罩
+        batch.setColor(0.02f, 0.01f, 0.06f, 0.82f);
+        Ui.rect(batch, 0, 0, 1280, 720);
+
+        // 面板
+        batch.setColor(0.10f, 0.06f, 0.20f, 0.97f);
+        Ui.rect(batch, X, Y, W, H);
+        batch.setColor(0.75f, 0.5f, 1f, 0.9f);
+        Ui.rect(batch, X, Y + H - 4f, W, 4f);
+        Ui.rect(batch, X, Y, W, 4f);
+        Ui.rect(batch, X, Y, 4f, H);
+        Ui.rect(batch, X + W - 4f, Y, 4f, H);
+
+        // 标题
+        font.getData().setScale(2.0f);
+        font.setColor(0.95f, 0.85f, 1f, 1f);
+        font.draw(batch, "设 置", X, Y + H - 70f, W, Align.center, false);
+        font.getData().setScale(1f);
+
+        // 检查更新按钮
+        drawButton(batch, font, btnCheck, "检查更新", true);
+
+        // 音量行
+        drawVolumeRow(batch, font, "音乐音量", data.bgmVolume, bgmMinus, bgmPlus, Y + H - 240f);
+        drawVolumeRow(batch, font, "音效音量", data.sfxVolume, sfxMinus, sfxPlus, Y + H - 310f);
+
+        // 关闭按钮
+        drawButton(batch, font, btnClose, "返 回", false);
+
+        batch.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+    }
+
+    private void drawVolumeRow(SpriteBatch batch, BitmapFont font, String label, float value,
+                                Rectangle minus, Rectangle plus, float rowY) {
+        font.setColor(0.9f, 0.9f, 0.95f, 1f);
+        font.getData().setScale(1.3f);
+        font.draw(batch, label, X + 50f, rowY + 18f, 200f, Align.left, false);
+
+        font.setColor(1f, 0.9f, 0.6f, 1f);
+        font.draw(batch, (int) (value * 100) + "%", minus.x - 90f, rowY + 18f, 80f, Align.center, false);
+
+        drawMiniButton(batch, font, minus, "－");
+        drawMiniButton(batch, font, plus, "＋");
+        font.getData().setScale(1f);
+    }
+
+    private void drawMiniButton(SpriteBatch batch, BitmapFont font, Rectangle r, String text) {
+        batch.setColor(0.18f, 0.12f, 0.32f, 0.95f);
+        Ui.rect(batch, r.x, r.y, r.width, r.height);
+        batch.setColor(0.7f, 0.5f, 1f, 0.85f);
+        Ui.rect(batch, r.x, r.y, r.width, 2f);
+        font.setColor(1f, 0.92f, 0.75f, 1f);
+        font.getData().setScale(1.4f);
+        font.draw(batch, text, r.x, r.y + 16f, r.width, Align.center, false);
+        font.getData().setScale(1f);
+    }
+
+    private void drawButton(SpriteBatch batch, BitmapFont font, Rectangle r, String text, boolean primary) {
+        batch.setColor(Colors.pick(primary,
+                Colors.of(0.22f, 0.12f, 0.38f, 0.95f),
+                Colors.of(0.14f, 0.10f, 0.24f, 0.85f)));
+        Ui.rect(batch, r.x, r.y, r.width, r.height);
+        batch.setColor(Colors.pick(primary,
+                Colors.of(0.8f, 0.6f, 1f, 1f),
+                Colors.of(0.5f, 0.45f, 0.65f, 0.8f)));
+        Ui.rect(batch, r.x, r.y, r.width, 3f);
+        font.setColor(1f, 0.92f, 0.75f, 1f);
+        font.getData().setScale(1.4f);
+        font.draw(batch, text, r.x, r.y + r.height / 2f - 8f, r.width, Align.center, false);
+        font.getData().setScale(1f);
+    }
+}

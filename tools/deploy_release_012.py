@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 import paramiko, sys, io, os, json, hashlib
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from deploy_config import connect
 
-HOST="206.187.214.190"; USER="root"; PWD="LIli186137lc"
 BASE="/www/wwwroot/updater"
 INBOX=BASE+"/inbox"
 LOCAL_APK=r"E:\new-address\重生之满级暴击3\android\build\outputs\apk\release\android-release.apk"
@@ -30,8 +31,7 @@ side={
     "sha256": sha,
 }
 
-c=paramiko.SSHClient(); c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-c.connect(HOST,port=22,username=USER,password=PWD,timeout=10)
+c, _cfg = connect()
 
 def run(cmd):
     i,o,e=c.exec_command(cmd,timeout=30)

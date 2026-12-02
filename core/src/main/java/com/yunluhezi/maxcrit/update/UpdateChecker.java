@@ -15,7 +15,7 @@ import java.security.MessageDigest;
  * 统一更新器客户端。
  *
  * 工作流程：
- *  1. 后台线程 GET 聚合清单 {@link #MANIFEST_URL}，按包名找到本应用条目；
+ *  1. 后台线程按 {@link #MANIFEST_URLS} 顺序拉取聚合清单，按包名找到本应用条目；
  *  2. 比对 versionCode，高于本机才回调 {@link Callback#onUpdateAvailable(UpdateInfo)}；
  *  3. 用户确认后 {@link #downloadAndInstall(UpdateInfo, Callback)} 后台下载到本地，
  *     校验 sha256（清单给了才校验），通过后交平台桥接拉起系统安装器。
@@ -25,9 +25,15 @@ import java.security.MessageDigest;
  */
 public class UpdateChecker {
 
-    /** 统一更新器聚合清单地址（8000 端口，nginx no-store）。 */
-    public static final String MANIFEST_URL =
-            "http://206.187.214.190:8000/updater/manifest.json";
+    /**
+     * 清单源，按顺序回退：主源自建更新器，拉取失败自动尝试下一个兜底源。
+     * 换机 / 换域名只需调整本列表，无需改动其它代码。
+     * 兜底源为仓库内静态清单（随版本提交到 main 分支）。
+     */
+    public static final String[] MANIFEST_URLS = {
+            "https://lizyi.asia:8443/updater/manifest.json",
+            "https://raw.githubusercontent.com/180lisilence/critical-game/main/updater-manifest.json"
+    };
 
     /** 本应用包名，与 applicationId 一致。 */
     public static final String PACKAGE_NAME = "com.yunluhezi.maxcrit";
@@ -83,9 +89,24 @@ public class UpdateChecker {
         worker.start();
     }
 
-    /** 拉清单并按包名取条目。 */
+    /** 拉清单并按包名取条目；主源失败依次回退到兜底源。 */
     private UpdateInfo fetchManifestEntry() throws Exception {
-        byte[] body = httpGet(MANIFEST_URL);
+        Exception last = null;
+        for (String source : MANIFEST_URLS) {
+            try {
+                byte[] body = httpGet(source);
+                UpdateInfo info = parseEntry(body);
+                if (info != null) return info;
+            } catch (Exception e) {
+                last = e;
+            }
+        }
+        if (last != null) throw last;
+        return null;
+    }
+
+    /** 解析单份清单 JSON，匹配本应用条目。 */
+    private UpdateInfo parseEntry(byte[] body) throws Exception {
         JsonValue root = new JsonReader().parse(new String(body, "UTF-8"));
         JsonValue apps = root.get("apps");
         if (apps == null || !apps.isArray()) return null;
@@ -97,6 +118,7 @@ public class UpdateChecker {
                 info.versionCode = v.getInt("versionCode", 0);
                 info.versionName = v.getString("versionName", "");
                 info.url = v.getString("url", "");
+                info.fallbackUrl = v.getString("fallbackUrl", "");
                 info.size = v.getLong("size", 0L);
                 info.sha256 = v.getString("sha256", "").toLowerCase();
                 info.notes = v.getString("notes", "");
@@ -124,8 +146,16 @@ public class UpdateChecker {
                 File part = new File(dir, safeName + ".part");
 
                 post(() -> cb.onDownloadProgress(0f, "开始下载"));
-                long total = downloadTo(info.url, part, info.size, ratio ->
-                        post(() -> cb.onDownloadProgress(ratio, "下载中")));
+                try {
+                    downloadTo(info.url, part, info.size, ratio ->
+                            post(() -> cb.onDownloadProgress(ratio, "下载中")));
+                } catch (Exception mainErr) {
+                    if (info.fallbackUrl == null || info.fallbackUrl.isEmpty()) throw mainErr;
+                    if (part.exists()) part.delete();
+                    post(() -> cb.onDownloadProgress(0f, "主源失败，切换备用下载"));
+                    downloadTo(info.fallbackUrl, part, info.size, ratio ->
+                            post(() -> cb.onDownloadProgress(ratio, "下载中")));
+                }
 
                 // sha256 校验（清单给了才做）
                 if (info.hasSha256()) {

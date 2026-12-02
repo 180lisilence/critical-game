@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-import paramiko, sys, io
+import paramiko, sys, io, os
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
-HOST="206.187.214.190"; USER="root"; PWD="LIli186137lc"
-c=paramiko.SSHClient(); c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-c.connect(HOST,port=22,username=USER,password=PWD,timeout=10)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from deploy_config import connect
+c, _cfg = connect()
 i,o,e=c.exec_command("cd /www/wwwroot/updater && python3 scan.py 2>&1",timeout=120)
 print(o.read().decode("utf-8","replace"))
 print("[err]", e.read().decode("utf-8","replace")[:500])
