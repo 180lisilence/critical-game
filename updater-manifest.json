@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T23:55:00+08:00",
+  "generatedAt": "2026-12-04T18:10:00+08:00",
   "note": "兜底静态清单：自建更新器不可用时，客户端回退读取本文件，APK 从 GitHub Release 资产下载。随版本更新提交到 main 分支。",
   "apps": [
     {
@@ -10,12 +10,13 @@
       "packageName": "com.yunluhezi.maxcrit",
       "versionCode": 8,
       "versionName": "1.1.1",
-      "url": "https://github.com/180lisilence/critical-game/releases/download/v1.1.1/maxcrit-1.1.1-release.apk",
+      "url": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.1.1/yunshen-1.1.1-vc8.apk",
+      "fallbackUrl": "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-04/3_com.yunluhezi.maxcrit_8_1.1.1.apk",
       "size": 42381814,
-      "sha256": "bd105349b2b8f93b674df0b50d9832886efc0c428309fb73a509a7d3db27c8fc",
+      "sha256": "573abf1d83dd7a0e34f550cd0cc456caa53558c327dce87948c7e1f598c1646a",
       "notes": "1.1.1 修复应用内更新安装失败：补齐安装未知应用权限（REQUEST_INSTALL_PACKAGES），安装桥按异常分类回传真实原因。versionCode 8 / versionName 1.1.1。",
       "force": false,
-      "updatedAt": "2026-12-03"
+      "updatedAt": "2026-12-04"
     }
   ]
 }
