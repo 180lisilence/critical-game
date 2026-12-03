@@ -31,7 +31,7 @@ public class UpdateChecker {
      * 兜底源为仓库内静态清单（随版本提交到 main 分支）。
      */
     public static final String[] MANIFEST_URLS = {
-            "https://lizyi.asia:8443/updater/manifest.json",
+            "http://59.110.105.227:8081/updater/manifest.json",
             "https://raw.githubusercontent.com/180lisilence/critical-game/main/updater-manifest.json"
     };
 
