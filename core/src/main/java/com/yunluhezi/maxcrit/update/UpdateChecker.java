@@ -176,7 +176,15 @@ public class UpdateChecker {
 
                 post(() -> cb.onDownloadProgress(1f, "准备安装"));
                 boolean ok = bridge != null && bridge.installApk(apkFile.getAbsolutePath());
-                post(() -> cb.onInstallLaunched(ok, ok ? "已拉起系统安装器" : "当前平台不支持安装"));
+                String reason;
+                if (ok) {
+                    reason = "已拉起系统安装器";
+                } else if (bridge != null && bridge.installError() != null) {
+                    reason = bridge.installError();
+                } else {
+                    reason = "当前平台不支持安装";
+                }
+                post(() -> cb.onInstallLaunched(ok, reason));
             } catch (Throwable e) {
                 if (apkFile != null) apkFile.delete();
                 post(() -> cb.onInstallLaunched(false, "下载失败: " + e.getMessage()));

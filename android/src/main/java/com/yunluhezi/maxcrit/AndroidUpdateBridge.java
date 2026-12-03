@@ -21,9 +21,16 @@ import java.io.File;
 public class AndroidUpdateBridge implements UpdateBridge {
 
     private final Context context;
+    /** 最近一次安装失败的可读原因，供 core 弹窗展示；成功或未失败为 null。 */
+    private volatile String lastError;
 
     public AndroidUpdateBridge(Context context) {
         this.context = context;
+    }
+
+    @Override
+    public String installError() {
+        return lastError;
     }
 
     @Override
@@ -61,29 +68,52 @@ public class AndroidUpdateBridge implements UpdateBridge {
 
     @Override
     public boolean installApk(String absoluteApkPath) {
-        try {
-            File apk = new File(absoluteApkPath);
-            if (!apk.exists()) return false;
+        lastError = null;
+        File apk = new File(absoluteApkPath);
+        if (!apk.exists()) {
+            lastError = "安装包文件不存在：" + absoluteApkPath;
+            CrashTrap.log("install apk: file missing", new Exception(lastError));
+            return false;
+        }
 
-            Uri uri;
+        Uri uri;
+        try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 uri = FileProvider.getUriForFile(context,
                         context.getPackageName() + ".fileprovider", apk);
             } else {
                 uri = Uri.fromFile(apk);
             }
+        } catch (Throwable t) {
+            // 文件未被 FileProvider 共享路径覆盖 / authority 不匹配时走到这里
+            lastError = "无法生成共享文件链接：" + t.getClass().getSimpleName()
+                    + ": " + t.getMessage();
+            CrashTrap.log("install apk: fileprovider", t);
+            return false;
+        }
 
-            Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-            intent.setData(uri);
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            // 允许安装未知来源由系统安装器引导；不请求静默权限
-            intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, false);
-            intent.putExtra(Intent.EXTRA_RETURN_RESULT, false);
+        Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+        intent.setData(uri);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        // 允许安装未知来源由系统安装器引导；不请求静默权限
+        intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, false);
+        intent.putExtra(Intent.EXTRA_RETURN_RESULT, false);
 
+        try {
             context.startActivity(intent);
             return true;
+        } catch (android.content.ActivityNotFoundException t) {
+            lastError = "系统未找到可处理该安装包的安装器";
+            CrashTrap.log("install apk: no installer", t);
+            return false;
+        } catch (SecurityException t) {
+            lastError = "缺少安装未知应用权限：" + t.getMessage();
+            CrashTrap.log("install apk: security", t);
+            return false;
         } catch (Throwable t) {
+            lastError = "拉起安装器失败：" + t.getClass().getSimpleName()
+                    + ": " + t.getMessage();
             CrashTrap.log("install apk", t);
             return false;
         }

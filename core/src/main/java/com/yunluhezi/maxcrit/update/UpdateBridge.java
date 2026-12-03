@@ -19,6 +19,9 @@ public interface UpdateBridge {
      */
     boolean installApk(String absoluteApkPath);
 
+    /** 最近一次 installApk 失败的可读原因；无失败/不支持平台返回 null。 */
+    default String installError() { return null; }
+
     /** 下载临时目录（本地可写）；返回 null 用 core 默认 local 目录。 */
     String downloadDir();
 }
