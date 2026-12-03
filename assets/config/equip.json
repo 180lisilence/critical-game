@@ -181,6 +181,34 @@
    "hp": 0,
    "moveSpeed": 6,
    "desc": "暴击率+8% 爆伤+35% 移速+6"
+  },
+  {
+   "id": "eq_amn_03",
+   "name": "虚空垂饰",
+   "slot": "amulet",
+   "quality": 3,
+   "icon": "equip_amulet",
+   "setId": "set_void",
+   "critRate": 9,
+   "critDamage": 28,
+   "attack": 0,
+   "hp": 25,
+   "moveSpeed": 0,
+   "desc": "暴击率+9% 爆伤+28% 生命+25"
+  },
+  {
+   "id": "eq_rng_04",
+   "name": "破晓戒印",
+   "slot": "ring",
+   "quality": 3,
+   "icon": "equip_ring",
+   "setId": "set_dawn",
+   "critRate": 14,
+   "critDamage": 30,
+   "attack": 0,
+   "hp": 0,
+   "moveSpeed": 8,
+   "desc": "暴击率+14% 爆伤+30% 移速+8"
   }
  ]
 }

@@ -52,6 +52,8 @@ public class BattleWorld {
     public long overCritCount;
     /** 累计获得的回溯印记（本局）。 */
     public int echoEarned;
+    /** 击杀 / 宝箱掉落累计金币（本局）。 */
+    public int goldEarned;
     /** 暴击突破晶数量。 */
     public int crystals;
     /** 主武器攻击距离。 */
@@ -465,6 +467,19 @@ public class BattleWorld {
         if (m.boss) WorldEvents.fire(events.onKillBoss);
         else if (m.elite) WorldEvents.fire(events.onKillElite);
         else WorldEvents.fire(events.onKillNormal);
+        // 击杀 / 宝箱掉落奖励框架：按品质 roll 金币与印记
+        com.yunluhezi.maxcrit.battle.loot.LootSystem.Quality quality =
+                m.boss ? com.yunluhezi.maxcrit.battle.loot.LootSystem.Quality.BOSS
+                : m.elite ? com.yunluhezi.maxcrit.battle.loot.LootSystem.Quality.ELITE
+                : com.yunluhezi.maxcrit.battle.loot.LootSystem.Quality.NORMAL;
+        com.yunluhezi.maxcrit.battle.loot.LootSystem.Bundle loot =
+                com.yunluhezi.maxcrit.battle.loot.LootSystem.roll(quality, null);
+        goldEarned += loot.gold;
+        echoEarned += loot.echo;
+        if (!loot.note.isEmpty()) {
+            addText(new FloatingText(m.pos.x, m.pos.y + 56f, loot.note,
+                    new Color(0.85f, 0.65f, 1f, 1f), 1.1f), true);
+        }
         // 掉落经验球（经验倍率在此统一生效；同屏额度受画质档位约束）
         int orbCount = m.boss ? 12 : (m.elite ? 5 : 1);
         int orbBudget = Math.max(0, maxExpOrbs() - expOrbs.size);

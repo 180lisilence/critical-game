@@ -90,6 +90,9 @@ public class EquipDef {
         add(list, "eq_wpn_04", "炎烬双刀", "weapon", 4, 10f, 30f, 6f, 0f, 0f, "set_ember", "equip_weapon");
         add(list, "eq_amn_02", "余烬护符", "amulet", 4, 12f, 25f, 0f, 20f, 0f, "set_ember", "equip_amulet");
         add(list, "eq_rng_03", "炽焰戒印", "ring", 4, 8f, 35f, 0f, 0f, 6f, "set_ember", "equip_ring");
+        // 虚空 / 破晓补件（每套均衡到 3 件）
+        add(list, "eq_amn_03", "虚空垂饰", "amulet", 3, 9f, 28f, 0f, 25f, 0f, "set_void", "equip_amulet");
+        add(list, "eq_rng_04", "破晓戒印", "ring", 3, 14f, 30f, 0f, 0f, 8f, "set_dawn", "equip_ring");
         return list;
     }
 

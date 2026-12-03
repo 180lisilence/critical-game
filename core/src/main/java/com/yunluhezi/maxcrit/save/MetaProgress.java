@@ -132,6 +132,10 @@ public class MetaProgress {
             s.critRate += role.critRateBonus;
         }
 
+        // --- 本地赛季词缀（按周轮换，纯本地） ---
+        SeasonSystem.apply(s, SeasonSystem.current(
+                com.yunluhezi.maxcrit.config.SeasonDef.builtin(), SeasonSystem.currentPeriodIndex()));
+
         s.critRate = Math.min(100f, s.critRate);
         s.critDamage = Math.min(500f, s.critDamage);
         s.damageReduction = Math.min(70f, s.damageReduction);

@@ -43,6 +43,11 @@ public class LogicSelfTest {
         testEmberSet();
         testEncounters();
         testQualityCaps();
+        testRuneSocket();
+        testDailyTask();
+        testRankSystem();
+        testLootSystem();
+        testSeasonSystem();
 
         System.out.println();
         System.out.println("========================================");
@@ -198,7 +203,14 @@ public class LogicSelfTest {
                 com.yunluhezi.maxcrit.config.TalentDef.builtin();
 
         MetaProgress.Stats base = MetaProgress.compute(d, eqs, tals, null);
-        check("初始面板", base.critRate == 5f && base.critDamage == 50f,
+        // 空存档基础值 + 当前本地赛季词缀修正（赛季按周轮换，断言需计入）
+        var season = com.yunluhezi.maxcrit.save.SeasonSystem.current(
+                com.yunluhezi.maxcrit.config.SeasonDef.builtin(),
+                com.yunluhezi.maxcrit.save.SeasonSystem.currentPeriodIndex());
+        float expRate = 5f + (season == null ? 0f : season.critRate);
+        float expDmg = 50f + (season == null ? 0f : season.critDamage);
+        check("初始面板", Math.abs(base.critRate - expRate) < 0.01f
+                        && Math.abs(base.critDamage - expDmg) < 0.01f,
                 "暴击率=" + base.critRate + " 爆伤=" + base.critDamage);
 
         // 加印记
@@ -571,6 +583,9 @@ public class LogicSelfTest {
         sm.data().forgeFailStreak.put("eq_wpn_01", 2);
         sm.data().encounteredMonsters.add("mon_stone");
         sm.data().encounteredSkills.add("sk_crit_1");
+        sm.data().dailyClaimed.add("d_runs");
+        sm.data().dailyBaseline.put("totalRuns", 5f);
+        sm.data().runHistory.add("3;1200;800;胜利");
         sm.save();
 
         SaveManager sm2 = new SaveManager(bridge);
@@ -592,6 +607,12 @@ public class LogicSelfTest {
                 "m=" + d2.encounteredMonsters);
         check("遭遇技能往返保留", d2.encounteredSkills.contains("sk_crit_1", false),
                 "sk=" + d2.encounteredSkills);
+        check("每日领取记录往返保留", d2.dailyClaimed.contains("d_runs", false),
+                "claimed=" + d2.dailyClaimed);
+        check("每日基线往返保留", Math.abs(d2.dailyBaseline.get("totalRuns") - 5f) < 0.01f,
+                "baseline=" + d2.dailyBaseline);
+        check("历史战绩往返保留", d2.runHistory.contains("3;1200;800;胜利", false),
+                "history=" + d2.runHistory);
 
         SaveManager.SaveData nd = new SaveManager.SaveData();
         check("旧档新字段默认值", nd.gold == 0 && nd.qualityPreset == 1
@@ -854,5 +875,85 @@ public class LogicSelfTest {
         check("高画质放宽上限", w.maxMonsters() == 48 && w.maxBullets() == 100
                 && w.maxExpOrbs() == 160 && w.maxSummons() == 8,
                 "mon=" + w.maxMonsters() + " bullet=" + w.maxBullets());
+    }
+
+    // ---------- 符文镶嵌 ----------
+    private static void testRuneSocket() {
+        System.out.println("[符文镶嵌]");
+        SaveManager.SaveData d = new SaveManager.SaveData();
+        d.ownedRunes.add("rune_atk");
+        check("库存有符文", d.ownedRunes.size == 1, "owned=" + d.ownedRunes);
+        check("可镶嵌", com.yunluhezi.maxcrit.save.RuneSystem.canSlot(d, "eq_wpn_01", "rune_atk"), "");
+        boolean ok = com.yunluhezi.maxcrit.save.RuneSystem.slot(d, "eq_wpn_01", "rune_atk");
+        check("镶嵌成功", ok && d.ownedRunes.isEmpty()
+                && com.yunluhezi.maxcrit.save.RuneSystem.socketed(d, "eq_wpn_01").contains("rune_atk", false),
+                "owned=" + d.ownedRunes);
+        check("镶嵌后不可重复嵌", !com.yunluhezi.maxcrit.save.RuneSystem.canSlot(d, "eq_wpn_01", "rune_atk"), "");
+        boolean back = com.yunluhezi.maxcrit.save.RuneSystem.unsocket(d, "eq_wpn_01", "rune_atk");
+        check("卸下回库存", back && d.ownedRunes.contains("rune_atk", false)
+                && com.yunluhezi.maxcrit.save.RuneSystem.socketed(d, "eq_wpn_01").isEmpty(), "");
+    }
+
+    // ---------- 本地每日任务 ----------
+    private static void testDailyTask() {
+        System.out.println("[每日任务]");
+        List<com.yunluhezi.maxcrit.config.DailyDef> t =
+                com.yunluhezi.maxcrit.config.DailyDef.builtin();
+        SaveManager.SaveData d = new SaveManager.SaveData();
+        d.totalRuns = 0;
+        com.yunluhezi.maxcrit.save.DailySystem.refresh(d, t);
+        d.totalRuns = 2;
+        com.yunluhezi.maxcrit.config.DailyDef runs =
+                com.yunluhezi.maxcrit.config.DailyDef.byId(t, "d_runs");
+        check("任务进度累计", Math.abs(com.yunluhezi.maxcrit.save.DailySystem.progress(d, runs) - 2f) < 0.01f,
+                "progress=" + com.yunluhezi.maxcrit.save.DailySystem.progress(d, runs));
+        check("达成可领取", com.yunluhezi.maxcrit.save.DailySystem.isDone(d, runs), "");
+        int goldBefore = d.gold;
+        boolean claim = com.yunluhezi.maxcrit.save.DailySystem.claim(d, runs);
+        check("领取发放奖励", claim && d.gold > goldBefore
+                && d.dailyClaimed.contains("d_runs", false), "gold=" + d.gold);
+        check("不可重复领取", !com.yunluhezi.maxcrit.save.DailySystem.claim(d, runs), "");
+    }
+
+    // ---------- 本地排行榜 ----------
+    private static void testRankSystem() {
+        System.out.println("[本地排行]");
+        SaveManager.SaveData d = new SaveManager.SaveData();
+        com.yunluhezi.maxcrit.save.RankSystem.addRun(d, 3, 1000, 500, "A");
+        com.yunluhezi.maxcrit.save.RankSystem.addRun(d, 5, 3000, 900, "B");
+        com.yunluhezi.maxcrit.save.RankSystem.addRun(d, 2, 500, 200, "C");
+        java.util.List<com.yunluhezi.maxcrit.save.RankSystem.Entry> e =
+                com.yunluhezi.maxcrit.save.RankSystem.entries(d);
+        check("战绩条数", e.size() == 3, "n=" + e.size());
+        check("按伤害降序", e.get(0).damage == 3000f && e.get(2).damage == 500f,
+                "top=" + (int) e.get(0).damage);
+        check("排行行生成", com.yunluhezi.maxcrit.save.RankSystem.leaderboard(d).size == 3, "");
+    }
+
+    // ---------- 宝箱掉落框架 ----------
+    private static void testLootSystem() {
+        System.out.println("[掉落奖励框架]");
+        java.util.Random r = new java.util.Random(7);
+        var normal = com.yunluhezi.maxcrit.battle.loot.LootSystem.roll(
+                com.yunluhezi.maxcrit.battle.loot.LootSystem.Quality.NORMAL, r);
+        var boss = com.yunluhezi.maxcrit.battle.loot.LootSystem.roll(
+                com.yunluhezi.maxcrit.battle.loot.LootSystem.Quality.BOSS, r);
+        check("普通怪少量金币", normal.gold >= 2 && normal.gold <= 5, "gold=" + normal.gold);
+        check("BOSS 丰厚且有提示", boss.gold >= 40 && !boss.note.isEmpty(),
+                "gold=" + boss.gold + " note=" + boss.note);
+    }
+
+    // ---------- 本地赛季词缀 ----------
+    private static void testSeasonSystem() {
+        System.out.println("[赛季词缀]");
+        List<com.yunluhezi.maxcrit.config.SeasonDef> st =
+                com.yunluhezi.maxcrit.config.SeasonDef.builtin();
+        check("赛季条目", st.size() == 3, "n=" + st.size());
+        var s0 = com.yunluhezi.maxcrit.save.SeasonSystem.current(st, 0);
+        var s3 = com.yunluhezi.maxcrit.save.SeasonSystem.current(st, 3);
+        check("周期轮换回环", s0.id.equals(s3.id), "s0=" + s0.id);
+        MetaProgress.Stats s = new MetaProgress.Stats();
+        com.yunluhezi.maxcrit.save.SeasonSystem.apply(s, s0);
+        check("嗜血赛季攻击乘算", Math.abs(s.attack - 11f) < 0.01f, "atk=" + s.attack);
     }
 }

@@ -247,25 +247,45 @@ public class BagScreen extends BaseScreen {
         return null;
     }
 
-    /** 符文面板预留入口：玩法未定型，仅回显已镶嵌占位与开放提示，不做镶嵌操作。 */
+    /** 符文面板：点一次轮替——有镶嵌则卸下一枚，否则把库存第一枚镶入选中装备。 */
     private void openRunePanel() {
+        var data = game.saveManager.data();
         if (selected < 0 || selected >= table.size()) {
-            infoText = "符文系统将在下一版本开放（当前为预留接口）";
+            infoText = "先在左侧选择一件装备";
             return;
         }
         EquipDef d = table.get(selected);
-        com.badlogic.gdx.utils.Array<String> runeIds = game.saveManager.data().runes.get(d.id);
-        if (runeIds == null || runeIds.size == 0) {
-            infoText = "符文槽位预留中，将在下一版本开放镶嵌";
+        if (!data.unlockedEquips.contains(d.id, false)) {
+            infoText = "尚未解锁：" + d.name;
             return;
         }
-        StringBuilder sb = new StringBuilder("已镶嵌：");
-        for (int i = 0; i < runeIds.size; i++) {
-            RuneDef r = game.assets.config.rune(runeIds.get(i));
-            sb.append(r != null ? r.name : runeIds.get(i));
-            if (i < runeIds.size - 1) sb.append("、");
+
+        com.badlogic.gdx.utils.Array<String> sock =
+                com.yunluhezi.maxcrit.save.RuneSystem.socketed(data, d.id);
+
+        if (!sock.isEmpty()) {
+            String rid = sock.first();
+            RuneDef r = game.assets.config.rune(rid);
+            com.yunluhezi.maxcrit.save.RuneSystem.unsocket(data, d.id, rid);
+            game.saveManager.save();
+            infoText = "已卸下 " + (r != null ? r.name : rid);
+            return;
         }
-        infoText = sb.toString();
+
+        com.badlogic.gdx.utils.Array<String> inv =
+                com.yunluhezi.maxcrit.save.RuneSystem.ownedInventory(data);
+        if (inv.isEmpty()) {
+            infoText = "库存没有符文，可在商店兑换后镶嵌";
+            return;
+        }
+        String rid = inv.first();
+        if (com.yunluhezi.maxcrit.save.RuneSystem.slot(data, d.id, rid)) {
+            RuneDef r = game.assets.config.rune(rid);
+            game.saveManager.save();
+            infoText = "已镶嵌 " + (r != null ? r.name : rid);
+        } else {
+            infoText = "槽位已满或符文不可用";
+        }
     }
 
     @Override

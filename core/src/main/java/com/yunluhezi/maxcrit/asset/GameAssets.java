@@ -49,6 +49,12 @@ public class GameAssets {
 
     /** 界面底板 LRU 上限（张）。 */
     private static final int UI_CACHE_LIMIT = 6;
+    /** 短音效同时发声路数上限，超出丢弃新事件，避免低端机 SoundPool 截断爆音。 */
+    private static final int MAX_SFX_CHANNELS = 16;
+    /** 单路音效最短占用窗口（纳秒），窗口过后释放令牌。 */
+    private static final long SFX_CHANNEL_TTL_NS = 150_000_000L;
+    /** 活跃音效令牌：记录到期时间戳。 */
+    private final Array<Long> activeSfx = new Array<>();
 
     public void load() {
         // --- 字体 ---
@@ -203,7 +209,19 @@ public class GameAssets {
         if (s == null) return;
         float v = Math.max(0f, Math.min(1f, volume * sfxVolume));
         if (v <= 0f) return;
+        if (!acquireChannel()) return; // 超并发上限，丢弃本次事件
         s.play(v);
+    }
+
+    /** 令牌桶取一路音效通道；窗口内满员返回 false。 */
+    private boolean acquireChannel() {
+        long now = System.nanoTime();
+        for (int i = activeSfx.size - 1; i >= 0; i--) {
+            if (activeSfx.get(i) <= now) activeSfx.removeIndex(i);
+        }
+        if (activeSfx.size >= MAX_SFX_CHANNELS) return false;
+        activeSfx.add(now + SFX_CHANNEL_TTL_NS);
+        return true;
     }
 
     /** 以默认音量播放短音效（静音/缺轨时静默忽略）。 */

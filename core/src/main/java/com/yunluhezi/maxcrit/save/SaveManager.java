@@ -77,6 +77,14 @@ public class SaveManager {
         public Array<String> encounteredMonsters = new Array<>();
         /** 本局及历史遭遇过的技能 id 列表（图鉴收集）。 */
         public Array<String> encounteredSkills = new Array<>();
+        /** 每日任务所属日期（yyyy-MM-dd）；日期变更即刷新基线与领取记录。 */
+        public String dailyDate = "";
+        /** 今日已领取奖励的每日任务 id。 */
+        public Array<String> dailyClaimed = new Array<>();
+        /** 每日任务基线：指标名 -> 当日起始累计值。 */
+        public Map<String, Float> dailyBaseline = new LinkedHashMap<>();
+        /** 本地历史战绩榜（编码行，按伤害降序截断）。 */
+        public Array<String> runHistory = new Array<>();
     }
 
     private final PlatformBridge platform;
@@ -201,6 +209,10 @@ public class SaveManager {
         sb.append(",\"forgeFailStreak\":").append(intMap(d.forgeFailStreak));
         sb.append(",\"encounteredMonsters\":").append(strArray(d.encounteredMonsters));
         sb.append(",\"encounteredSkills\":").append(strArray(d.encounteredSkills));
+        sb.append(",\"dailyDate\":\"").append(escape(d.dailyDate)).append('"');
+        sb.append(",\"dailyClaimed\":").append(strArray(d.dailyClaimed));
+        sb.append(",\"dailyBaseline\":").append(floatMap(d.dailyBaseline));
+        sb.append(",\"runHistory\":").append(strArray(d.runHistory));
         sb.append('}');
         return sb.toString();
     }
@@ -236,6 +248,10 @@ public class SaveManager {
         sb.append(",\"forgeFailStreak\":").append(intMap(v.get("forgeFailStreak")));
         sb.append(",\"encounteredMonsters\":").append(strArray(v.get("encounteredMonsters")));
         sb.append(",\"encounteredSkills\":").append(strArray(v.get("encounteredSkills")));
+        sb.append(",\"dailyDate\":\"").append(escape(v.getString("dailyDate", ""))).append('"');
+        sb.append(",\"dailyClaimed\":").append(strArray(v.get("dailyClaimed")));
+        sb.append(",\"dailyBaseline\":").append(floatMap(v.get("dailyBaseline")));
+        sb.append(",\"runHistory\":").append(strArray(v.get("runHistory")));
         sb.append('}');
         return sb.toString();
     }
@@ -294,6 +310,10 @@ public class SaveManager {
             d.forgeFailStreak = toIntMap(v.get("forgeFailStreak"));
             d.encounteredMonsters = toArray(v.get("encounteredMonsters"));
             d.encounteredSkills = toArray(v.get("encounteredSkills"));
+            d.dailyDate = v.getString("dailyDate", "");
+            d.dailyClaimed = toArray(v.get("dailyClaimed"));
+            d.dailyBaseline = toFloatMap(v.get("dailyBaseline"));
+            d.runHistory = toArray(v.get("runHistory"));
             // 解锁/成就/天赋等列表语义上不允许重复，往返后统一去重
             d.unlockedEquips = dedupe(d.unlockedEquips);
             d.talents = dedupe(d.talents);
@@ -304,6 +324,8 @@ public class SaveManager {
             d.ownedRunes = dedupe(d.ownedRunes);
             d.encounteredMonsters = dedupe(d.encounteredMonsters);
             d.encounteredSkills = dedupe(d.encounteredSkills);
+            d.dailyClaimed = dedupe(d.dailyClaimed);
+            d.runHistory = dedupe(d.runHistory);
             return d;
         } catch (Exception e) {
             platform.log("save decode failed: " + e.getMessage());
@@ -472,6 +494,42 @@ public class SaveManager {
             }
         }
         return sb.append('}').toString();
+    }
+
+    private static String floatMap(Map<String, Float> map) {
+        StringBuilder sb = new StringBuilder("{");
+        if (map != null) {
+            boolean first = true;
+            for (Map.Entry<String, Float> e : map.entrySet()) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append('"').append(escape(e.getKey())).append("\":").append(e.getValue());
+            }
+        }
+        return sb.append('}').toString();
+    }
+
+    private static String floatMap(JsonValue v) {
+        StringBuilder sb = new StringBuilder("{");
+        if (v != null) {
+            boolean first = true;
+            for (JsonValue e : v) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append('"').append(escape(e.name)).append("\":").append(e.asFloat());
+            }
+        }
+        return sb.append('}').toString();
+    }
+
+    private static Map<String, Float> toFloatMap(JsonValue v) {
+        Map<String, Float> out = new LinkedHashMap<>();
+        if (v != null) {
+            for (JsonValue e : v) {
+                out.put(e.name, e.asFloat());
+            }
+        }
+        return out;
     }
 
     private static Map<String, Integer> toIntMap(JsonValue v) {

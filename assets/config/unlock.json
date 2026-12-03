@@ -90,6 +90,20 @@
    "op": ">=",
    "target": 25,
    "hint": "无尽模式到达第 25 层后解锁"
+  },
+  {
+   "equip": "eq_amn_03",
+   "metric": "maxTowerFloor",
+   "op": ">=",
+   "target": 12,
+   "hint": "无尽模式到达第 12 层后解锁"
+  },
+  {
+   "equip": "eq_rng_04",
+   "metric": "biggestCrit",
+   "op": ">=",
+   "target": 1500,
+   "hint": "单次暴击达到 1500 后解锁"
   }
  ]
 }

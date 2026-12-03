@@ -146,8 +146,9 @@ public class TowerScreen extends BaseScreen {
         if (floor > d.maxTowerFloor) d.maxTowerFloor = floor;
         if (biggestHit > d.biggestCrit) d.biggestCrit = biggestHit;
         d.echoMarks += 5 + floor / 2;
-        d.gold += 5 + floor * 2;
+        d.gold += 5 + floor * 2 + world.goldEarned;
         d.totalRuns++;
+        com.yunluhezi.maxcrit.save.RankSystem.addRun(d, floor, world.totalDamage, d.biggestCrit, "爬塔");
         com.yunluhezi.maxcrit.save.CollectionStats.mergeEncounters(
                 d, world.seenMonsters, world.seenSkills);
         com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(

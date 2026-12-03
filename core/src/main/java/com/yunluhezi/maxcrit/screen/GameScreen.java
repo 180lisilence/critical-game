@@ -160,6 +160,7 @@ public class GameScreen extends BaseScreen {
         gain += world.echoEarned;
         game.saveManager.data().echoMarks += gain;
         int goldGain = world.victory ? 20 + world.player.level * 3 : 8 + world.player.level * 2;
+        goldGain += world.goldEarned;
         game.saveManager.data().gold += goldGain;
         if (world.totalDamage > game.saveManager.data().biggestDamage) {
             game.saveManager.data().biggestDamage = world.totalDamage;
@@ -167,6 +168,8 @@ public class GameScreen extends BaseScreen {
         game.saveManager.data().biggestCrit = Math.max(game.saveManager.data().biggestCrit,
                 (float) world.player.stats.attack);
         game.saveManager.data().totalRuns++;
+        com.yunluhezi.maxcrit.save.RankSystem.addRun(game.saveManager.data(), world.player.level,
+                world.totalDamage, game.saveManager.data().biggestCrit, world.victory ? "胜利" : "阵亡");
         com.yunluhezi.maxcrit.save.CollectionStats.mergeEncounters(
                 game.saveManager.data(), world.seenMonsters, world.seenSkills);
         com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
