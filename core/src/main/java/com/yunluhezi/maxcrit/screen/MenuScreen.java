@@ -27,7 +27,7 @@ public class MenuScreen extends BaseScreen {
     private final NoticeDialog noticeDialog = new NoticeDialog();
     private SettingsDialog settingsDialog;
 
-    private Rectangle btnStart, btnSettings, btnShop, btnCodex;
+    private Rectangle btnStart, btnSettings, btnShop, btnCodex, btnRole;
     /** 四个图标子菜单：天赋 / 背包 / 爬塔 / 成就。 */
     private final Rectangle[] iconBtns = new Rectangle[4];
     private static final String[] ICON_NAMES = {"icon_tree", "equip_amulet", "icon_tower", "icon_realm"};
@@ -89,6 +89,7 @@ public class MenuScreen extends BaseScreen {
         btnSettings = new Rectangle(1080, 660, 170, 48);
         btnShop = new Rectangle(930, 660, 120, 48);
         btnCodex = new Rectangle(790, 660, 120, 48);
+        btnRole = new Rectangle(650, 660, 120, 48);
 
         // 子菜单图标行：四个等宽图标 + 间距，水平居中
         float size = 96f, gap = 24f;
@@ -135,7 +136,8 @@ public class MenuScreen extends BaseScreen {
 
         // 主行动按钮
         UiKit.button(batch, btnStart, "开始游戏", game.assets.font, true, hovered == 0);
-        // 图鉴 / 商店 / 设置入口
+        // 角色 / 图鉴 / 商店 / 设置入口
+        UiKit.chip(batch, btnRole, "角色", game.assets.font, hovered == 7);
         UiKit.chip(batch, btnCodex, "图鉴", game.assets.font, hovered == 6);
         UiKit.chip(batch, btnShop, "商店", game.assets.font, hovered == 5);
         UiKit.chip(batch, btnSettings, "设置", game.assets.font, hovered == 4);
@@ -254,6 +256,7 @@ public class MenuScreen extends BaseScreen {
 
         if (settingsDialog.visible) { settingsDialog.touchDown(x, y); return true; }
 
+        if (btnRole.contains(x, y)) { game.assets.playSfx("sfx_ui_click"); game.setScreen(new RoleScreen(game)); return true; }
         if (btnCodex.contains(x, y)) { game.assets.playSfx("sfx_ui_click"); game.setScreen(new CollectionScreen(game)); return true; }
         if (btnShop.contains(x, y)) { game.assets.playSfx("sfx_ui_click"); game.setScreen(new ShopScreen(game)); return true; }
         if (btnSettings.contains(x, y)) { game.assets.playSfx("sfx_ui_click"); settingsDialog.show(); return true; }
@@ -278,6 +281,7 @@ public class MenuScreen extends BaseScreen {
         float x = w.x, y = w.y;
         hovered = -1;
         if (btnStart.contains(x, y)) hovered = 0;
+        else if (btnRole.contains(x, y)) hovered = 7;
         else if (btnCodex.contains(x, y)) hovered = 6;
         else if (btnShop.contains(x, y)) hovered = 5;
         else if (btnSettings.contains(x, y)) hovered = 4;

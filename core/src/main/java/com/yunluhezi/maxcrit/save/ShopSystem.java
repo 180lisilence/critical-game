@@ -18,10 +18,16 @@ public final class ShopSystem {
         return "echo".equals(s.currency) ? d.echoMarks : d.gold;
     }
 
-    /** 是否已拥有该商品（装备类按已解锁判断；天赋点可重复购买）。 */
+    /** 是否已拥有该商品（装备/符文按库存判断；天赋点可重复购买）。 */
     public static boolean owned(SaveData d, ShopDef s) {
-        if (d == null || s == null || !"equip".equals(s.kind)) return false;
-        return d.unlockedEquips != null && d.unlockedEquips.contains(s.targetId, false);
+        if (d == null || s == null) return false;
+        if ("equip".equals(s.kind)) {
+            return d.unlockedEquips != null && d.unlockedEquips.contains(s.targetId, false);
+        }
+        if ("rune".equals(s.kind)) {
+            return d.ownedRunes != null && d.ownedRunes.contains(s.targetId, false);
+        }
+        return false;
     }
 
     /**
@@ -38,6 +44,9 @@ public final class ShopSystem {
 
         if ("equip".equals(s.kind)) {
             d.unlockedEquips.add(s.targetId);
+        } else if ("rune".equals(s.kind)) {
+            if (d.ownedRunes == null) d.ownedRunes = new com.badlogic.gdx.utils.Array<>();
+            if (!d.ownedRunes.contains(s.targetId, false)) d.ownedRunes.add(s.targetId);
         } else if ("talentPoint".equals(s.kind)) {
             d.talentPoints += 1;
         }

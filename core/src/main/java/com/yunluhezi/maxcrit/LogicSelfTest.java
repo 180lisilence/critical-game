@@ -39,6 +39,10 @@ public class LogicSelfTest {
         testShopSystem();
         testTalentSetRole();
         testRoleSystem();
+        testShopRune();
+        testEmberSet();
+        testEncounters();
+        testQualityCaps();
 
         System.out.println();
         System.out.println("========================================");
@@ -563,6 +567,10 @@ public class LogicSelfTest {
         sm.data().unlockedRoles.clear();
         sm.data().unlockedRoles.add("role_necro");
         sm.data().unlockedRoles.add("role_blade");
+        sm.data().ownedRunes.add("rune_crit");
+        sm.data().forgeFailStreak.put("eq_wpn_01", 2);
+        sm.data().encounteredMonsters.add("mon_stone");
+        sm.data().encounteredSkills.add("sk_crit_1");
         sm.save();
 
         SaveManager sm2 = new SaveManager(bridge);
@@ -577,6 +585,13 @@ public class LogicSelfTest {
         check("选中角色往返保留", "role_blade".equals(d2.selectedRole), "role=" + d2.selectedRole);
         check("已解锁角色往返保留", d2.unlockedRoles.contains("role_blade", false)
                 && d2.unlockedRoles.contains("role_necro", false), "roles=" + d2.unlockedRoles);
+        check("符文库存往返保留", d2.ownedRunes.contains("rune_crit", false), "runes=" + d2.ownedRunes);
+        check("锻造连败往返保留", Integer.valueOf(2).equals(d2.forgeFailStreak.get("eq_wpn_01")),
+                "streak=" + d2.forgeFailStreak);
+        check("遭遇怪物往返保留", d2.encounteredMonsters.contains("mon_stone", false),
+                "m=" + d2.encounteredMonsters);
+        check("遭遇技能往返保留", d2.encounteredSkills.contains("sk_crit_1", false),
+                "sk=" + d2.encounteredSkills);
 
         SaveManager.SaveData nd = new SaveManager.SaveData();
         check("旧档新字段默认值", nd.gold == 0 && nd.qualityPreset == 1
@@ -619,24 +634,46 @@ public class LogicSelfTest {
         check("满级消耗 0", com.yunluhezi.maxcrit.save.ForgeSystem.costFor(
                 com.yunluhezi.maxcrit.save.ForgeSystem.MAX_LEVEL) == 0, "cost=0");
 
+        // 保底必成：连败达阈值后下一次必成，扣费并升级、连败清零
+        SaveManager.SaveData pity = new SaveManager.SaveData();
+        pity.gold = 30;
+        pity.forgeFailStreak.put("eq_wpn_01", com.yunluhezi.maxcrit.save.ForgeSystem.PITY_STREAK - 1);
+        com.yunluhezi.maxcrit.save.ForgeSystem.Result rPity =
+                com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(pity, "eq_wpn_01", new java.util.Random());
+        check("保底必成并升级", rPity == com.yunluhezi.maxcrit.save.ForgeSystem.Result.SUCCESS
+                && pity.gold == 10
+                && com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(pity, "eq_wpn_01") == 1
+                && com.yunluhezi.maxcrit.save.ForgeSystem.streakOf(pity, "eq_wpn_01") == 0,
+                "gold=" + pity.gold + " streak=" + com.yunluhezi.maxcrit.save.ForgeSystem.streakOf(pity, "eq_wpn_01"));
+
+        // 注入永远失败的随机源：失败不掉级、扣费、连败 +1
+        java.util.Random failRng = new java.util.Random() { @Override public float nextFloat() { return 1f; } };
         SaveManager.SaveData d = new SaveManager.SaveData();
         d.gold = 30;
         check("金币足够可强化", com.yunluhezi.maxcrit.save.ForgeSystem.canUpgrade(d, "eq_wpn_01"), "gold=30");
-        boolean ok = com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(d, "eq_wpn_01");
-        check("强化成功扣费并升级", ok && d.gold == 10
-                && com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(d, "eq_wpn_01") == 1,
-                "gold=" + d.gold + " lv=" + com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(d, "eq_wpn_01"));
+        com.yunluhezi.maxcrit.save.ForgeSystem.Result rFail =
+                com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(d, "eq_wpn_01", failRng);
+        check("失败不掉级且累计连败", rFail == com.yunluhezi.maxcrit.save.ForgeSystem.Result.FAILED
+                && d.gold == 10
+                && com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(d, "eq_wpn_01") == 0
+                && com.yunluhezi.maxcrit.save.ForgeSystem.streakOf(d, "eq_wpn_01") == 1,
+                "gold=" + d.gold + " streak=" + com.yunluhezi.maxcrit.save.ForgeSystem.streakOf(d, "eq_wpn_01"));
 
         SaveManager.SaveData poor = new SaveManager.SaveData();
         poor.gold = 5;
         check("金币不足不可强化", !com.yunluhezi.maxcrit.save.ForgeSystem.canUpgrade(poor, "eq_wpn_01"), "gold=5");
-        check("不足时失败且不改档", !com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(poor, "eq_wpn_01")
+        com.yunluhezi.maxcrit.save.ForgeSystem.Result rPoor =
+                com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(poor, "eq_wpn_01", failRng);
+        check("不足时不改档", rPoor == com.yunluhezi.maxcrit.save.ForgeSystem.Result.INSUFFICIENT
                 && poor.gold == 5, "gold=" + poor.gold);
 
         SaveManager.SaveData maxed = new SaveManager.SaveData();
         maxed.gold = 99999;
         maxed.equipLevels.put("eq_wpn_01", com.yunluhezi.maxcrit.save.ForgeSystem.MAX_LEVEL);
         check("满级不可再强化", !com.yunluhezi.maxcrit.save.ForgeSystem.canUpgrade(maxed, "eq_wpn_01"), "lv=15");
+        com.yunluhezi.maxcrit.save.ForgeSystem.Result rMax =
+                com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(maxed, "eq_wpn_01", failRng);
+        check("满级返回 MAXED", rMax == com.yunluhezi.maxcrit.save.ForgeSystem.Result.MAXED, "");
     }
 
     // ---------- 商店购买扣费 ----------
@@ -737,5 +774,85 @@ public class LogicSelfTest {
         check("15 层后解锁守卫", d.unlockedRoles.contains("role_guard", false), "floor=15");
         check("已解锁可选择", com.yunluhezi.maxcrit.save.RoleSystem.select(d, guard)
                 && "role_guard".equals(d.selectedRole), "role=" + d.selectedRole);
+    }
+
+    // ---------- 商店符文商品 ----------
+    private static void testShopRune() {
+        System.out.println("[商店符文]");
+        List<com.yunluhezi.maxcrit.config.ShopDef> shop =
+                com.yunluhezi.maxcrit.config.ShopDef.builtin();
+        com.yunluhezi.maxcrit.config.ShopDef rune = shop.stream()
+                .filter(s -> "shop_rune_crit".equals(s.id)).findFirst().orElse(null);
+        check("符文商品在册", rune != null && "rune".equals(rune.kind), "");
+
+        SaveManager.SaveData d = new SaveManager.SaveData();
+        d.gold = 220;
+        com.yunluhezi.maxcrit.save.ShopSystem.Result r1 =
+                com.yunluhezi.maxcrit.save.ShopSystem.purchase(d, rune);
+        check("符文购买入库存", r1 == com.yunluhezi.maxcrit.save.ShopSystem.Result.OK
+                && d.ownedRunes.contains("rune_crit", false) && d.gold == 0,
+                "runes=" + d.ownedRunes + " gold=" + d.gold);
+
+        com.yunluhezi.maxcrit.save.ShopSystem.Result r2 =
+                com.yunluhezi.maxcrit.save.ShopSystem.purchase(d, rune);
+        check("重复购符文判已拥有", r2 == com.yunluhezi.maxcrit.save.ShopSystem.Result.ALREADY_OWNED, "");
+
+        SaveManager.SaveData poor = new SaveManager.SaveData();
+        com.yunluhezi.maxcrit.save.ShopSystem.Result r3 =
+                com.yunluhezi.maxcrit.save.ShopSystem.purchase(poor, rune);
+        check("金币不足拒绝符文", r3 == com.yunluhezi.maxcrit.save.ShopSystem.Result.INSUFFICIENT, "");
+    }
+
+    // ---------- 第 5 套炎烬 ----------
+    private static void testEmberSet() {
+        System.out.println("[炎烬套装]");
+        List<com.yunluhezi.maxcrit.config.EquipDef> eqs =
+                com.yunluhezi.maxcrit.config.EquipDef.builtin();
+        List<com.yunluhezi.maxcrit.config.TalentDef> tals =
+                com.yunluhezi.maxcrit.config.TalentDef.builtin();
+        MetaProgress.Stats base = MetaProgress.compute(new SaveManager.SaveData(), eqs, tals,
+                com.yunluhezi.maxcrit.config.RuneDef.builtin());
+
+        SaveManager.SaveData dSet = new SaveManager.SaveData();
+        dSet.equipped.put("weapon", "eq_wpn_04");
+        dSet.equipped.put("amulet", "eq_amn_02");
+        MetaProgress.Stats sSet = MetaProgress.compute(dSet, eqs, tals,
+                com.yunluhezi.maxcrit.config.RuneDef.builtin());
+        check("炎烬两件激活爆伤", sSet.critDamage > base.critDamage,
+                "cd " + base.critDamage + " → " + sSet.critDamage);
+    }
+
+    // ---------- 遭遇图鉴 ----------
+    private static void testEncounters() {
+        System.out.println("[遭遇图鉴]");
+        SaveManager.SaveData d = new SaveManager.SaveData();
+        com.badlogic.gdx.utils.Array<String> m = new com.badlogic.gdx.utils.Array<>();
+        m.add("mon_stone"); m.add("mon_demon");
+        com.badlogic.gdx.utils.Array<String> sk = new com.badlogic.gdx.utils.Array<>();
+        sk.add("sk_crit_1");
+        com.yunluhezi.maxcrit.save.CollectionStats.mergeEncounters(d, m, sk);
+        check("遭遇怪物记账", com.yunluhezi.maxcrit.save.CollectionStats.encounteredMonsters(d) == 2,
+                "m=" + d.encounteredMonsters);
+        check("遭遇技能记账", com.yunluhezi.maxcrit.save.CollectionStats.encounteredSkills(d) == 1,
+                "sk=" + d.encounteredSkills);
+        // 重复合并不重复累计
+        com.yunluhezi.maxcrit.save.CollectionStats.mergeEncounters(d, m, sk);
+        check("遭遇记录去重", com.yunluhezi.maxcrit.save.CollectionStats.encounteredMonsters(d) == 2
+                && com.yunluhezi.maxcrit.save.CollectionStats.encounteredSkills(d) == 1, "");
+    }
+
+    // ---------- 画质档位同屏上限 ----------
+    private static void testQualityCaps() {
+        System.out.println("[画质降级上限]");
+        com.yunluhezi.maxcrit.battle.BattleWorld w = new com.yunluhezi.maxcrit.battle.BattleWorld(
+                new com.yunluhezi.maxcrit.config.ConfigHub(), new MetaProgress.Stats());
+        w.qualityPreset = 0;
+        check("低画质收紧怪物上限", w.maxMonsters() == 24 && w.maxBullets() == 40
+                && w.maxExpOrbs() == 60 && w.maxSummons() == 3,
+                "mon=" + w.maxMonsters() + " bullet=" + w.maxBullets());
+        w.qualityPreset = 2;
+        check("高画质放宽上限", w.maxMonsters() == 48 && w.maxBullets() == 100
+                && w.maxExpOrbs() == 160 && w.maxSummons() == 8,
+                "mon=" + w.maxMonsters() + " bullet=" + w.maxBullets());
     }
 }

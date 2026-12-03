@@ -139,6 +139,48 @@
    "hp": 0,
    "moveSpeed": 10,
    "desc": "暴击率+8% 移速+10"
+  },
+  {
+   "id": "eq_wpn_04",
+   "name": "炎烬双刀",
+   "slot": "weapon",
+   "quality": 4,
+   "icon": "equip_weapon",
+   "setId": "set_ember",
+   "critRate": 10,
+   "critDamage": 30,
+   "attack": 6,
+   "hp": 0,
+   "moveSpeed": 0,
+   "desc": "暴击率+10% 爆伤+30% 攻击+6"
+  },
+  {
+   "id": "eq_amn_02",
+   "name": "余烬护符",
+   "slot": "amulet",
+   "quality": 4,
+   "icon": "equip_amulet",
+   "setId": "set_ember",
+   "critRate": 12,
+   "critDamage": 25,
+   "attack": 0,
+   "hp": 20,
+   "moveSpeed": 0,
+   "desc": "暴击率+12% 爆伤+25% 生命+20"
+  },
+  {
+   "id": "eq_rng_03",
+   "name": "炽焰戒印",
+   "slot": "ring",
+   "quality": 4,
+   "icon": "equip_ring",
+   "setId": "set_ember",
+   "critRate": 8,
+   "critDamage": 35,
+   "attack": 0,
+   "hp": 0,
+   "moveSpeed": 6,
+   "desc": "暴击率+8% 爆伤+35% 移速+6"
   }
  ]
 }

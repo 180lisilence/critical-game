@@ -24,11 +24,12 @@ public class TalentScreen extends BaseScreen {
     private static final String[] BRANCHES = {"kill", "endless", "bless"};
     private static final String[] BRANCH_NAMES = {"瞬 杀", "永 续", "神 佑"};
     private static final float[] COL_CX = {240f, 640f, 1040f};
-    private static final float[] TIER_Y = {424f, 284f, 144f};
-    private static final float CARD_W = 300f, CARD_H = 136f;
+    private static final float[] TIER_Y = {512f, 384f, 256f, 128f};
+    private static final float CARD_W = 300f, CARD_H = 112f;
+    private static final int TIERS = 4;
 
-    private final TalentDef[][] cards = new TalentDef[3][3];
-    private final Rectangle[][] boxes = new Rectangle[3][3];
+    private final TalentDef[][] cards = new TalentDef[3][TIERS];
+    private final Rectangle[][] boxes = new Rectangle[3][TIERS];
 
     private final Rectangle btnBack = new Rectangle(30, 30, 120, 52);
     private final Rectangle btnContinue = new Rectangle(930, 30, 320, 84);
@@ -47,7 +48,7 @@ public class TalentScreen extends BaseScreen {
 
     private void layout() {
         for (int b = 0; b < 3; b++) {
-            for (int t = 0; t < 3; t++) {
+            for (int t = 0; t < TIERS; t++) {
                 cards[b][t] = null;
                 boxes[b][t] = new Rectangle(COL_CX[b] - CARD_W / 2f, TIER_Y[t], CARD_W, CARD_H);
             }
@@ -55,7 +56,7 @@ public class TalentScreen extends BaseScreen {
         for (TalentDef t : defs) {
             int b = branchIndex(t.branch);
             int tier = t.tier - 1;
-            if (b < 0 || tier < 0 || tier > 2) continue;
+            if (b < 0 || tier < 0 || tier >= TIERS) continue;
             cards[b][tier] = t;
         }
     }
@@ -105,7 +106,7 @@ public class TalentScreen extends BaseScreen {
 
         // 天赋卡片
         for (int b = 0; b < 3; b++) {
-            for (int t = 0; t < 3; t++) {
+            for (int t = 0; t < TIERS; t++) {
                 TalentDef def = cards[b][t];
                 if (def == null) continue;
                 renderCard(boxes[b][t], def, def == selected);
@@ -156,7 +157,10 @@ public class TalentScreen extends BaseScreen {
         UiKit.text(batch, game.assets.font, t.desc, r.x + 12, r.y + 64, r.width - 24,
                 Align.center, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
         // 状态 / 费用
-        String status = own ? "已激活" : ("天赋点 " + t.cost);
+        String status;
+        if (own) status = "已激活";
+        else if (!parentOk(t)) status = "需先激活前置";
+        else status = "天赋点 " + t.cost;
         UiKit.text(batch, game.assets.font, status, r.x, r.y + 12, r.width,
                 Align.center, UiKit.FS_SMALL, buy ? UiKit.GOLD_SOFT : UiKit.TEXT_DIM);
     }
@@ -219,7 +223,7 @@ public class TalentScreen extends BaseScreen {
 
         // 卡片选中 / 可购买直接激活
         for (int b = 0; b < 3; b++) {
-            for (int t = 0; t < 3; t++) {
+            for (int t = 0; t < TIERS; t++) {
                 TalentDef def = cards[b][t];
                 if (def == null) continue;
                 if (boxes[b][t].contains(x, y)) {

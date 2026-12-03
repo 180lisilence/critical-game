@@ -69,6 +69,27 @@
    "op": ">=",
    "target": 20,
    "hint": "无尽模式到达第 20 层后解锁"
+  },
+  {
+   "equip": "eq_wpn_04",
+   "metric": "biggestDamage",
+   "op": ">=",
+   "target": 50000,
+   "hint": "单局累计伤害达到 50000 后解锁"
+  },
+  {
+   "equip": "eq_amn_02",
+   "metric": "echoMarks",
+   "op": ">=",
+   "target": 60,
+   "hint": "持有 60 回溯印记后解锁"
+  },
+  {
+   "equip": "eq_rng_03",
+   "metric": "maxTowerFloor",
+   "op": ">=",
+   "target": 25,
+   "hint": "无尽模式到达第 25 层后解锁"
   }
  ]
 }

@@ -69,6 +69,14 @@ public class SaveManager {
         public String selectedRole = "role_necro";
         /** 已解锁角色 id 列表。 */
         public Array<String> unlockedRoles = new Array<>();
+        /** 已拥有符文 id 列表（商店兑换入库存；镶嵌仍走 runes 装备槽）。 */
+        public Array<String> ownedRunes = new Array<>();
+        /** 锻造连续失败次数：装备 id -> 连败计数（保底用）。 */
+        public Map<String, Integer> forgeFailStreak = new LinkedHashMap<>();
+        /** 本局及历史遭遇过的怪物 id 列表（图鉴收集）。 */
+        public Array<String> encounteredMonsters = new Array<>();
+        /** 本局及历史遭遇过的技能 id 列表（图鉴收集）。 */
+        public Array<String> encounteredSkills = new Array<>();
     }
 
     private final PlatformBridge platform;
@@ -189,6 +197,10 @@ public class SaveManager {
         sb.append(",\"stickSensitivity\":").append(d.stickSensitivity);
         sb.append(",\"selectedRole\":\"").append(escape(d.selectedRole)).append('"');
         sb.append(",\"unlockedRoles\":").append(strArray(d.unlockedRoles));
+        sb.append(",\"ownedRunes\":").append(strArray(d.ownedRunes));
+        sb.append(",\"forgeFailStreak\":").append(intMap(d.forgeFailStreak));
+        sb.append(",\"encounteredMonsters\":").append(strArray(d.encounteredMonsters));
+        sb.append(",\"encounteredSkills\":").append(strArray(d.encounteredSkills));
         sb.append('}');
         return sb.toString();
     }
@@ -220,6 +232,10 @@ public class SaveManager {
         sb.append(",\"stickSensitivity\":").append(v.getFloat("stickSensitivity", 1f));
         sb.append(",\"selectedRole\":\"").append(escape(v.getString("selectedRole", "role_necro"))).append('"');
         sb.append(",\"unlockedRoles\":").append(strArray(v.get("unlockedRoles")));
+        sb.append(",\"ownedRunes\":").append(strArray(v.get("ownedRunes")));
+        sb.append(",\"forgeFailStreak\":").append(intMap(v.get("forgeFailStreak")));
+        sb.append(",\"encounteredMonsters\":").append(strArray(v.get("encounteredMonsters")));
+        sb.append(",\"encounteredSkills\":").append(strArray(v.get("encounteredSkills")));
         sb.append('}');
         return sb.toString();
     }
@@ -274,6 +290,10 @@ public class SaveManager {
             d.stickSensitivity = v.getFloat("stickSensitivity", 1f);
             d.selectedRole = v.getString("selectedRole", "role_necro");
             d.unlockedRoles = toArray(v.get("unlockedRoles"));
+            d.ownedRunes = toArray(v.get("ownedRunes"));
+            d.forgeFailStreak = toIntMap(v.get("forgeFailStreak"));
+            d.encounteredMonsters = toArray(v.get("encounteredMonsters"));
+            d.encounteredSkills = toArray(v.get("encounteredSkills"));
             // 解锁/成就/天赋等列表语义上不允许重复，往返后统一去重
             d.unlockedEquips = dedupe(d.unlockedEquips);
             d.talents = dedupe(d.talents);
@@ -281,6 +301,9 @@ public class SaveManager {
             d.unlockedModes = dedupe(d.unlockedModes);
             d.achievements = dedupe(d.achievements);
             d.unlockedRoles = dedupe(d.unlockedRoles);
+            d.ownedRunes = dedupe(d.ownedRunes);
+            d.encounteredMonsters = dedupe(d.encounteredMonsters);
+            d.encounteredSkills = dedupe(d.encounteredSkills);
             return d;
         } catch (Exception e) {
             platform.log("save decode failed: " + e.getMessage());

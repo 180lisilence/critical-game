@@ -148,6 +148,8 @@ public class TowerScreen extends BaseScreen {
         d.echoMarks += 5 + floor / 2;
         d.gold += 5 + floor * 2;
         d.totalRuns++;
+        com.yunluhezi.maxcrit.save.CollectionStats.mergeEncounters(
+                d, world.seenMonsters, world.seenSkills);
         com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
                 d, game.assets.config.achievements, game.assets.config.unlocks);
         game.saveManager.save();

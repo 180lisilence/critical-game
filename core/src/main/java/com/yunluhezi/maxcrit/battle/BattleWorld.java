@@ -66,6 +66,9 @@ public class BattleWorld {
     public final WorldEvents events = new WorldEvents();
     /** 画质档位：0 低 / 1 中 / 2 高，由 Screen 从存档注入，控制飘字密度。 */
     public int qualityPreset = 1;
+    /** 本局遭遇过的怪物 / 技能 id（结算时回写存档图鉴）。 */
+    public final Array<String> seenMonsters = new Array<>();
+    public final Array<String> seenSkills = new Array<>();
 
     // 音效节流计时：高频事件按冷却触发，避免声音重叠爆音
     private float shootSfxCd = 0f;
@@ -129,6 +132,34 @@ public class BattleWorld {
     /** 是否允许生成次要飘字（爆炸伤害等）；低画质关闭。 */
     public boolean allowMinorText() {
         return qualityPreset > 0;
+    }
+
+    /** 同屏怪物上限（低画质收紧，降低 AI / 碰撞 / 绘制负载）。 */
+    public int maxMonsters() {
+        if (qualityPreset <= 0) return 24;
+        if (qualityPreset == 1) return 36;
+        return 48;
+    }
+
+    /** 同屏子弹上限。 */
+    public int maxBullets() {
+        if (qualityPreset <= 0) return 40;
+        if (qualityPreset == 1) return 70;
+        return 100;
+    }
+
+    /** 同屏经验球上限。 */
+    public int maxExpOrbs() {
+        if (qualityPreset <= 0) return 60;
+        if (qualityPreset == 1) return 100;
+        return 160;
+    }
+
+    /** 召唤物上限（再受技能 summonCap 约束，取较小值）。 */
+    public int maxSummons() {
+        if (qualityPreset <= 0) return 3;
+        if (qualityPreset == 1) return 5;
+        return 8;
     }
 
     /** 统一入口添加飘字：关键提示始终保留，次要提示受画质档位与上限约束。 */
@@ -229,6 +260,7 @@ public class BattleWorld {
     private void spawnMonster() {
         WaveManager.Wave w = wave.current();
         if (w == null) return;
+        if (monsters.size >= maxMonsters()) return; // 低画质同屏上限，跳过本次刷怪
         MonsterDef def = config.monster(w.monsterId);
         if (def == null) def = config.monsters.get(0);
 
@@ -242,6 +274,7 @@ public class BattleWorld {
         m.alive = true;
         m.dormant = false;
         monsters.add(m);
+        if (def.id != null && !seenMonsters.contains(def.id, false)) seenMonsters.add(def.id);
         if (def.boss) WorldEvents.fire(events.onBossSpawn);
     }
 
@@ -265,6 +298,9 @@ public class BattleWorld {
                 target.critResist, true);
 
         int count = Math.max(1, player.stats.bulletCount);
+        int bulletBudget = Math.max(0, maxBullets() - bullets.size);
+        count = Math.min(count, bulletBudget);
+        if (count <= 0) return;
         float spread = count > 1 ? 0.16f : 0f;
 
         for (int i = 0; i < count; i++) {
@@ -429,8 +465,10 @@ public class BattleWorld {
         if (m.boss) WorldEvents.fire(events.onKillBoss);
         else if (m.elite) WorldEvents.fire(events.onKillElite);
         else WorldEvents.fire(events.onKillNormal);
-        // 掉落经验球（经验倍率在此统一生效）
+        // 掉落经验球（经验倍率在此统一生效；同屏额度受画质档位约束）
         int orbCount = m.boss ? 12 : (m.elite ? 5 : 1);
+        int orbBudget = Math.max(0, maxExpOrbs() - expOrbs.size);
+        orbCount = Math.min(orbCount, orbBudget);
         float perOrb = m.def.exp / Math.max(1, orbCount) * expGainMul;
         for (int i = 0; i < orbCount; i++) {
             ExpOrb o = pools.obtainExpOrb();
@@ -571,6 +609,7 @@ public class BattleWorld {
      */
     public void applySkill(SkillDef d) {
         if (d == null) return;
+        if (d.id != null && !seenSkills.contains(d.id, false)) seenSkills.add(d.id);
         skills.acquire(d);
         int lv = skills.levelOf(d.id);
         float v = d.value;
@@ -669,7 +708,7 @@ public class BattleWorld {
     private float baseMaxHp = 100f;
 
     private void spawnSummon() {
-        if (summons.size >= summonCap) return;
+        if (summons.size >= Math.min(summonCap, maxSummons())) return;
         Summon s = pools.obtainSummon();
         s.setup(60f, 8f, 0.85f);
         s.pos.set(player.pos.x + 40f, player.pos.y);

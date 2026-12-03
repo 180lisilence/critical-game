@@ -220,12 +220,15 @@ public class BagScreen extends BaseScreen {
                 Align.left, UiKit.FS_BODY, UiKit.PURPLE);
         int[] c = setCounts();
         UiKit.text(batch, game.assets.font,
-                "裂隙 " + c[0] + " 虚空 " + c[1] + " 破晓 " + c[2] + " 追猎 " + c[3],
-                812, 60, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
+                "裂隙 " + c[0] + " 虚空 " + c[1] + " 破晓 " + c[2],
+                812, 74, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
+        UiKit.text(batch, game.assets.font,
+                "追猎 " + c[3] + " 炎烬 " + c[4],
+                812, 46, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
     }
 
     private int[] setCounts() {
-        int[] c = new int[4];
+        int[] c = new int[5];
         for (String slot : MetaProgress.SLOTS) {
             EquipDef d = find(game.saveManager.data().equipped.get(slot));
             if (d == null || d.setId == null) continue;
@@ -233,6 +236,7 @@ public class BagScreen extends BaseScreen {
             else if (d.setId.equals("set_void")) c[1]++;
             else if (d.setId.equals("set_dawn")) c[2]++;
             else if (d.setId.equals("set_stalker")) c[3]++;
+            else if (d.setId.equals("set_ember")) c[4]++;
         }
         return c;
     }
@@ -310,16 +314,30 @@ public class BagScreen extends BaseScreen {
             if (!data.unlockedEquips.contains(d.id, false)) {
                 game.assets.playSfx("sfx_ui_error");
                 infoText = "尚未解锁：" + d.name;
-            } else if (com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(data, d.id)) {
-                game.assets.playSfx("sfx_ui_confirm");
-                game.saveManager.save();
-                int lv = com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(data, d.id);
-                infoText = d.name + " 强化成功，等级 +" + lv;
             } else {
-                game.assets.playSfx("sfx_ui_error");
-                int lv = com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(data, d.id);
-                infoText = lv >= com.yunluhezi.maxcrit.save.ForgeSystem.MAX_LEVEL
-                        ? "已达强化上限" : "金币不足，需要 " + com.yunluhezi.maxcrit.save.ForgeSystem.costFor(lv) + " 金币";
+                com.yunluhezi.maxcrit.save.ForgeSystem.Result res =
+                        com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(data, d.id);
+                switch (res) {
+                    case SUCCESS:
+                        game.assets.playSfx("sfx_ui_confirm");
+                        game.saveManager.save();
+                        int lv = com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(data, d.id);
+                        infoText = d.name + " 强化成功，等级 +" + lv;
+                        break;
+                    case FAILED:
+                        game.assets.playSfx("sfx_ui_error");
+                        int streak = com.yunluhezi.maxcrit.save.ForgeSystem.streakOf(data, d.id);
+                        infoText = "强化未成功（不掉级），连败 " + streak
+                                + (streak >= com.yunluhezi.maxcrit.save.ForgeSystem.PITY_STREAK - 1 ? "，下次保底必成" : "");
+                        break;
+                    case INSUFFICIENT:
+                        game.assets.playSfx("sfx_ui_error");
+                        int cur = com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(data, d.id);
+                        infoText = "金币不足，需要 " + com.yunluhezi.maxcrit.save.ForgeSystem.costFor(cur) + " 金币";
+                        break;
+                    default:
+                        infoText = "已达强化上限";
+                }
             }
             return true;
         }

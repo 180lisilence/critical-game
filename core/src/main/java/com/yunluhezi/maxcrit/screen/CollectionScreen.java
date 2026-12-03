@@ -49,8 +49,10 @@ public class CollectionScreen extends BaseScreen {
                 CollectionStats.totalRoles(RoleDef.builtin()));
         row = drawRow(row, "关卡", CollectionStats.clearedStages(d),
                 game.assets.config.stages == null ? 0 : game.assets.config.stages.size());
-        row = drawRow(row, "怪物", -1, CollectionStats.totalMonsters(game.assets.config.monsters));
-        row = drawRow(row, "技能", -1, CollectionStats.totalSkills(game.assets.config.skills));
+        row = drawRow(row, "怪物", CollectionStats.encounteredMonsters(d),
+                CollectionStats.totalMonsters(game.assets.config.monsters));
+        row = drawRow(row, "技能", CollectionStats.encounteredSkills(d),
+                CollectionStats.totalSkills(game.assets.config.skills));
 
         batch.setColor(0.16f, 0.09f, 0.30f, 0.9f);
         Ui.rect(batch, btnBack.x, btnBack.y, btnBack.width, btnBack.height);

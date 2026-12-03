@@ -51,14 +51,43 @@ public final class CollectionStats {
         return all == null ? 0 : all.size();
     }
 
-    /** 怪物总条目数（遭遇记录未持久化，图鉴先展示条目总量）。 */
+    /** 已遭遇怪物数。 */
+    public static int encounteredMonsters(SaveManager.SaveData d) {
+        return d.encounteredMonsters == null ? 0 : d.encounteredMonsters.size;
+    }
+
+    /** 怪物总条目数。 */
     public static int totalMonsters(List<MonsterDef> all) {
         return all == null ? 0 : all.size();
     }
 
-    /** 技能总条目数（局内技能不入存档，图鉴先展示条目总量）。 */
+    /** 已遭遇技能数。 */
+    public static int encounteredSkills(SaveManager.SaveData d) {
+        return d.encounteredSkills == null ? 0 : d.encounteredSkills.size;
+    }
+
+    /** 技能总条目数。 */
     public static int totalSkills(List<SkillDef> all) {
         return all == null ? 0 : all.size();
+    }
+
+    /** 把一局遭遇的怪物 / 技能并入存档图鉴（保序去重）。 */
+    public static void mergeEncounters(SaveManager.SaveData d,
+                                      com.badlogic.gdx.utils.Array<String> monsters,
+                                      com.badlogic.gdx.utils.Array<String> skills) {
+        if (d == null) return;
+        if (d.encounteredMonsters == null) d.encounteredMonsters = new com.badlogic.gdx.utils.Array<>();
+        if (d.encounteredSkills == null) d.encounteredSkills = new com.badlogic.gdx.utils.Array<>();
+        if (monsters != null) {
+            for (String id : monsters) {
+                if (id != null && !d.encounteredMonsters.contains(id, false)) d.encounteredMonsters.add(id);
+            }
+        }
+        if (skills != null) {
+            for (String id : skills) {
+                if (id != null && !d.encounteredSkills.contains(id, false)) d.encounteredSkills.add(id);
+            }
+        }
     }
 
     /** 收集度百分比（0–100），分母为 0 时返回 0。 */

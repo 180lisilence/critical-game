@@ -84,6 +84,7 @@ public class MetaProgress {
         s.damageReduction += setEffect(setCounts, 2) * 3f;
         s.moveSpeed += setEffect(setCounts, 3) * 5f;     // 追猎：每层 +5 移速
         s.attackSpeed *= 1f + setEffect(setCounts, 3) * 0.02f;
+        s.critDamage += setEffect(setCounts, 4) * 8f;    // 炎烬：每层 +8% 爆伤
 
         // --- 符文：按符文定义累加属性；未配置的旧符文回落到 +1.5% 暴击率、+5% 爆伤 ---
         for (java.util.Map.Entry<String, com.badlogic.gdx.utils.Array<String>> en : sd.runes.entrySet()) {
@@ -144,6 +145,7 @@ public class MetaProgress {
             case "set_void": return 1;
             case "set_dawn": return 2;
             case "set_stalker": return 3;
+            case "set_ember": return 4;
             default: return -1;
         }
     }

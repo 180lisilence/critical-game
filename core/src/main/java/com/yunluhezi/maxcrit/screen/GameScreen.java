@@ -167,6 +167,8 @@ public class GameScreen extends BaseScreen {
         game.saveManager.data().biggestCrit = Math.max(game.saveManager.data().biggestCrit,
                 (float) world.player.stats.attack);
         game.saveManager.data().totalRuns++;
+        com.yunluhezi.maxcrit.save.CollectionStats.mergeEncounters(
+                game.saveManager.data(), world.seenMonsters, world.seenSkills);
         com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
                 game.saveManager.data(),
                 game.assets.config.achievements,

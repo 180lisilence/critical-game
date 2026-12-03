@@ -39,6 +39,21 @@ public final class RoleSystem {
         return true;
     }
 
+    /** 解锁条件的可读描述；初始角色返回空串。 */
+    public static String describeUnlock(RoleDef r) {
+        if (r == null || r.unlockMetric == null || r.unlockMetric.isEmpty()) return "初始角色";
+        String label;
+        switch (r.unlockMetric) {
+            case "totalRuns":     label = "完成 " + (int) r.unlockTarget + " 局"; break;
+            case "maxTowerFloor": label = "爬塔到达 " + (int) r.unlockTarget + " 层"; break;
+            case "echoMarks":     label = "持有 " + (int) r.unlockTarget + " 回溯印记"; break;
+            case "biggestCrit":   label = "单次暴击达到 " + (int) r.unlockTarget; break;
+            case "biggestDamage": label = "单局伤害达到 " + (int) r.unlockTarget; break;
+            default:              label = "达成指定条件";
+        }
+        return label;
+    }
+
     private static double metric(SaveData d, String m) {
         if (m == null) return 0;
         switch (m) {

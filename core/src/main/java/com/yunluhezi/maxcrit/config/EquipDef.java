@@ -86,6 +86,10 @@ public class EquipDef {
         add(list, "eq_wpn_03", "追猎短刃", "weapon", 3, 6f, 20f, 10f, 0f, 12f, "set_stalker", "equip_weapon");
         add(list, "eq_bts_02", "游侠腿甲", "boots", 2, 4f, 10f, 0f, 10f, 18f, "set_stalker", "equip_boots");
         add(list, "eq_rng_02", "猎风戒印", "ring", 3, 8f, 15f, 0f, 0f, 10f, "set_stalker", "equip_ring");
+        // 炎烬套（第 5 套）：暴击 / 爆伤向
+        add(list, "eq_wpn_04", "炎烬双刀", "weapon", 4, 10f, 30f, 6f, 0f, 0f, "set_ember", "equip_weapon");
+        add(list, "eq_amn_02", "余烬护符", "amulet", 4, 12f, 25f, 0f, 20f, 0f, "set_ember", "equip_amulet");
+        add(list, "eq_rng_03", "炽焰戒印", "ring", 4, 8f, 35f, 0f, 0f, 6f, "set_ember", "equip_ring");
         return list;
     }
 
