@@ -52,9 +52,25 @@ public class RuneDef {
         return sb.toString().trim();
     }
 
-    /** 内置占位表：玩法定型前保持为空，缺失配置时回落到存档默认兜底换算。 */
+    /** 内置符文表：暴击 / 攻击 / 生存三系；外部表缺失时回落到此。 */
     public static List<RuneDef> builtin() {
-        return new ArrayList<>();
+        List<RuneDef> l = new ArrayList<>();
+        add(l, "rune_atk", "锐锋符文", "attack", 2, "攻击+6", 0, 0, 6f, 0f, 0f);
+        add(l, "rune_crit", "暴击符文", "crit", 2, "暴击率+3% 爆伤+8%", 3f, 8f, 0, 0f, 0f);
+        add(l, "rune_guard", "守护符文", "guard", 2, "生命+20", 0, 0, 0, 20f, 0f);
+        add(l, "rune_wind", "疾风符文", "attack", 1, "移速+8", 0, 0, 0, 0f, 8f);
+        add(l, "rune_rage", "狂怒符文", "crit", 3, "爆伤+12%", 0, 12f, 0, 0f, 0f);
+        add(l, "rune_vital", "生命符文", "guard", 1, "生命+12", 0, 0, 0, 12f, 0f);
+        return l;
+    }
+
+    private static void add(List<RuneDef> l, String id, String name, String element, int quality,
+                            String desc, float cr, float cd, float atk, float hp, float ms) {
+        RuneDef r = new RuneDef();
+        r.id = id; r.name = name; r.element = element; r.quality = quality; r.desc = desc;
+        r.critRate = cr; r.critDamage = cd; r.attack = atk; r.hp = hp; r.moveSpeed = ms;
+        r.icon = "icon_rune_grid";
+        l.add(r);
     }
 
     /** 按 id 查找符文定义，未配置返回 null（调用方走兜底逻辑）。 */

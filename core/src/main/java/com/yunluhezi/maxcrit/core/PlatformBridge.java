@@ -46,16 +46,35 @@ public class PlatformBridge {
     }
 
     public boolean fileExists() {
+        if (Gdx.files == null) return new java.io.File(savePath).exists();
         return Gdx.files.local(savePath).exists();
     }
 
     public String readRaw() {
+        if (Gdx.files == null) {
+            java.io.File f = new java.io.File(savePath);
+            if (!f.exists()) return null;
+            try {
+                return new String(java.nio.file.Files.readAllBytes(f.toPath()),
+                        java.nio.charset.StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                return null;
+            }
+        }
         FileHandle f = Gdx.files.local(savePath);
         if (!f.exists()) return null;
         return f.readString("UTF-8");
     }
 
     public void writeRaw(String content) {
+        if (Gdx.files == null) {
+            try {
+                java.nio.file.Files.write(new java.io.File(savePath).toPath(),
+                        content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            } catch (Exception ignored) {
+            }
+            return;
+        }
         Gdx.files.local(savePath).writeString(content, false, "UTF-8");
     }
 
@@ -73,6 +92,10 @@ public class PlatformBridge {
     }
 
     public void log(String msg) {
+        if (Gdx.app == null) {
+            System.err.println("[MaxCrit] " + msg);
+            return;
+        }
         Gdx.app.log("MaxCrit", msg);
     }
 }

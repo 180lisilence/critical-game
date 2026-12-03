@@ -23,6 +23,10 @@ public class MonsterDef {
     public String texture = "enemy_stone";
     /** 移动方式：chase / strafe / charger */
     public String ai = "chase";
+    /** 精英词缀：swift 迅捷 / shield 护盾 / split 分裂 / resist 暴击抗性 / explode 死亡爆炸；空为无。 */
+    public String affix;
+    /** 词缀参数（护盾值 / 加速度 / 爆炸伤害等，按词缀解释）。 */
+    public float affixValue;
 
     public Array<SkillDef> skills;
 }

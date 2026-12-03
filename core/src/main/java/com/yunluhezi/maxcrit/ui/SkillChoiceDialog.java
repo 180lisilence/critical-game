@@ -153,6 +153,7 @@ public class SkillChoiceDialog {
             case "void": return "虚空召唤";
             case "bulwark": return "壁垒生存";
             case "rebirth": return "重生回溯";
+            case "relic": return "被动遗物";
             default: return "通用";
         }
     }

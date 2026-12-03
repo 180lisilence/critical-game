@@ -28,6 +28,10 @@ public class TalentDef {
         add(l, "tl_b1", "护盾", "bless", "开局 1 次护盾", 1, 1, null, 1f);
         add(l, "tl_b2", "神佑", "bless", "受伤 -12%", 2, 1, "tl_b1", 12f);
         add(l, "tl_b3", "回溯", "bless", "开局回 30% 生命", 3, 2, "tl_b2", 30f);
+        // 第四阶高阶节点（前置链沿用 parent；面板三层布局外的扩展位）
+        add(l, "tl_k4", "屠戮", "kill", "暴击率 +10%", 4, 3, "tl_k3", 10f);
+        add(l, "tl_e4", "迅影", "endless", "攻速 +12%", 4, 3, "tl_e3", 12f);
+        add(l, "tl_b4", "坚壁", "bless", "受伤 -10%", 4, 3, "tl_b3", 10f);
         return l;
     }
 

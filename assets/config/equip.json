@@ -97,6 +97,48 @@
    "hp": 0,
    "moveSpeed": 0,
    "desc": "暴击率+35% 爆伤+120%"
+  },
+  {
+   "id": "eq_wpn_03",
+   "name": "追猎短刃",
+   "slot": "weapon",
+   "quality": 3,
+   "icon": "equip_weapon",
+   "setId": "set_stalker",
+   "critRate": 6,
+   "critDamage": 20,
+   "attack": 10,
+   "hp": 0,
+   "moveSpeed": 12,
+   "desc": "暴击率+6% 爆伤+20% 攻击+10 移速+12"
+  },
+  {
+   "id": "eq_bts_02",
+   "name": "游侠腿甲",
+   "slot": "boots",
+   "quality": 2,
+   "icon": "equip_boots",
+   "setId": "set_stalker",
+   "critRate": 4,
+   "critDamage": 10,
+   "attack": 0,
+   "hp": 10,
+   "moveSpeed": 18,
+   "desc": "生命+10 移速+18"
+  },
+  {
+   "id": "eq_rng_02",
+   "name": "猎风戒印",
+   "slot": "ring",
+   "quality": 3,
+   "icon": "equip_ring",
+   "setId": "set_stalker",
+   "critRate": 8,
+   "critDamage": 15,
+   "attack": 0,
+   "hp": 0,
+   "moveSpeed": 10,
+   "desc": "暴击率+8% 移速+10"
   }
  ]
 }

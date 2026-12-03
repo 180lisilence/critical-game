@@ -51,14 +51,18 @@ public class TowerScreen extends BaseScreen {
         MetaProgress.Stats stats = MetaProgress.compute(
                 game.saveManager.data(),
                 game.assets.config.equips,
-                game.assets.config.talents);
+                game.assets.config.talents,
+                game.assets.config.runes);
 
         world = new BattleWorld(game.assets.config, stats);
+        world.qualityPreset = game.saveManager.data().qualityPreset;
         world.start(new BattleWorld.StageConfig());
         world.onLevelUpHook = this::openSkillChoice;
         world.onGameOver = this::onGameOver;
+        bindBattleAudio();
 
         joystick = new VirtualJoystick(150f, 180f);
+        joystick.sensitivity = game.saveManager.data().stickSensitivity;
         pauseMenu = new PauseMenuDialog(game.saveManager.data(),
                 this::togglePause, this::quitToMenu, this::onVolumeChanged);
         Gdx.input.setInputProcessor(this);
@@ -85,7 +89,33 @@ public class TowerScreen extends BaseScreen {
     /** 面板内音量调节回调：实时应用 BGM 音量并落盘。 */
     private void onVolumeChanged() {
         game.assets.applyBgmVolume(game.saveManager.data().bgmVolume);
+        game.assets.setSfxVolume(game.saveManager.data().sfxVolume);
         game.saveManager.save();
+    }
+
+    /** 爬塔战斗事件接音频层（BGM 用星渊基调，BOSS 战切主题）。 */
+    private void bindBattleAudio() {
+        game.assets.setSfxVolume(game.saveManager.data().sfxVolume);
+        game.assets.playMusic("bgm_star_abyss", game.saveManager.data().bgmVolume);
+        com.yunluhezi.maxcrit.battle.WorldEvents e = world.events;
+        e.onShoot = () -> game.assets.playSfx("sfx_projectile");
+        e.onHitNormal = () -> game.assets.playSfx("sfx_hit_normal");
+        e.onHitCrit = () -> game.assets.playSfx("sfx_critical_hit");
+        e.onOverCrit = () -> game.assets.playSfx("sfx_critical_hit");
+        e.onKillNormal = () -> game.assets.playSfx("sfx_enemy_death");
+        e.onKillElite = () -> game.assets.playSfx("sfx_enemy_death");
+        e.onKillBoss = () -> {
+            game.assets.playSfx("sfx_boss_death");
+            game.assets.playMusic("bgm_star_abyss", game.saveManager.data().bgmVolume);
+        };
+        e.onPickupExp = () -> game.assets.playSfx("sfx_pickup_exp");
+        e.onPickupCrystal = () -> game.assets.playSfx("sfx_pickup_crystal");
+        e.onLevelUp = () -> game.assets.playSfx("sfx_levelup");
+        e.onPlayerHurt = () -> game.assets.playSfx("sfx_player_hurt");
+        e.onRevive = () -> game.assets.playSfx("sfx_respawn");
+        e.onBossSpawn = () -> game.assets.playMusic("bgm_boss_theme", game.saveManager.data().bgmVolume);
+        e.onGameOverWin = () -> game.assets.playSfx("sfx_relic_get");
+        e.onGameOverLose = () -> game.assets.playSfx("sfx_ui_cancel");
     }
 
     @Override
@@ -116,6 +146,7 @@ public class TowerScreen extends BaseScreen {
         if (floor > d.maxTowerFloor) d.maxTowerFloor = floor;
         if (biggestHit > d.biggestCrit) d.biggestCrit = biggestHit;
         d.echoMarks += 5 + floor / 2;
+        d.gold += 5 + floor * 2;
         d.totalRuns++;
         com.yunluhezi.maxcrit.save.AchievementSystem.evaluate(
                 d, game.assets.config.achievements, game.assets.config.unlocks);
@@ -254,8 +285,8 @@ public class TowerScreen extends BaseScreen {
         float x = w.x, y = w.y;
         if (pauseMenu.visible) {
             int act = pauseMenu.touchDown(x, y);
-            if (act == PauseMenuDialog.ACT_RESUME) togglePause();
-            else if (act == PauseMenuDialog.ACT_QUIT) quitToMenu();
+            if (act == PauseMenuDialog.ACT_RESUME) { game.assets.playSfx("sfx_ui_click"); togglePause(); }
+            else if (act == PauseMenuDialog.ACT_QUIT) { game.assets.playSfx("sfx_ui_cancel"); quitToMenu(); }
             return true;
         }
         if (skillDialog.visible) {
@@ -265,8 +296,10 @@ public class TowerScreen extends BaseScreen {
         if (showingResult) {
             int act = resultDialog.touchDown(x, y);
             if (act == ResultDialog.ACT_RETRY) {
+                game.assets.playSfx("sfx_ui_confirm");
                 game.setScreen(new TowerScreen(game));
             } else if (act == ResultDialog.ACT_MENU) {
+                game.assets.playSfx("sfx_ui_click");
                 game.setScreen(new MenuScreen(game));
             }
             return true;
@@ -293,7 +326,10 @@ public class TowerScreen extends BaseScreen {
             int idx = skillDialog.touchUp(x, y);
             if (idx >= 0) {
                 com.yunluhezi.maxcrit.config.SkillDef d = skillDialog.selected();
-                if (d != null) world.applySkill(d);
+                if (d != null) {
+                    game.assets.playSfx("relic".equals(d.style) ? "sfx_relic_get" : "sfx_skill_cast");
+                    world.applySkill(d);
+                }
                 world.paused = false;
             }
             return true;

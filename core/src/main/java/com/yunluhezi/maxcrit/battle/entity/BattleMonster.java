@@ -20,6 +20,12 @@ public class BattleMonster extends GameEntity {
     public float activateDelay;
     /** 受击硬直。 */
     public float hitStun;
+    /** 护盾词缀的扁平护盾值。 */
+    public float shield = 0f;
+    /** BOSS 是否已进入二阶段。 */
+    public boolean phase2 = false;
+    /** 实例暴击抗性（含词缀叠加）。 */
+    public float critResist;
 
     public void setup(MonsterDef d, float hpScale, float speedScale) {
         this.def = d;
@@ -29,7 +35,19 @@ public class BattleMonster extends GameEntity {
         this.radius = d.radius;
         this.elite = d.elite;
         this.boss = d.boss;
+        this.critResist = d.critResist;
+        this.shield = 0f;
+        this.phase2 = false;
         this.wanderPhase = (float) (Math.random() * Math.PI * 2);
+        // 词缀实例化
+        if (d.affix != null) {
+            switch (d.affix) {
+                case "swift": this.speed *= 1.35f; break;
+                case "shield": this.shield = d.affixValue; break;
+                case "resist": this.critResist += d.affixValue; break;
+                default: break;
+            }
+        }
         // 【修复】对象池复用时必须重置全部运行时状态。
         // 原实现没有重置 alive/dormant/deathTime/hitStun/attackCd，
         // 导致复用出来的怪物带着上一只的死亡计时（进 cleanup 被立刻回收）
@@ -45,12 +63,32 @@ public class BattleMonster extends GameEntity {
         this.pos.set(0f, 0f);
     }
 
+    @Override
+    public void takeDamage(float dmg) {
+        if (shield > 0f) {
+            float absorbed = Math.min(shield, dmg);
+            shield -= absorbed;
+            dmg -= absorbed;
+        }
+        super.takeDamage(dmg);
+    }
+
+    /** 当前接触伤害（BOSS 二阶段提高 20%）。 */
+    public float contactDamage() {
+        return def.damage * (phase2 ? 1.2f : 1f);
+    }
+
     public void update(float dt, float px, float py) {
         updateCommon(dt);
         if (!alive) return;
         if (dormant) {
             // 屏幕外只保留位置，不做 AI
             return;
+        }
+        // BOSS 血量过半进入二阶段：提速、提伤
+        if (boss && !phase2 && maxHp > 0f && hp / maxHp < 0.5f) {
+            phase2 = true;
+            speed *= 1.3f;
         }
         if (hitStun > 0f) {
             hitStun -= dt;

@@ -44,6 +44,9 @@ public class GameAssets {
     private Music currentMusic;
     private String currentMusicPlayingName;
 
+    /** 音效总音量（0~1），由存档设置注入；BGM 音量走 Music 自身。 */
+    private float sfxVolume = 1f;
+
     /** 界面底板 LRU 上限（张）。 */
     private static final int UI_CACHE_LIMIT = 6;
 
@@ -185,9 +188,27 @@ public class GameAssets {
 
     // ---------- 音效播放 ----------
 
+    /** 注入音效总音量（来自存档 sfxVolume）。 */
+    public void setSfxVolume(float volume) {
+        this.sfxVolume = Math.max(0f, Math.min(1f, volume));
+    }
+
+    public float getSfxVolume() {
+        return sfxVolume;
+    }
+
     public void play(String name, float volume) {
+        if (name == null) return;
         Sound s = soundMap.get(name);
-        if (s != null) s.play(volume);
+        if (s == null) return;
+        float v = Math.max(0f, Math.min(1f, volume * sfxVolume));
+        if (v <= 0f) return;
+        s.play(v);
+    }
+
+    /** 以默认音量播放短音效（静音/缺轨时静默忽略）。 */
+    public void playSfx(String name) {
+        play(name, 1f);
     }
 
     public void playMusic(String name, float volume) {

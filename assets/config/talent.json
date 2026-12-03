@@ -89,6 +89,36 @@
    "cost": 2,
    "parent": "tl_b2",
    "value": 30
+  },
+  {
+   "id": "tl_k4",
+   "name": "屠戮",
+   "branch": "kill",
+   "desc": "暴击率 +10%",
+   "tier": 4,
+   "cost": 3,
+   "parent": "tl_k3",
+   "value": 10
+  },
+  {
+   "id": "tl_e4",
+   "name": "迅影",
+   "branch": "endless",
+   "desc": "攻速 +12%",
+   "tier": 4,
+   "cost": 3,
+   "parent": "tl_e3",
+   "value": 12
+  },
+  {
+   "id": "tl_b4",
+   "name": "坚壁",
+   "branch": "bless",
+   "desc": "受伤 -10%",
+   "tier": 4,
+   "cost": 3,
+   "parent": "tl_b3",
+   "value": 10
   }
  ]
 }

@@ -54,25 +54,36 @@ public class WaveManager {
 
     private void buildWaves(float baseHpScale) {
         waves.clear();
-        String[] normals = {"mon_stone", "mon_demon"};
+        java.util.List<String> normals = new java.util.ArrayList<>();
+        java.util.List<String> elites = new java.util.ArrayList<>();
+        java.util.List<String> bosses = new java.util.ArrayList<>();
+        for (MonsterDef md : config.monsters) {
+            if (md.boss) bosses.add(md.id);
+            else if (md.elite) elites.add(md.id);
+            else normals.add(md.id);
+        }
+        if (normals.isEmpty()) normals.add("mon_stone");
+        if (elites.isEmpty()) elites.add("mon_elite");
+        if (bosses.isEmpty()) bosses.add("mon_boss");
+
         for (int i = 0; i < totalWaves; i++) {
             Wave w = new Wave();
             w.index = i;
             w.hpScale = baseHpScale * (1f + i * 0.12f);
             w.speedScale = 1f + i * 0.03f;
-            w.monsterId = normals[i % normals.length];
+            w.monsterId = normals.get(i % normals.size());
             if (i == totalWaves - 1) {
                 w.label = "BOSS 波";
                 w.boss = true;
                 w.elite = true;
-                w.monsterId = "mon_boss";
+                w.monsterId = bosses.get(i % bosses.size());
                 w.monsterCount = 1;
                 w.spawnInterval = 1.2f;
                 w.hpScale = baseHpScale * (1.6f + i * 0.15f);
             } else if (i == totalWaves - 2) {
                 w.label = "精英波";
                 w.elite = true;
-                w.monsterId = "mon_elite";
+                w.monsterId = elites.get((i / 2) % elites.size());
                 w.monsterCount = 6;
                 w.spawnInterval = 0.5f;
             } else {

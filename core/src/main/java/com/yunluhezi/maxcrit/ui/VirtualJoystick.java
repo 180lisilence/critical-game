@@ -27,6 +27,8 @@ public class VirtualJoystick {
     private boolean active;
     /** 当前触控位置（世界/屏幕坐标）。 */
     private float touchX, touchY;
+    /** 灵敏度系数：>1 更小行程即满方向，<1 需要更大行程；默认 1。 */
+    public float sensitivity = 1f;
 
     public VirtualJoystick(float baseX, float baseY) {
         this.baseX = baseX;
@@ -82,7 +84,8 @@ public class VirtualJoystick {
         knobX = baseX + dx;
         knobY = baseY + dy;
         if (d > 6f) {
-            dir.set(dx / maxDist, dy / maxDist);
+            float ratio = Math.min(1f, (d / maxDist) * sensitivity);
+            dir.set(dx / d * ratio, dy / d * ratio);
         } else {
             dir.setZero();
         }

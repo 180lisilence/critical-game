@@ -48,6 +48,27 @@
    "op": ">=",
    "target": 2000,
    "hint": "单次暴击达到 2000 后解锁"
+  },
+  {
+   "equip": "eq_wpn_03",
+   "metric": "totalRuns",
+   "op": ">=",
+   "target": 5,
+   "hint": "累计完成 5 局后解锁"
+  },
+  {
+   "equip": "eq_bts_02",
+   "metric": "echoMarks",
+   "op": ">=",
+   "target": 40,
+   "hint": "持有 40 回溯印记后解锁"
+  },
+  {
+   "equip": "eq_rng_02",
+   "metric": "maxTowerFloor",
+   "op": ">=",
+   "target": 20,
+   "hint": "无尽模式到达第 20 层后解锁"
   }
  ]
 }

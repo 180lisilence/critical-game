@@ -44,10 +44,12 @@ public class AchievementScreen extends BaseScreen {
         game.assets.font.getData().setScale(0.6f);
 
         SaveData d = game.saveManager.data();
+        renderSummary(batch, d);
+
         int row = 0;
         for (AchievementDef a : table) {
             if (a == null) continue;
-            float y = 580f - row * 64f;
+            float y = 452f - row * 56f;
             if (y < 70f) break;
             boolean unlocked = d.achievements != null && d.achievements.contains(a.id, false);
 
@@ -77,6 +79,27 @@ public class AchievementScreen extends BaseScreen {
         game.assets.font.draw(batch, "返 回", btnBack.x, btnBack.y + 20f, btnBack.width, Align.center, false);
 
         batch.end();
+    }
+
+    /** 顶部汇总：本地最佳纪录 + 收集度。 */
+    private void renderSummary(SpriteBatch batch, SaveData d) {
+        int eqTotal = com.yunluhezi.maxcrit.save.CollectionStats.totalEquips(game.assets.config.equips);
+        int eqUn = com.yunluhezi.maxcrit.save.CollectionStats.unlockedEquips(d);
+        int achTotal = com.yunluhezi.maxcrit.save.CollectionStats.totalAchievements(table);
+        int achUn = com.yunluhezi.maxcrit.save.CollectionStats.unlockedAchievements(d);
+        int stage = com.yunluhezi.maxcrit.save.CollectionStats.clearedStages(d);
+
+        String[] recs = com.yunluhezi.maxcrit.save.CollectionStats.bestRecords(d);
+        float[] colX = {60f, 380f, 700f, 980f};
+        for (int i = 0; i < recs.length; i++) {
+            game.assets.font.setColor(0.75f, 0.85f, 1f, 1f);
+            game.assets.font.draw(batch, recs[i], colX[i], 606f, 280f, Align.left, false);
+        }
+
+        game.assets.font.setColor(0.85f, 0.88f, 0.95f, 1f);
+        game.assets.font.draw(batch, "神装 " + eqUn + "/" + eqTotal, 60f, 566f, 280f, Align.left, false);
+        game.assets.font.draw(batch, "成就 " + achUn + "/" + achTotal, 380f, 566f, 280f, Align.left, false);
+        game.assets.font.draw(batch, "通关 " + stage, 700f, 566f, 280f, Align.left, false);
     }
 
     private static String rewardText(AchievementDef a) {

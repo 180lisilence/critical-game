@@ -25,12 +25,16 @@ public class SaveManager {
     public static class SaveData {
         /** 回溯印记数量（核心货币）。 */
         public int echoMarks = 0;
+        /** 金币（局内通货：局内拾取与结算发放，用于局外商店/锻造）。 */
+        public int gold = 0;
         /** 已解锁神装 id 列表。 */
         public Array<String> unlockedEquips = new Array<>();
         /** 当前穿戴的装备：槽位 -> 装备 id。 */
         public Map<String, String> equipped = new LinkedHashMap<>();
         /** 符文：装备 id -> 符文 id 列表。 */
         public Map<String, Array<String>> runes = new LinkedHashMap<>();
+        /** 装备强化等级：装备 id -> 强化等级（锻造线基础，线性倍率）。 */
+        public Map<String, Integer> equipLevels = new LinkedHashMap<>();
         /** 已解锁天赋 id 列表。 */
         public Array<String> talents = new Array<>();
         /** 剩余天赋点。 */
@@ -57,6 +61,14 @@ public class SaveManager {
         public Array<String> achievements = new Array<>();
         /** 新手引导是否已完成。 */
         public boolean tutorialSeen = false;
+        /** 画质档位：0 低 / 1 中 / 2 高。 */
+        public int qualityPreset = 1;
+        /** 摇杆灵敏度系数：0.7 / 1.0 / 1.3。 */
+        public float stickSensitivity = 1f;
+        /** 当前选中角色 id。 */
+        public String selectedRole = "role_necro";
+        /** 已解锁角色 id 列表。 */
+        public Array<String> unlockedRoles = new Array<>();
     }
 
     private final PlatformBridge platform;
@@ -140,6 +152,9 @@ public class SaveManager {
             // 保留 0 点（玩家可能已花光），仅在从未初始化时给 3 点
             data.talentPoints = 3;
         }
+        if (data.unlockedRoles.size == 0) {
+            data.unlockedRoles.add("role_necro");
+        }
     }
 
     // ================= 编解码（字节稳定） =================
@@ -152,9 +167,11 @@ public class SaveManager {
         StringBuilder sb = new StringBuilder(256);
         sb.append('{');
         sb.append("\"echoMarks\":").append(d.echoMarks);
+        sb.append(",\"gold\":").append(d.gold);
         sb.append(",\"unlockedEquips\":").append(strArray(d.unlockedEquips));
         sb.append(",\"equipped\":").append(strMap(d.equipped));
         sb.append(",\"runes\":").append(runeMap(d.runes));
+        sb.append(",\"equipLevels\":").append(intMap(d.equipLevels));
         sb.append(",\"talents\":").append(strArray(d.talents));
         sb.append(",\"talentPoints\":").append(d.talentPoints);
         sb.append(",\"clearedStages\":").append(strArray(d.clearedStages));
@@ -168,6 +185,10 @@ public class SaveManager {
         sb.append(",\"totalRuns\":").append(d.totalRuns);
         sb.append(",\"achievements\":").append(strArray(d.achievements));
         sb.append(",\"tutorialSeen\":").append(d.tutorialSeen);
+        sb.append(",\"qualityPreset\":").append(d.qualityPreset);
+        sb.append(",\"stickSensitivity\":").append(d.stickSensitivity);
+        sb.append(",\"selectedRole\":\"").append(escape(d.selectedRole)).append('"');
+        sb.append(",\"unlockedRoles\":").append(strArray(d.unlockedRoles));
         sb.append('}');
         return sb.toString();
     }
@@ -177,9 +198,11 @@ public class SaveManager {
         StringBuilder sb = new StringBuilder(256);
         sb.append('{');
         sb.append("\"echoMarks\":").append(v.getInt("echoMarks", 0));
+        sb.append(",\"gold\":").append(v.getInt("gold", 0));
         sb.append(",\"unlockedEquips\":").append(strArray(v.get("unlockedEquips")));
         sb.append(",\"equipped\":").append(strMap(v.get("equipped")));
         sb.append(",\"runes\":").append(runeMap(v.get("runes")));
+        sb.append(",\"equipLevels\":").append(intMap(v.get("equipLevels")));
         sb.append(",\"talents\":").append(strArray(v.get("talents")));
         sb.append(",\"talentPoints\":").append(v.getInt("talentPoints", 3));
         sb.append(",\"clearedStages\":").append(strArray(v.get("clearedStages")));
@@ -193,6 +216,10 @@ public class SaveManager {
         sb.append(",\"totalRuns\":").append(v.getInt("totalRuns", 0));
         sb.append(",\"achievements\":").append(strArray(v.get("achievements")));
         sb.append(",\"tutorialSeen\":").append(v.getBoolean("tutorialSeen", false));
+        sb.append(",\"qualityPreset\":").append(v.getInt("qualityPreset", 1));
+        sb.append(",\"stickSensitivity\":").append(v.getFloat("stickSensitivity", 1f));
+        sb.append(",\"selectedRole\":\"").append(escape(v.getString("selectedRole", "role_necro"))).append('"');
+        sb.append(",\"unlockedRoles\":").append(strArray(v.get("unlockedRoles")));
         sb.append('}');
         return sb.toString();
     }
@@ -225,9 +252,11 @@ public class SaveManager {
             JsonValue v = new JsonReader().parse(payload);
             SaveData d = new SaveData();
             d.echoMarks = v.getInt("echoMarks", 0);
+            d.gold = v.getInt("gold", 0);
             d.unlockedEquips = toArray(v.get("unlockedEquips"));
             d.equipped = toMap(v.get("equipped"));
             d.runes = toRuneMap(v.get("runes"));
+            d.equipLevels = toIntMap(v.get("equipLevels"));
             d.talents = toArray(v.get("talents"));
             d.talentPoints = v.getInt("talentPoints", 3);
             d.clearedStages = toArray(v.get("clearedStages"));
@@ -241,6 +270,17 @@ public class SaveManager {
             d.totalRuns = v.getInt("totalRuns", 0);
             d.achievements = toArray(v.get("achievements"));
             d.tutorialSeen = v.getBoolean("tutorialSeen", false);
+            d.qualityPreset = v.getInt("qualityPreset", 1);
+            d.stickSensitivity = v.getFloat("stickSensitivity", 1f);
+            d.selectedRole = v.getString("selectedRole", "role_necro");
+            d.unlockedRoles = toArray(v.get("unlockedRoles"));
+            // 解锁/成就/天赋等列表语义上不允许重复，往返后统一去重
+            d.unlockedEquips = dedupe(d.unlockedEquips);
+            d.talents = dedupe(d.talents);
+            d.clearedStages = dedupe(d.clearedStages);
+            d.unlockedModes = dedupe(d.unlockedModes);
+            d.achievements = dedupe(d.achievements);
+            d.unlockedRoles = dedupe(d.unlockedRoles);
             return d;
         } catch (Exception e) {
             platform.log("save decode failed: " + e.getMessage());
@@ -354,6 +394,17 @@ public class SaveManager {
         return out;
     }
 
+    /** 列表去重（保序），避免同一解锁/成就被重复记账。 */
+    private static Array<String> dedupe(Array<String> in) {
+        Array<String> out = new Array<>();
+        if (in != null) {
+            for (String s : in) {
+                if (s != null && !out.contains(s, false)) out.add(s);
+            }
+        }
+        return out;
+    }
+
     private static Map<String, String> toMap(JsonValue v) {
         Map<String, String> out = new LinkedHashMap<>();
         if (v != null) {
@@ -369,6 +420,42 @@ public class SaveManager {
         if (v != null) {
             for (JsonValue e : v) {
                 out.put(e.name, toArray(e));
+            }
+        }
+        return out;
+    }
+
+    private static String intMap(Map<String, Integer> map) {
+        StringBuilder sb = new StringBuilder("{");
+        if (map != null) {
+            boolean first = true;
+            for (Map.Entry<String, Integer> e : map.entrySet()) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append('"').append(escape(e.getKey())).append("\":").append(e.getValue());
+            }
+        }
+        return sb.append('}').toString();
+    }
+
+    private static String intMap(JsonValue v) {
+        StringBuilder sb = new StringBuilder("{");
+        if (v != null) {
+            boolean first = true;
+            for (JsonValue e : v) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append('"').append(escape(e.name)).append("\":").append(e.asInt());
+            }
+        }
+        return sb.append('}').toString();
+    }
+
+    private static Map<String, Integer> toIntMap(JsonValue v) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        if (v != null) {
+            for (JsonValue e : v) {
+                out.put(e.name, e.asInt());
             }
         }
         return out;

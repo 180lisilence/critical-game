@@ -1,74 +1,64 @@
 {
  "monsters": [
   {
-   "id": "mon_stone",
-   "name": "石魔",
-   "hp": 30,
-   "speed": 55,
-   "damage": 8,
-   "critResist": 0,
-   "exp": 3,
-   "radius": 22,
-   "elite": false,
-   "boss": false,
-   "texture": "enemy_stone",
-   "ai": "chase"
+   "id": "mon_stone", "name": "石魔", "hp": 30, "speed": 55, "damage": 8,
+   "critResist": 0, "exp": 3, "radius": 22, "elite": false, "boss": false,
+   "texture": "enemy_stone", "ai": "chase"
   },
   {
-   "id": "mon_demon",
-   "name": "暗影恶魔",
-   "hp": 45,
-   "speed": 80,
-   "damage": 11,
-   "critResist": 5,
-   "exp": 4,
-   "radius": 24,
-   "elite": false,
-   "boss": false,
-   "texture": "enemy_demon",
-   "ai": "chase"
+   "id": "mon_demon", "name": "暗影恶魔", "hp": 45, "speed": 80, "damage": 11,
+   "critResist": 5, "exp": 4, "radius": 24, "elite": false, "boss": false,
+   "texture": "enemy_demon", "ai": "chase"
   },
   {
-   "id": "mon_golem",
-   "name": "熔核巨像",
-   "hp": 120,
-   "speed": 40,
-   "damage": 16,
-   "critResist": 10,
-   "exp": 8,
-   "radius": 32,
-   "elite": false,
-   "boss": false,
-   "texture": "enemy_golem",
-   "ai": "chase"
+   "id": "mon_golem", "name": "熔核巨像", "hp": 120, "speed": 40, "damage": 16,
+   "critResist": 10, "exp": 8, "radius": 32, "elite": false, "boss": false,
+   "texture": "enemy_golem", "ai": "chase"
   },
   {
-   "id": "mon_elite",
-   "name": "深渊精英",
-   "hp": 260,
-   "speed": 60,
-   "damage": 22,
-   "critResist": 15,
-   "exp": 15,
-   "radius": 38,
-   "elite": true,
-   "boss": false,
-   "texture": "enemy_demon",
-   "ai": "chase"
+   "id": "mon_wisp", "name": "幽光浮灵", "hp": 24, "speed": 95, "damage": 7,
+   "critResist": 0, "exp": 4, "radius": 18, "elite": false, "boss": false,
+   "texture": "enemy_demon", "ai": "chase", "affix": "swift", "affixValue": 0
   },
   {
-   "id": "mon_boss",
-   "name": "裂隙主宰",
-   "hp": 1200,
-   "speed": 45,
-   "damage": 30,
-   "critResist": 25,
-   "exp": 60,
-   "radius": 60,
-   "elite": true,
-   "boss": true,
-   "texture": "enemy_golem",
-   "ai": "chase"
+   "id": "mon_spitter", "name": "酸蚀爬虫", "hp": 36, "speed": 70, "damage": 9,
+   "critResist": 0, "exp": 5, "radius": 20, "elite": false, "boss": false,
+   "texture": "enemy_stone", "ai": "chase", "affix": "explode", "affixValue": 14
+  },
+  {
+   "id": "mon_brute", "name": "裂地蛮兵", "hp": 90, "speed": 48, "damage": 14,
+   "critResist": 5, "exp": 7, "radius": 28, "elite": false, "boss": false,
+   "texture": "enemy_golem", "ai": "charger"
+  },
+  {
+   "id": "mon_elite", "name": "深渊精英", "hp": 260, "speed": 60, "damage": 22,
+   "critResist": 15, "exp": 15, "radius": 38, "elite": true, "boss": false,
+   "texture": "enemy_demon", "ai": "chase"
+  },
+  {
+   "id": "mon_elite_shield", "name": "圣域卫士", "hp": 300, "speed": 55, "damage": 20,
+   "critResist": 10, "exp": 16, "radius": 36, "elite": true, "boss": false,
+   "texture": "enemy_golem", "ai": "chase", "affix": "shield", "affixValue": 120
+  },
+  {
+   "id": "mon_elite_split", "name": "分裂母体", "hp": 240, "speed": 52, "damage": 18,
+   "critResist": 5, "exp": 15, "radius": 34, "elite": true, "boss": false,
+   "texture": "enemy_stone", "ai": "chase", "affix": "split", "affixValue": 0
+  },
+  {
+   "id": "mon_elite_resist", "name": "磐石守卫", "hp": 280, "speed": 45, "damage": 17,
+   "critResist": 30, "exp": 16, "radius": 34, "elite": true, "boss": false,
+   "texture": "enemy_golem", "ai": "chase", "affix": "resist", "affixValue": 15
+  },
+  {
+   "id": "mon_boss", "name": "裂隙主宰", "hp": 1200, "speed": 45, "damage": 30,
+   "critResist": 25, "exp": 60, "radius": 60, "elite": true, "boss": true,
+   "texture": "enemy_golem", "ai": "chase"
+  },
+  {
+   "id": "mon_boss_2", "name": "深渊吞噬者", "hp": 1400, "speed": 50, "damage": 34,
+   "critResist": 20, "exp": 70, "radius": 58, "elite": true, "boss": true,
+   "texture": "enemy_demon", "ai": "charger", "affix": "explode", "affixValue": 60
   }
  ]
 }

@@ -1,6 +1,8 @@
 package com.yunluhezi.maxcrit.save;
 
 import com.yunluhezi.maxcrit.config.EquipDef;
+import com.yunluhezi.maxcrit.config.RoleDef;
+import com.yunluhezi.maxcrit.config.RuneDef;
 import com.yunluhezi.maxcrit.config.TalentDef;
 
 import java.util.ArrayList;
@@ -35,7 +37,8 @@ public class MetaProgress {
     /**
      * 计算最终入局属性。
      */
-    public static Stats compute(SaveManager.SaveData sd, List<EquipDef> equipTable, List<TalentDef> talentTable) {
+    public static Stats compute(SaveManager.SaveData sd, List<EquipDef> equipTable,
+                                List<TalentDef> talentTable, List<RuneDef> runeTable) {
         Stats s = new Stats();
 
         // --- 回溯印记：每枚永久 +1.5% 暴击率、+4% 爆伤 ---
@@ -50,11 +53,23 @@ public class MetaProgress {
             if (eqId == null) continue;
             EquipDef def = find(equipTable, eqId);
             if (def == null) continue;
-            s.critRate += def.critRate;
-            s.critDamage += def.critDamage;
-            s.attack += def.attack;
-            s.maxHp += def.hp;
-            s.moveSpeed += def.moveSpeed;
+            // 锻造强化等级：线性倍率（每级 +6%，封顶 15 级），不做平方/指数膨胀
+            int lvl = 0;
+            Integer lv = sd.equipLevels == null ? null : sd.equipLevels.get(eqId);
+            if (lv != null) lvl = Math.max(0, Math.min(15, lv));
+            float mul = 1f + lvl * 0.06f;
+            s.critRate += def.critRate * mul;
+            s.critDamage += def.critDamage * mul;
+            s.attack += def.attack * mul;
+            s.maxHp += def.hp * mul;
+            s.moveSpeed += def.moveSpeed * mul;
+            // 品质副词条（确定性派生，旧档无需额外字段）
+            EquipDef.Affix af = EquipDef.rollAffixes(eqId, def.quality);
+            s.critRate += af.critRate * mul;
+            s.critDamage += af.critDamage * mul;
+            s.attack += af.attack * mul;
+            s.maxHp += af.hp * mul;
+            s.moveSpeed += af.moveSpeed * mul;
             if (def.setId != null && !def.setId.isEmpty()) {
                 int idx = setIndex(def.setId);
                 if (idx >= 0 && idx < setCounts.length) setCounts[idx]++;
@@ -62,19 +77,30 @@ public class MetaProgress {
         }
 
         // --- 套装效果：2/4/6 件 ---
-        // 裂隙套：暴击倍率；虚空套：召唤/移速；破晓套：生存
+        // 裂隙套：暴击倍率；虚空套：召唤/移速；破晓套：生存；追猎套：机动/攻速
         s.critDamage += setEffect(setCounts, 0) * 12f;   // 裂隙：每层 +12% 爆伤
         s.moveSpeed += setEffect(setCounts, 1) * 6f;     // 虚空：每层 +6 移速
         s.maxHp += setEffect(setCounts, 2) * 15f;        // 破晓：每层 +15 生命
         s.damageReduction += setEffect(setCounts, 2) * 3f;
+        s.moveSpeed += setEffect(setCounts, 3) * 5f;     // 追猎：每层 +5 移速
+        s.attackSpeed *= 1f + setEffect(setCounts, 3) * 0.02f;
 
-        // --- 符文（每个符文：+1.5% 暴击率、+5% 爆伤） ---
-        int runeCount = 0;
+        // --- 符文：按符文定义累加属性；未配置的旧符文回落到 +1.5% 暴击率、+5% 爆伤 ---
         for (java.util.Map.Entry<String, com.badlogic.gdx.utils.Array<String>> en : sd.runes.entrySet()) {
-            runeCount += en.getValue().size;
+            for (String rid : en.getValue()) {
+                RuneDef r = RuneDef.byId(runeTable, rid);
+                if (r != null) {
+                    s.critRate += r.critRate;
+                    s.critDamage += r.critDamage;
+                    s.attack += r.attack;
+                    s.maxHp += r.hp;
+                    s.moveSpeed += r.moveSpeed;
+                } else {
+                    s.critRate += 1.5f;
+                    s.critDamage += 5f;
+                }
+            }
         }
-        s.critRate += runeCount * 1.5f;
-        s.critDamage += runeCount * 5f;
 
         // --- 天赋 ---
         for (String tid : sd.talents) {
@@ -83,14 +109,26 @@ public class MetaProgress {
             switch (t.id) {
                 case "tl_k1": s.critRate += t.value; break;
                 case "tl_k2": s.critDamage += t.value; break;
+                case "tl_k3": s.allDamageMul *= 1f + t.value / 100f; break;
+                case "tl_k4": s.critRate += t.value; break;
                 case "tl_e1": s.moveSpeed += t.value; break;
                 case "tl_e2": s.maxHp += t.value * 3f; break;
                 case "tl_e3": s.attackSpeed *= (1f + t.value / 100f); break;
+                case "tl_e4": s.attackSpeed *= (1f + t.value / 100f); break;
                 case "tl_b1": s.reviveCount += (int) t.value; break;
                 case "tl_b2": s.damageReduction += t.value; break;
                 case "tl_b3": s.maxHp *= 1f + t.value / 100f * 0.3f; break;
+                case "tl_b4": s.damageReduction += t.value; break;
                 default: break;
             }
+        }
+
+        // --- 角色职业修正（线性倍率，不做平方膨胀） ---
+        RoleDef role = RoleDef.byId(RoleDef.builtin(), sd.selectedRole);
+        if (role != null) {
+            s.maxHp *= role.hpMul;
+            s.attack *= role.attackMul;
+            s.critRate += role.critRateBonus;
         }
 
         s.critRate = Math.min(100f, s.critRate);
@@ -105,6 +143,7 @@ public class MetaProgress {
             case "set_crack": return 0;
             case "set_void": return 1;
             case "set_dawn": return 2;
+            case "set_stalker": return 3;
             default: return -1;
         }
     }

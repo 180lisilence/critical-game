@@ -23,6 +23,14 @@ public class SkillDef {
     public float value = 0f;
     /** 图标资源名（assets/textures/icons/ 下）。 */
     public String icon;
+    /**
+     * 被动遗物的通用效果键（style=relic 时按此分发）：
+     * crit_rate / crit_dmg / dmg_up / attack_speed / move_speed / pickup / exp / regen /
+     * max_hp / shield / damage_reduce / cd_reduce / life_steal / echo / summon_dmg /
+     * summon_cap / shockwave / bullet_count / revive / buff。
+     * 主动技能不读此字段，仍按 id 分支处理。
+     */
+    public String effect;
 
     public String toJson() {
         return new Json().toJson(this);

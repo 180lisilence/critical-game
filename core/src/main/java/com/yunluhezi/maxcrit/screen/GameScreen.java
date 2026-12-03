@@ -60,14 +60,18 @@ public class GameScreen extends BaseScreen {
         MetaProgress.Stats stats = MetaProgress.compute(
                 game.saveManager.data(),
                 game.assets.config.equips,
-                game.assets.config.talents);
+                game.assets.config.talents,
+                game.assets.config.runes);
 
         world = new BattleWorld(game.assets.config, stats);
+        world.qualityPreset = game.saveManager.data().qualityPreset;
         world.start(new BattleWorld.StageConfig());
         world.onLevelUpHook = this::openSkillChoice;
         world.onGameOver = this::onGameOver;
+        bindBattleAudio();
 
         joystick = new VirtualJoystick(150f, 180f);
+        joystick.sensitivity = game.saveManager.data().stickSensitivity;
         this.tutorial = new com.yunluhezi.maxcrit.ui.TutorialGuide(
                 !game.saveManager.data().tutorialSeen);
         pauseMenu = new PauseMenuDialog(game.saveManager.data(),
@@ -96,7 +100,33 @@ public class GameScreen extends BaseScreen {
     /** 面板内音量调节回调：实时应用 BGM 音量并落盘。 */
     private void onVolumeChanged() {
         game.assets.applyBgmVolume(game.saveManager.data().bgmVolume);
+        game.assets.setSfxVolume(game.saveManager.data().sfxVolume);
         game.saveManager.save();
+    }
+
+    /** 把战斗世界事件接到音频层：世界发事件，Screen 负责播放，保持解耦。 */
+    private void bindBattleAudio() {
+        game.assets.setSfxVolume(game.saveManager.data().sfxVolume);
+        game.assets.playMusic("bgm_void_gap", game.saveManager.data().bgmVolume);
+        com.yunluhezi.maxcrit.battle.WorldEvents e = world.events;
+        e.onShoot = () -> game.assets.playSfx("sfx_projectile");
+        e.onHitNormal = () -> game.assets.playSfx("sfx_hit_normal");
+        e.onHitCrit = () -> game.assets.playSfx("sfx_critical_hit");
+        e.onOverCrit = () -> game.assets.playSfx("sfx_critical_hit");
+        e.onKillNormal = () -> game.assets.playSfx("sfx_enemy_death");
+        e.onKillElite = () -> game.assets.playSfx("sfx_enemy_death");
+        e.onKillBoss = () -> {
+            game.assets.playSfx("sfx_boss_death");
+            game.assets.playMusic("bgm_void_gap", game.saveManager.data().bgmVolume);
+        };
+        e.onPickupExp = () -> game.assets.playSfx("sfx_pickup_exp");
+        e.onPickupCrystal = () -> game.assets.playSfx("sfx_pickup_crystal");
+        e.onLevelUp = () -> game.assets.playSfx("sfx_levelup");
+        e.onPlayerHurt = () -> game.assets.playSfx("sfx_player_hurt");
+        e.onRevive = () -> game.assets.playSfx("sfx_respawn");
+        e.onBossSpawn = () -> game.assets.playMusic("bgm_boss_theme", game.saveManager.data().bgmVolume);
+        e.onGameOverWin = () -> game.assets.playSfx("sfx_relic_get");
+        e.onGameOverLose = () -> game.assets.playSfx("sfx_ui_cancel");
     }
 
     private void openSkillChoice() {
@@ -129,6 +159,8 @@ public class GameScreen extends BaseScreen {
         int gain = world.victory ? 20 + world.player.level * 3 : 8 + world.player.level;
         gain += world.echoEarned;
         game.saveManager.data().echoMarks += gain;
+        int goldGain = world.victory ? 20 + world.player.level * 3 : 8 + world.player.level * 2;
+        game.saveManager.data().gold += goldGain;
         if (world.totalDamage > game.saveManager.data().biggestDamage) {
             game.saveManager.data().biggestDamage = world.totalDamage;
         }
@@ -299,8 +331,8 @@ public class GameScreen extends BaseScreen {
         float x = w.x, y = w.y;
         if (pauseMenu.visible) {
             int act = pauseMenu.touchDown(x, y);
-            if (act == PauseMenuDialog.ACT_RESUME) togglePause();
-            else if (act == PauseMenuDialog.ACT_QUIT) quitToMenu();
+            if (act == PauseMenuDialog.ACT_RESUME) { game.assets.playSfx("sfx_ui_click"); togglePause(); }
+            else if (act == PauseMenuDialog.ACT_QUIT) { game.assets.playSfx("sfx_ui_cancel"); quitToMenu(); }
             return true;
         }
         if (tutorial.active) {
@@ -318,8 +350,10 @@ public class GameScreen extends BaseScreen {
         if (showingResult) {
             int act = resultDialog.touchDown(x, y);
             if (act == ResultDialog.ACT_RETRY) {
+                game.assets.playSfx("sfx_ui_confirm");
                 game.setScreen(new GameScreen(game, mode));
             } else if (act == ResultDialog.ACT_MENU) {
+                game.assets.playSfx("sfx_ui_click");
                 game.setScreen(new MenuScreen(game));
             }
             return true;
@@ -348,6 +382,7 @@ public class GameScreen extends BaseScreen {
             if (idx >= 0) {
                 SkillDef d = skillDialog.selected();
                 if (d != null) {
+                    game.assets.playSfx("relic".equals(d.style) ? "sfx_relic_get" : "sfx_skill_cast");
                     world.applySkill(d);
                 }
                 world.paused = false;

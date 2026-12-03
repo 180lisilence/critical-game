@@ -30,6 +30,15 @@ public class LogicSelfTest {
         testWaveSpawnsAll();
         testSaveRoundTrip();
         testSkillNoExponential();
+        testEvolutionChain();
+        testRelicPool();
+        testEquipAffix();
+        testSaveNewFields();
+        testUpgradeMul();
+        testForgeSystem();
+        testShopSystem();
+        testTalentSetRole();
+        testRoleSystem();
 
         System.out.println();
         System.out.println("========================================");
@@ -184,13 +193,13 @@ public class LogicSelfTest {
         List<com.yunluhezi.maxcrit.config.TalentDef> tals =
                 com.yunluhezi.maxcrit.config.TalentDef.builtin();
 
-        MetaProgress.Stats base = MetaProgress.compute(d, eqs, tals);
+        MetaProgress.Stats base = MetaProgress.compute(d, eqs, tals, null);
         check("初始面板", base.critRate == 5f && base.critDamage == 50f,
                 "暴击率=" + base.critRate + " 爆伤=" + base.critDamage);
 
         // 加印记
         d.echoMarks = 100;
-        MetaProgress.Stats s2 = MetaProgress.compute(d, eqs, tals);
+        MetaProgress.Stats s2 = MetaProgress.compute(d, eqs, tals, null);
         check("回溯印记加暴击率", s2.critRate > base.critRate,
                 "100 印记后暴击率=" + s2.critRate + "（应 > 5）");
         check("回溯印记加爆伤", s2.critDamage > base.critDamage,
@@ -200,7 +209,7 @@ public class LogicSelfTest {
         SaveManager.SaveData dEq = new SaveManager.SaveData();
         dEq.equipped.put("weapon", "eq_wpn_02");
         dEq.equipped.put("ring", "eq_rng_01");
-        MetaProgress.Stats s3 = MetaProgress.compute(dEq, eqs, tals);
+        MetaProgress.Stats s3 = MetaProgress.compute(dEq, eqs, tals, null);
         check("装备加属性", s3.critRate > 5f && s3.critDamage > 50f,
                 "暴击率=" + s3.critRate + " 爆伤=" + s3.critDamage);
 
@@ -219,14 +228,14 @@ public class LogicSelfTest {
         SaveManager.SaveData dTal = new SaveManager.SaveData();
         dTal.talents.add("tl_k1");
         dTal.talents.add("tl_k2");
-        MetaProgress.Stats s4 = MetaProgress.compute(dTal, eqs, tals);
+        MetaProgress.Stats s4 = MetaProgress.compute(dTal, eqs, tals, null);
         check("天赋加暴击/爆伤", s4.critRate > 5f && s4.critDamage > 50f,
                 "暴击率=" + s4.critRate + " 爆伤=" + s4.critDamage);
 
         // 上限校验：暴击率不超过 100、爆伤不超过 500
         SaveManager.SaveData dCap = new SaveManager.SaveData();
         dCap.echoMarks = 999999;
-        MetaProgress.Stats s5 = MetaProgress.compute(dCap, eqs, tals);
+        MetaProgress.Stats s5 = MetaProgress.compute(dCap, eqs, tals, null);
         check("暴击率上限 100", s5.critRate <= 100f, "critRate=" + s5.critRate);
         check("爆伤上限 500", s5.critDamage <= 500f, "critDamage=" + s5.critDamage);
     }
@@ -415,7 +424,8 @@ public class LogicSelfTest {
         SaveManager.SaveData sd = new SaveManager.SaveData();
         MetaProgress.Stats base = MetaProgress.compute(sd,
                 com.yunluhezi.maxcrit.config.EquipDef.builtin(),
-                com.yunluhezi.maxcrit.config.TalentDef.builtin());
+                com.yunluhezi.maxcrit.config.TalentDef.builtin(),
+                com.yunluhezi.maxcrit.config.RuneDef.builtin());
 
         com.yunluhezi.maxcrit.battle.BattleWorld w =
                 new com.yunluhezi.maxcrit.battle.BattleWorld(cfg, base);
@@ -466,5 +476,266 @@ public class LogicSelfTest {
                 Math.abs((w.player.exp - expBefore) - 100f) < 0.01f,
                 "实际获得 " + (w.player.exp - expBefore) + "，期望 100（平方会得到 "
                         + (100f * expectedMul) + "）");
+    }
+
+    // ---------- 进化链：基础技能进阶目标必须存在且为链终点 ----------
+    private static void testEvolutionChain() {
+        System.out.println("[进化链]");
+        ConfigHub cfg = new ConfigHub();
+        cfg.loadAll();
+
+        int chains = 0;
+        boolean targetExists = true;
+        boolean terminal = true;
+        for (SkillDef d : cfg.skills) {
+            if (d.upgradeTo == null || d.upgradeTo.isEmpty()) continue;
+            chains++;
+            SkillDef up = null;
+            for (SkillDef e : cfg.skills) if (e.id.equals(d.upgradeTo)) { up = e; break; }
+            if (up == null) { targetExists = false; continue; }
+            if (up.upgradeTo != null && !up.upgradeTo.isEmpty()) terminal = false;
+        }
+        check("存在基础→超武进化链", chains >= 6, "进化链条数=" + chains);
+        check("进阶目标技能均存在", targetExists, "");
+        check("进阶形态为链终点", terminal, "");
+    }
+
+    // ---------- 被动遗物池：数量充足且 effect 键合法 ----------
+    private static void testRelicPool() {
+        System.out.println("[被动遗物池]");
+        ConfigHub cfg = new ConfigHub();
+        cfg.loadAll();
+
+        java.util.List<String> known = java.util.Arrays.asList(
+                "crit_rate", "crit_dmg", "dmg_up", "attack_speed", "move_speed", "pickup",
+                "exp", "regen", "max_hp", "shield", "damage_reduce", "cd_reduce",
+                "life_steal", "echo", "summon_dmg", "summon_cap", "shockwave",
+                "bullet_count", "revive", "buff");
+
+        int relics = 0;
+        boolean effectOk = true;
+        for (SkillDef d : cfg.skills) {
+            if (!"relic".equals(d.style)) continue;
+            relics++;
+            if (d.effect == null || d.effect.isEmpty() || !known.contains(d.effect)) effectOk = false;
+        }
+        check("遗物池数量充足", relics >= 10, "遗物数=" + relics);
+        check("遗物 effect 键均可分发", effectOk, "");
+    }
+
+    // ---------- 装备确定性副词条 ----------
+    private static void testEquipAffix() {
+        System.out.println("[装备词条]");
+        com.yunluhezi.maxcrit.config.EquipDef.Affix a1 =
+                com.yunluhezi.maxcrit.config.EquipDef.rollAffixes("eq_wpn_01", 3);
+        com.yunluhezi.maxcrit.config.EquipDef.Affix a2 =
+                com.yunluhezi.maxcrit.config.EquipDef.rollAffixes("eq_wpn_01", 3);
+        boolean same = a1.critRate == a2.critRate && a1.critDamage == a2.critDamage
+                && a1.attack == a2.attack && a1.hp == a2.hp && a1.moveSpeed == a2.moveSpeed;
+        check("同装备词条确定性一致", same,
+                "cr=" + a1.critRate + " cd=" + a1.critDamage + " atk=" + a1.attack);
+
+        com.yunluhezi.maxcrit.config.EquipDef.Affix a0 =
+                com.yunluhezi.maxcrit.config.EquipDef.rollAffixes("eq_wpn_01", 0);
+        check("凡品无副词条", a0.isEmpty(), "affix=" + a0.critRate + "/" + a0.critDamage);
+
+        float sum3 = a1.critRate + a1.critDamage + a1.attack + a1.hp + a1.moveSpeed;
+        float sum0 = a0.critRate + a0.critDamage + a0.attack + a0.hp + a0.moveSpeed;
+        check("高品质词条总量高于凡品", sum3 > sum0, "q3=" + sum3 + " q0=" + sum0);
+    }
+
+    // ---------- 新增存档字段往返 + 旧档默认值 ----------
+    private static void testSaveNewFields() {
+        System.out.println("[存档新字段兼容]");
+        com.yunluhezi.maxcrit.core.PlatformBridge bridge =
+                new com.yunluhezi.maxcrit.core.PlatformBridge(null);
+        bridge.setSavePath("selftest_save_new.json");
+        try { com.badlogic.gdx.Gdx.files.local("selftest_save_new.json").delete(); }
+        catch (Throwable ignored) { }
+
+        SaveManager sm = new SaveManager(bridge);
+        sm.load();
+        sm.data().gold = 500;
+        sm.data().equipLevels.put("eq_wpn_01", 7);
+        sm.data().qualityPreset = 2;
+        sm.data().stickSensitivity = 1.3f;
+        sm.data().selectedRole = "role_blade";
+        sm.data().unlockedRoles.clear();
+        sm.data().unlockedRoles.add("role_necro");
+        sm.data().unlockedRoles.add("role_blade");
+        sm.save();
+
+        SaveManager sm2 = new SaveManager(bridge);
+        sm2.load();
+        SaveManager.SaveData d2 = sm2.data();
+        check("金币往返保留", d2.gold == 500, "gold=" + d2.gold);
+        check("强化等级往返保留", Integer.valueOf(7).equals(d2.equipLevels.get("eq_wpn_01")),
+                "levels=" + d2.equipLevels);
+        check("画质档位往返保留", d2.qualityPreset == 2, "quality=" + d2.qualityPreset);
+        check("灵敏度往返保留", Math.abs(d2.stickSensitivity - 1.3f) < 0.01f,
+                "stick=" + d2.stickSensitivity);
+        check("选中角色往返保留", "role_blade".equals(d2.selectedRole), "role=" + d2.selectedRole);
+        check("已解锁角色往返保留", d2.unlockedRoles.contains("role_blade", false)
+                && d2.unlockedRoles.contains("role_necro", false), "roles=" + d2.unlockedRoles);
+
+        SaveManager.SaveData nd = new SaveManager.SaveData();
+        check("旧档新字段默认值", nd.gold == 0 && nd.qualityPreset == 1
+                && Math.abs(nd.stickSensitivity - 1f) < 0.01f && nd.equipLevels.isEmpty(),
+                "gold=" + nd.gold + " q=" + nd.qualityPreset + " stick=" + nd.stickSensitivity);
+    }
+
+    // ---------- 装备强化线性倍率 ----------
+    private static void testUpgradeMul() {
+        System.out.println("[装备强化倍率]");
+        List<com.yunluhezi.maxcrit.config.EquipDef> eqs =
+                com.yunluhezi.maxcrit.config.EquipDef.builtin();
+        List<com.yunluhezi.maxcrit.config.TalentDef> tals =
+                com.yunluhezi.maxcrit.config.TalentDef.builtin();
+
+        SaveManager.SaveData base = new SaveManager.SaveData();
+        base.equipped.put("helmet", "eq_hlm_01");
+        MetaProgress.Stats s0 = MetaProgress.compute(base, eqs, tals,
+                com.yunluhezi.maxcrit.config.RuneDef.builtin());
+
+        SaveManager.SaveData boosted = new SaveManager.SaveData();
+        boosted.equipped.put("helmet", "eq_hlm_01");
+        boosted.equipLevels.put("eq_hlm_01", 10);
+        MetaProgress.Stats s1 = MetaProgress.compute(boosted, eqs, tals,
+                com.yunluhezi.maxcrit.config.RuneDef.builtin());
+
+        check("强化后生命提升", s1.maxHp > s0.maxHp, "hp " + s0.maxHp + " → " + s1.maxHp);
+        // 10 级线性倍率 1.6 只作用于装备部分，基础 100 生命不乘；整体不应接近翻倍
+        check("强化未发生平方膨胀", s1.maxHp < s0.maxHp * 1.5f,
+                "hp " + s0.maxHp + " → " + s1.maxHp);
+    }
+
+    // ---------- 锻造配方与扣费 ----------
+    private static void testForgeSystem() {
+        System.out.println("[锻造逻辑]");
+        check("0 级消耗 20", com.yunluhezi.maxcrit.save.ForgeSystem.costFor(0) == 20,
+                "cost=" + com.yunluhezi.maxcrit.save.ForgeSystem.costFor(0));
+        check("1 级消耗 40", com.yunluhezi.maxcrit.save.ForgeSystem.costFor(1) == 40,
+                "cost=" + com.yunluhezi.maxcrit.save.ForgeSystem.costFor(1));
+        check("满级消耗 0", com.yunluhezi.maxcrit.save.ForgeSystem.costFor(
+                com.yunluhezi.maxcrit.save.ForgeSystem.MAX_LEVEL) == 0, "cost=0");
+
+        SaveManager.SaveData d = new SaveManager.SaveData();
+        d.gold = 30;
+        check("金币足够可强化", com.yunluhezi.maxcrit.save.ForgeSystem.canUpgrade(d, "eq_wpn_01"), "gold=30");
+        boolean ok = com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(d, "eq_wpn_01");
+        check("强化成功扣费并升级", ok && d.gold == 10
+                && com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(d, "eq_wpn_01") == 1,
+                "gold=" + d.gold + " lv=" + com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(d, "eq_wpn_01"));
+
+        SaveManager.SaveData poor = new SaveManager.SaveData();
+        poor.gold = 5;
+        check("金币不足不可强化", !com.yunluhezi.maxcrit.save.ForgeSystem.canUpgrade(poor, "eq_wpn_01"), "gold=5");
+        check("不足时失败且不改档", !com.yunluhezi.maxcrit.save.ForgeSystem.upgrade(poor, "eq_wpn_01")
+                && poor.gold == 5, "gold=" + poor.gold);
+
+        SaveManager.SaveData maxed = new SaveManager.SaveData();
+        maxed.gold = 99999;
+        maxed.equipLevels.put("eq_wpn_01", com.yunluhezi.maxcrit.save.ForgeSystem.MAX_LEVEL);
+        check("满级不可再强化", !com.yunluhezi.maxcrit.save.ForgeSystem.canUpgrade(maxed, "eq_wpn_01"), "lv=15");
+    }
+
+    // ---------- 商店购买扣费 ----------
+    private static void testShopSystem() {
+        System.out.println("[商店购买]");
+        List<com.yunluhezi.maxcrit.config.ShopDef> shop =
+                com.yunluhezi.maxcrit.config.ShopDef.builtin();
+        com.yunluhezi.maxcrit.config.ShopDef sword = shop.stream()
+                .filter(s -> "shop_eq_wpn_03".equals(s.id)).findFirst().orElse(null);
+        com.yunluhezi.maxcrit.config.ShopDef tp = shop.stream()
+                .filter(s -> "shop_tp_1".equals(s.id)).findFirst().orElse(null);
+        check("商品目录齐全", sword != null && tp != null, "商品数=" + shop.size());
+
+        SaveManager.SaveData d = new SaveManager.SaveData();
+        d.gold = 300;
+        com.yunluhezi.maxcrit.save.ShopSystem.Result r1 =
+                com.yunluhezi.maxcrit.save.ShopSystem.purchase(d, sword);
+        check("装备购买成功并解锁", r1 == com.yunluhezi.maxcrit.save.ShopSystem.Result.OK
+                && d.unlockedEquips.contains("eq_wpn_03", false) && d.gold == 0,
+                "gold=" + d.gold + " unlocked=" + d.unlockedEquips);
+
+        com.yunluhezi.maxcrit.save.ShopSystem.Result r2 =
+                com.yunluhezi.maxcrit.save.ShopSystem.purchase(d, sword);
+        check("重复购买判为已拥有", r2 == com.yunluhezi.maxcrit.save.ShopSystem.Result.ALREADY_OWNED, "");
+
+        SaveManager.SaveData poor = new SaveManager.SaveData();
+        com.yunluhezi.maxcrit.save.ShopSystem.Result r3 =
+                com.yunluhezi.maxcrit.save.ShopSystem.purchase(poor, sword);
+        check("金币不足拒绝", r3 == com.yunluhezi.maxcrit.save.ShopSystem.Result.INSUFFICIENT, "");
+
+        SaveManager.SaveData e = new SaveManager.SaveData();
+        int baseTp = e.talentPoints;
+        e.echoMarks = 50;
+        com.yunluhezi.maxcrit.save.ShopSystem.Result r4 =
+                com.yunluhezi.maxcrit.save.ShopSystem.purchase(e, tp);
+        check("天赋点兑换成功", r4 == com.yunluhezi.maxcrit.save.ShopSystem.Result.OK
+                && e.talentPoints == baseTp + 1 && e.echoMarks == 0,
+                "tp=" + e.talentPoints + " echo=" + e.echoMarks);
+    }
+
+    // ---------- 高阶天赋 / 第4套 / 角色换算 ----------
+    private static void testTalentSetRole() {
+        System.out.println("[天赋套装角色换算]");
+        List<com.yunluhezi.maxcrit.config.EquipDef> eqs =
+                com.yunluhezi.maxcrit.config.EquipDef.builtin();
+        List<com.yunluhezi.maxcrit.config.TalentDef> tals =
+                com.yunluhezi.maxcrit.config.TalentDef.builtin();
+
+        SaveManager.SaveData dTal = new SaveManager.SaveData();
+        dTal.talents.add("tl_k4");
+        dTal.talents.add("tl_e4");
+        dTal.talents.add("tl_b4");
+        MetaProgress.Stats s = MetaProgress.compute(dTal, eqs, tals,
+                com.yunluhezi.maxcrit.config.RuneDef.builtin());
+        check("k4 暴击率提升", s.critRate > 5f, "crit=" + s.critRate);
+        check("e4 攻速提升", s.attackSpeed > 1f, "as=" + s.attackSpeed);
+        check("b4 减伤提升", s.damageReduction > 0f, "dr=" + s.damageReduction);
+
+        MetaProgress.Stats base = MetaProgress.compute(new SaveManager.SaveData(), eqs, tals,
+                com.yunluhezi.maxcrit.config.RuneDef.builtin());
+
+        SaveManager.SaveData dSet = new SaveManager.SaveData();
+        dSet.equipped.put("weapon", "eq_wpn_03");
+        dSet.equipped.put("boots", "eq_bts_02");
+        MetaProgress.Stats sSet = MetaProgress.compute(dSet, eqs, tals,
+                com.yunluhezi.maxcrit.config.RuneDef.builtin());
+        check("追猎套两件激活移速", sSet.moveSpeed > base.moveSpeed,
+                "ms " + base.moveSpeed + " → " + sSet.moveSpeed);
+
+        SaveManager.SaveData dBlade = new SaveManager.SaveData();
+        dBlade.selectedRole = "role_blade";
+        MetaProgress.Stats sBlade = MetaProgress.compute(dBlade, eqs, tals,
+                com.yunluhezi.maxcrit.config.RuneDef.builtin());
+        check("剑客攻击加成", sBlade.attack > base.attack,
+                "atk " + base.attack + " → " + sBlade.attack);
+    }
+
+    // ---------- 角色解锁与选择 ----------
+    private static void testRoleSystem() {
+        System.out.println("[角色解锁]");
+        List<com.yunluhezi.maxcrit.config.RoleDef> roles =
+                com.yunluhezi.maxcrit.config.RoleDef.builtin();
+        SaveManager.SaveData d = new SaveManager.SaveData();
+        com.yunluhezi.maxcrit.save.RoleSystem.evaluate(d, roles);
+        check("默认解锁死灵法师", d.unlockedRoles.contains("role_necro", false), "roles=" + d.unlockedRoles);
+        check("开局未解锁剑客", !d.unlockedRoles.contains("role_blade", false), "");
+
+        d.totalRuns = 10;
+        com.yunluhezi.maxcrit.save.RoleSystem.evaluate(d, roles);
+        check("10 局后解锁剑客", d.unlockedRoles.contains("role_blade", false), "runs=10");
+
+        com.yunluhezi.maxcrit.config.RoleDef guard = roles.stream()
+                .filter(r -> "role_guard".equals(r.id)).findFirst().orElse(null);
+        check("层数不足不可选守卫", !com.yunluhezi.maxcrit.save.RoleSystem.select(d, guard), "");
+
+        d.maxTowerFloor = 15;
+        com.yunluhezi.maxcrit.save.RoleSystem.evaluate(d, roles);
+        check("15 层后解锁守卫", d.unlockedRoles.contains("role_guard", false), "floor=15");
+        check("已解锁可选择", com.yunluhezi.maxcrit.save.RoleSystem.select(d, guard)
+                && "role_guard".equals(d.selectedRole), "role=" + d.selectedRole);
     }
 }

@@ -27,6 +27,42 @@ public class EquipDef {
     /** 套装 id，为空表示无套装。 */
     public String setId;
 
+    /** 随机副词条（按装备 id 做确定性种子生成，重登不跳变；旧档无需存词条）。 */
+    public static class Affix {
+        public float critRate;
+        public float critDamage;
+        public float attack;
+        public float hp;
+        public float moveSpeed;
+
+        public boolean isEmpty() {
+            return critRate <= 0f && critDamage <= 0f && attack <= 0f && hp <= 0f && moveSpeed <= 0f;
+        }
+    }
+
+    /**
+     * 按装备 id 哈希 + 品质生成确定性副词条。
+     * 品质越高词条越多、档位越高；同一装备每次生成结果一致，避免重登词条漂移。
+     */
+    public static Affix rollAffixes(String equipId, int quality) {
+        Affix a = new Affix();
+        if (equipId == null) return a;
+        java.util.Random r = new java.util.Random(equipId.hashCode());
+        int q = Math.max(0, Math.min(6, quality));
+        int rolls = q <= 0 ? 0 : q == 1 ? 1 : q <= 2 ? 2 : 3;
+        float tier = 1f + q * 0.15f;
+        for (int i = 0; i < rolls; i++) {
+            switch (r.nextInt(5)) {
+                case 0: a.critRate += (2 + r.nextInt(3)) * tier; break;
+                case 1: a.critDamage += (6 + r.nextInt(6)) * tier; break;
+                case 2: a.attack += (3 + r.nextInt(4)) * tier; break;
+                case 3: a.hp += (8 + r.nextInt(8)) * tier; break;
+                default: a.moveSpeed += (5 + r.nextInt(5)) * tier; break;
+            }
+        }
+        return a;
+    }
+
     public static String[] QUALITY_NAME = {
             "凡品", "精良", "稀有", "史诗", "传世", "神域", "神话"
     };
@@ -46,6 +82,10 @@ public class EquipDef {
         add(list, "eq_amn_01", "破晓护符", "amulet", 4, 25f, 80f, 0f, 50f, 0f, "set_dawn", "equip_amulet");
         add(list, "eq_bts_01", "疾行战靴", "boots", 2, 6f, 15f, 0f, 0f, 25f, "set_dawn", "equip_boots");
         add(list, "eq_rng_01", "暴击戒印", "ring", 5, 35f, 120f, 0f, 0f, 0f, "set_crack", "equip_ring");
+        // 追猎套（第 4 套）：移速与攻击向
+        add(list, "eq_wpn_03", "追猎短刃", "weapon", 3, 6f, 20f, 10f, 0f, 12f, "set_stalker", "equip_weapon");
+        add(list, "eq_bts_02", "游侠腿甲", "boots", 2, 4f, 10f, 0f, 10f, 18f, "set_stalker", "equip_boots");
+        add(list, "eq_rng_02", "猎风戒印", "ring", 3, 8f, 15f, 0f, 0f, 10f, "set_stalker", "equip_ring");
         return list;
     }
 

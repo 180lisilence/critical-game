@@ -27,7 +27,7 @@ public class MenuScreen extends BaseScreen {
     private final NoticeDialog noticeDialog = new NoticeDialog();
     private SettingsDialog settingsDialog;
 
-    private Rectangle btnStart, btnSettings;
+    private Rectangle btnStart, btnSettings, btnShop, btnCodex;
     /** 四个图标子菜单：天赋 / 背包 / 爬塔 / 成就。 */
     private final Rectangle[] iconBtns = new Rectangle[4];
     private static final String[] ICON_NAMES = {"icon_tree", "equip_amulet", "icon_tower", "icon_realm"};
@@ -50,9 +50,13 @@ public class MenuScreen extends BaseScreen {
                 game.saveManager.data(),
                 game.assets.config.achievements,
                 game.assets.config.unlocks);
+        com.yunluhezi.maxcrit.save.RoleSystem.evaluate(
+                game.saveManager.data(),
+                com.yunluhezi.maxcrit.config.RoleDef.builtin());
         if (newly != null && !newly.isEmpty()) game.saveManager.save();
         settingsDialog = new SettingsDialog(save.data(), this::onSettingsCheck,
                 this::onVolumeChanged, this::closeSettings);
+        game.assets.setSfxVolume(save.data().sfxVolume);
         checkUpdate(false);
         // 进入应用即展示项目收尾公告
         noticeDialog.show();
@@ -83,6 +87,8 @@ public class MenuScreen extends BaseScreen {
         btnStart = new Rectangle(440, 168, 400, 92);
         // 右上角设置入口（替代原检查更新）
         btnSettings = new Rectangle(1080, 660, 170, 48);
+        btnShop = new Rectangle(930, 660, 120, 48);
+        btnCodex = new Rectangle(790, 660, 120, 48);
 
         // 子菜单图标行：四个等宽图标 + 间距，水平居中
         float size = 96f, gap = 24f;
@@ -96,6 +102,7 @@ public class MenuScreen extends BaseScreen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(this);
+        game.assets.playMusic("bgm_menu", save.data().bgmVolume);
     }
 
     @Override
@@ -128,7 +135,9 @@ public class MenuScreen extends BaseScreen {
 
         // 主行动按钮
         UiKit.button(batch, btnStart, "开始游戏", game.assets.font, true, hovered == 0);
-        // 设置入口
+        // 图鉴 / 商店 / 设置入口
+        UiKit.chip(batch, btnCodex, "图鉴", game.assets.font, hovered == 6);
+        UiKit.chip(batch, btnShop, "商店", game.assets.font, hovered == 5);
         UiKit.chip(batch, btnSettings, "设置", game.assets.font, hovered == 4);
 
         // 设置面板
@@ -245,10 +254,13 @@ public class MenuScreen extends BaseScreen {
 
         if (settingsDialog.visible) { settingsDialog.touchDown(x, y); return true; }
 
-        if (btnSettings.contains(x, y)) { settingsDialog.show(); return true; }
-        if (btnStart.contains(x, y)) { startGame(); return true; }
+        if (btnCodex.contains(x, y)) { game.assets.playSfx("sfx_ui_click"); game.setScreen(new CollectionScreen(game)); return true; }
+        if (btnShop.contains(x, y)) { game.assets.playSfx("sfx_ui_click"); game.setScreen(new ShopScreen(game)); return true; }
+        if (btnSettings.contains(x, y)) { game.assets.playSfx("sfx_ui_click"); settingsDialog.show(); return true; }
+        if (btnStart.contains(x, y)) { game.assets.playSfx("sfx_ui_confirm"); startGame(); return true; }
         for (int i = 0; i < 4; i++) {
             if (iconBtns[i].contains(x, y)) {
+                game.assets.playSfx("sfx_ui_click");
                 switch (i) {
                     case 0: game.setScreen(new TalentScreen(game)); break;
                     case 1: game.setScreen(new BagScreen(game)); break;
@@ -266,6 +278,8 @@ public class MenuScreen extends BaseScreen {
         float x = w.x, y = w.y;
         hovered = -1;
         if (btnStart.contains(x, y)) hovered = 0;
+        else if (btnCodex.contains(x, y)) hovered = 6;
+        else if (btnShop.contains(x, y)) hovered = 5;
         else if (btnSettings.contains(x, y)) hovered = 4;
         else {
             for (int i = 0; i < 4; i++) if (iconBtns[i].contains(x, y)) hovered = i + 1;
@@ -286,6 +300,7 @@ public class MenuScreen extends BaseScreen {
     /** 设置面板音量回调：实时应用 BGM 并落盘。 */
     private void onVolumeChanged() {
         game.assets.applyBgmVolume(game.saveManager.data().bgmVolume);
+        game.assets.setSfxVolume(game.saveManager.data().sfxVolume);
         game.saveManager.save();
     }
 

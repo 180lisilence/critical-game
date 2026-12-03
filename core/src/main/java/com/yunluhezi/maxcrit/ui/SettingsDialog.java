@@ -15,9 +15,13 @@ import com.yunluhezi.maxcrit.util.Ui;
 public class SettingsDialog {
 
     private static final float W = 560f;
-    private static final float H = 430f;
+    private static final float H = 520f;
     private static final float X = (1280f - W) / 2f;
     private static final float Y = (720f - H) / 2f;
+
+    private static final String[] QUALITY_NAMES = {"低", "中", "高"};
+    private static final String[] STICK_NAMES = {"0.7×", "1.0×", "1.3×"};
+    private static final float[] STICK_VALUES = {0.7f, 1.0f, 1.3f};
 
     private final SaveData data;
     private final Runnable onCheckUpdate;
@@ -32,6 +36,8 @@ public class SettingsDialog {
     private final Rectangle bgmPlus = new Rectangle();
     private final Rectangle sfxMinus = new Rectangle();
     private final Rectangle sfxPlus = new Rectangle();
+    private final Rectangle btnQuality = new Rectangle();
+    private final Rectangle btnStick = new Rectangle();
     private final Rectangle btnClose = new Rectangle();
 
     public SettingsDialog(SaveData data, Runnable onCheckUpdate,
@@ -49,8 +55,8 @@ public class SettingsDialog {
 
         // 音量行：标签在左，[－] 数值 [＋] 在右
         float btnW = 72f, btnH = 52f;
-        float row1 = Y + H - 240f;
-        float row2 = Y + H - 310f;
+        float row1 = Y + H - 230f;
+        float row2 = Y + H - 300f;
         float minusX = X + W - 250f;
         float plusX = X + W - 110f;
         bgmMinus.set(minusX, row1, btnW, btnH);
@@ -58,8 +64,12 @@ public class SettingsDialog {
         sfxMinus.set(minusX, row2, btnW, btnH);
         sfxPlus.set(plusX, row2, btnW, btnH);
 
+        // 画质 / 灵敏度整行循环按钮
+        btnQuality.set(X + 50f, Y + H - 370f, W - 100f, 52f);
+        btnStick.set(X + 50f, Y + H - 440f, W - 100f, 52f);
+
         // 底部关闭
-        btnClose.set((1280f - 260f) / 2f, Y + 52f, 260f, 60f);
+        btnClose.set((1280f - 260f) / 2f, Y + 40f, 260f, 60f);
     }
 
     public void show() {
@@ -78,6 +88,8 @@ public class SettingsDialog {
         if (bgmPlus.contains(x, y)) { stepVolume(true, 1); return; }
         if (sfxMinus.contains(x, y)) { stepVolume(false, -1); return; }
         if (sfxPlus.contains(x, y)) { stepVolume(false, 1); return; }
+        if (btnQuality.contains(x, y)) { cycleQuality(); return; }
+        if (btnStick.contains(x, y)) { cycleStick(); return; }
         if (btnClose.contains(x, y)) { if (onClose != null) onClose.run(); }
     }
 
@@ -86,6 +98,23 @@ public class SettingsDialog {
         v = Math.round((v + dir * 0.1f) * 10f) / 10f;
         v = Math.max(0f, Math.min(1f, v));
         if (bgm) data.bgmVolume = v; else data.sfxVolume = v;
+        if (onVolumeChanged != null) onVolumeChanged.run();
+    }
+
+    /** 画质档位在 低/中/高 之间循环。 */
+    private void cycleQuality() {
+        data.qualityPreset = (data.qualityPreset + 1) % QUALITY_NAMES.length;
+        if (onVolumeChanged != null) onVolumeChanged.run();
+    }
+
+    /** 摇杆灵敏度在 0.7 / 1.0 / 1.3 之间循环。 */
+    private void cycleStick() {
+        int idx = 0;
+        for (int i = 0; i < STICK_VALUES.length; i++) {
+            if (Math.abs(STICK_VALUES[i] - data.stickSensitivity) < 0.01f) { idx = i; break; }
+        }
+        idx = (idx + 1) % STICK_VALUES.length;
+        data.stickSensitivity = STICK_VALUES[idx];
         if (onVolumeChanged != null) onVolumeChanged.run();
     }
 
@@ -115,8 +144,17 @@ public class SettingsDialog {
         drawButton(batch, font, btnCheck, "检查更新", true);
 
         // 音量行
-        drawVolumeRow(batch, font, "音乐音量", data.bgmVolume, bgmMinus, bgmPlus, Y + H - 240f);
-        drawVolumeRow(batch, font, "音效音量", data.sfxVolume, sfxMinus, sfxPlus, Y + H - 310f);
+        drawVolumeRow(batch, font, "音乐音量", data.bgmVolume, bgmMinus, bgmPlus, Y + H - 230f);
+        drawVolumeRow(batch, font, "音效音量", data.sfxVolume, sfxMinus, sfxPlus, Y + H - 300f);
+
+        // 画质 / 灵敏度循环行
+        int q = Math.max(0, Math.min(QUALITY_NAMES.length - 1, data.qualityPreset));
+        drawCycleRow(batch, font, btnQuality, "画质档位", QUALITY_NAMES[q]);
+        int stickIdx = 1;
+        for (int i = 0; i < STICK_VALUES.length; i++) {
+            if (Math.abs(STICK_VALUES[i] - data.stickSensitivity) < 0.01f) { stickIdx = i; break; }
+        }
+        drawCycleRow(batch, font, btnStick, "摇杆灵敏度", STICK_NAMES[stickIdx]);
 
         // 关闭按钮
         drawButton(batch, font, btnClose, "返 回", false);
@@ -135,6 +173,19 @@ public class SettingsDialog {
 
         drawMiniButton(batch, font, minus, "－");
         drawMiniButton(batch, font, plus, "＋");
+        font.getData().setScale(1f);
+    }
+
+    private void drawCycleRow(SpriteBatch batch, BitmapFont font, Rectangle r, String label, String value) {
+        batch.setColor(0.18f, 0.12f, 0.32f, 0.95f);
+        Ui.rect(batch, r.x, r.y, r.width, r.height);
+        batch.setColor(0.7f, 0.5f, 1f, 0.85f);
+        Ui.rect(batch, r.x, r.y, r.width, 2f);
+        font.setColor(0.9f, 0.9f, 0.95f, 1f);
+        font.getData().setScale(1.3f);
+        font.draw(batch, label, r.x + 24f, r.y + 18f, 200f, Align.left, false);
+        font.setColor(1f, 0.9f, 0.6f, 1f);
+        font.draw(batch, value, r.x + r.width - 140f, r.y + 18f, 116f, Align.right, false);
         font.getData().setScale(1f);
     }
 

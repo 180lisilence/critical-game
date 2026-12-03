@@ -1,238 +1,226 @@
 {
  "skills": [
   {
-   "id": "sk_crit_1",
-   "name": "裂隙贯穿",
-   "style": "crit",
-   "desc": "主武器伤害 +20%",
-   "rarity": 1,
-   "maxStack": 5,
-   "weight": 12.0,
-   "minLevel": 1,
-   "icon": "skill_crit",
-   "value": 20.0,
-   "upgradeTo": null
+   "id": "sk_crit_1", "name": "裂隙贯穿", "style": "crit",
+   "desc": "主武器伤害 +20%", "rarity": 1, "maxStack": 5, "weight": 12.0,
+   "minLevel": 1, "icon": "skill_crit", "value": 20.0, "upgradeTo": "sk_crit_1_ex"
   },
   {
-   "id": "sk_crit_2",
-   "name": "超额暴击",
-   "style": "crit",
-   "desc": "暴击率 +8%，爆伤 +15%",
-   "rarity": 2,
-   "maxStack": 5,
-   "weight": 9.0,
-   "minLevel": 1,
-   "icon": "skill_crit",
-   "value": 8.0,
-   "upgradeTo": null
+   "id": "sk_crit_2", "name": "超额暴击", "style": "crit",
+   "desc": "暴击率 +8%，爆伤 +15%", "rarity": 2, "maxStack": 5, "weight": 9.0,
+   "minLevel": 1, "icon": "skill_crit", "value": 8.0, "upgradeTo": "sk_crit_2_ex"
   },
   {
-   "id": "sk_crit_3",
-   "name": "满级冲击",
-   "style": "crit",
-   "desc": "满级暴击时冲击波伤害 +40%",
-   "rarity": 3,
-   "maxStack": 3,
-   "weight": 5.0,
-   "minLevel": 1,
-   "icon": "skill_crit",
-   "value": 40.0,
-   "upgradeTo": null
+   "id": "sk_crit_3", "name": "满级冲击", "style": "crit",
+   "desc": "满级暴击时冲击波伤害 +40%", "rarity": 3, "maxStack": 3, "weight": 5.0,
+   "minLevel": 1, "icon": "skill_crit", "value": 40.0, "upgradeTo": null
   },
   {
-   "id": "sk_swift_1",
-   "name": "疾风连射",
-   "style": "swift",
-   "desc": "攻速 +15%",
-   "rarity": 1,
-   "maxStack": 5,
-   "weight": 12.0,
-   "minLevel": 1,
-   "icon": "skill_swift",
-   "value": 15.0,
-   "upgradeTo": null
+   "id": "sk_swift_1", "name": "疾风连射", "style": "swift",
+   "desc": "攻速 +15%", "rarity": 1, "maxStack": 5, "weight": 12.0,
+   "minLevel": 1, "icon": "skill_swift", "value": 15.0, "upgradeTo": "sk_swift_1_ex"
   },
   {
-   "id": "sk_swift_2",
-   "name": "多重弹道",
-   "style": "swift",
-   "desc": "子弹数量 +1",
-   "rarity": 2,
-   "maxStack": 4,
-   "weight": 8.0,
-   "minLevel": 1,
-   "icon": "skill_swift",
-   "value": 1.0,
-   "upgradeTo": null
+   "id": "sk_swift_2", "name": "多重弹道", "style": "swift",
+   "desc": "子弹数量 +1", "rarity": 2, "maxStack": 4, "weight": 8.0,
+   "minLevel": 1, "icon": "skill_swift", "value": 1.0, "upgradeTo": null
   },
   {
-   "id": "sk_swift_3",
-   "name": "极速",
-   "style": "swift",
-   "desc": "暴击率额外 +5%",
-   "rarity": 3,
-   "maxStack": 3,
-   "weight": 5.0,
-   "minLevel": 1,
-   "icon": "skill_swift",
-   "value": 10.0,
-   "upgradeTo": null
+   "id": "sk_swift_3", "name": "极速", "style": "swift",
+   "desc": "暴击率额外 +5%", "rarity": 3, "maxStack": 3, "weight": 5.0,
+   "minLevel": 1, "icon": "skill_swift", "value": 10.0, "upgradeTo": null
   },
   {
-   "id": "sk_void_1",
-   "name": "虚空召唤",
-   "style": "void",
-   "desc": "召唤 1 个自动攻击的虚空之影",
-   "rarity": 3,
-   "maxStack": 3,
-   "weight": 6.0,
-   "minLevel": 1,
-   "icon": "skill_void",
-   "value": 1.0,
-   "upgradeTo": null
+   "id": "sk_void_1", "name": "虚空召唤", "style": "void",
+   "desc": "召唤 1 个自动攻击的虚空之影", "rarity": 3, "maxStack": 3, "weight": 6.0,
+   "minLevel": 1, "icon": "skill_void", "value": 1.0, "upgradeTo": "sk_void_1_ex"
   },
   {
-   "id": "sk_void_2",
-   "name": "深渊凝视",
-   "style": "void",
-   "desc": "召唤物伤害 +50%",
-   "rarity": 2,
-   "maxStack": 4,
-   "weight": 7.0,
-   "minLevel": 1,
-   "icon": "skill_void",
-   "value": 50.0,
-   "upgradeTo": null
+   "id": "sk_void_2", "name": "深渊凝视", "style": "void",
+   "desc": "召唤物伤害 +50%", "rarity": 2, "maxStack": 4, "weight": 7.0,
+   "minLevel": 1, "icon": "skill_void", "value": 50.0, "upgradeTo": null
   },
   {
-   "id": "sk_void_3",
-   "name": "虚空裂隙",
-   "style": "void",
-   "desc": "召唤物数量上限 +1",
-   "rarity": 4,
-   "maxStack": 2,
-   "weight": 4.0,
-   "minLevel": 1,
-   "icon": "skill_void",
-   "value": 1.0,
-   "upgradeTo": null
+   "id": "sk_void_3", "name": "虚空裂隙", "style": "void",
+   "desc": "召唤物数量上限 +1", "rarity": 4, "maxStack": 2, "weight": 4.0,
+   "minLevel": 1, "icon": "skill_void", "value": 1.0, "upgradeTo": null
   },
   {
-   "id": "sk_bul_1",
-   "name": "能量护盾",
-   "style": "bulwark",
-   "desc": "最大生命 +25%",
-   "rarity": 1,
-   "maxStack": 5,
-   "weight": 12.0,
-   "minLevel": 1,
-   "icon": "skill_bulwark",
-   "value": 25.0,
-   "upgradeTo": null
+   "id": "sk_bul_1", "name": "能量护盾", "style": "bulwark",
+   "desc": "最大生命 +25%", "rarity": 1, "maxStack": 5, "weight": 12.0,
+   "minLevel": 1, "icon": "skill_bulwark", "value": 25.0, "upgradeTo": "sk_bul_1_ex"
   },
   {
-   "id": "sk_bul_2",
-   "name": "荆棘外壳",
-   "style": "bulwark",
-   "desc": "受到伤害 -15%",
-   "rarity": 2,
-   "maxStack": 4,
-   "weight": 8.0,
-   "minLevel": 1,
-   "icon": "skill_bulwark",
-   "value": 15.0,
-   "upgradeTo": null
+   "id": "sk_bul_2", "name": "荆棘外壳", "style": "bulwark",
+   "desc": "受到伤害 -15%", "rarity": 2, "maxStack": 4, "weight": 8.0,
+   "minLevel": 1, "icon": "skill_bulwark", "value": 15.0, "upgradeTo": null
   },
   {
-   "id": "sk_bul_3",
-   "name": "不朽",
-   "style": "bulwark",
-   "desc": "获得 1 次复活机会",
-   "rarity": 4,
-   "maxStack": 2,
-   "weight": 4.0,
-   "minLevel": 1,
-   "icon": "skill_bulwark",
-   "value": 1.0,
-   "upgradeTo": null
+   "id": "sk_bul_3", "name": "不朽", "style": "bulwark",
+   "desc": "获得 1 次复活机会", "rarity": 4, "maxStack": 2, "weight": 4.0,
+   "minLevel": 1, "icon": "skill_bulwark", "value": 1.0, "upgradeTo": null
   },
   {
-   "id": "sk_reb_1",
-   "name": "回溯印记",
-   "style": "rebirth",
-   "desc": "每分钟获得 1 个回溯印记",
-   "rarity": 3,
-   "maxStack": 3,
-   "weight": 6.0,
-   "minLevel": 1,
-   "icon": "skill_rebirth",
-   "value": 1.0,
-   "upgradeTo": null
+   "id": "sk_reb_1", "name": "回溯印记", "style": "rebirth",
+   "desc": "每分钟获得 1 个回溯印记", "rarity": 3, "maxStack": 3, "weight": 6.0,
+   "minLevel": 1, "icon": "skill_rebirth", "value": 1.0, "upgradeTo": null
   },
   {
-   "id": "sk_reb_2",
-   "name": "死亡凝视",
-   "style": "rebirth",
-   "desc": "获得 1 次复活并回复 50% 生命",
-   "rarity": 4,
-   "maxStack": 1,
-   "weight": 3.0,
-   "minLevel": 1,
-   "icon": "skill_rebirth",
-   "value": 50.0,
-   "upgradeTo": null
+   "id": "sk_reb_2", "name": "死亡凝视", "style": "rebirth",
+   "desc": "获得 1 次复活并回复 50% 生命", "rarity": 4, "maxStack": 1, "weight": 3.0,
+   "minLevel": 1, "icon": "skill_rebirth", "value": 50.0, "upgradeTo": null
   },
   {
-   "id": "sk_reb_3",
-   "name": "时之沙漏",
-   "style": "rebirth",
-   "desc": "技能冷却缩减 20%",
-   "rarity": 2,
-   "maxStack": 4,
-   "weight": 7.0,
-   "minLevel": 1,
-   "icon": "skill_rebirth",
-   "value": 20.0,
-   "upgradeTo": null
+   "id": "sk_reb_3", "name": "时之沙漏", "style": "rebirth",
+   "desc": "技能冷却缩减 20%", "rarity": 2, "maxStack": 4, "weight": 7.0,
+   "minLevel": 1, "icon": "skill_rebirth", "value": 20.0, "upgradeTo": "sk_reb_3_ex"
   },
   {
-   "id": "sk_gen_magnet",
-   "name": "磁力核心",
-   "style": "gen",
-   "desc": "拾取半径 +80%",
-   "rarity": 1,
-   "maxStack": 5,
-   "weight": 10.0,
-   "minLevel": 1,
-   "icon": "icon_rune_grid",
-   "value": 80.0,
-   "upgradeTo": null
+   "id": "sk_gen_magnet", "name": "磁力核心", "style": "gen",
+   "desc": "拾取半径 +80%", "rarity": 1, "maxStack": 5, "weight": 10.0,
+   "minLevel": 1, "icon": "icon_rune_grid", "value": 80.0, "upgradeTo": null
   },
   {
-   "id": "sk_gen_greed",
-   "name": "贪婪",
-   "style": "gen",
-   "desc": "经验获取 +25%",
-   "rarity": 1,
-   "maxStack": 5,
-   "weight": 10.0,
-   "minLevel": 1,
-   "icon": "icon_rune_grid",
-   "value": 25.0,
-   "upgradeTo": null
+   "id": "sk_gen_greed", "name": "贪婪", "style": "gen",
+   "desc": "经验获取 +25%", "rarity": 1, "maxStack": 5, "weight": 10.0,
+   "minLevel": 1, "icon": "icon_rune_grid", "value": 25.0, "upgradeTo": null
   },
   {
-   "id": "sk_gen_god",
-   "name": "神之左手",
-   "style": "gen",
-   "desc": "全部伤害 +10%",
-   "rarity": 3,
-   "maxStack": 4,
-   "weight": 8.0,
-   "minLevel": 1,
-   "icon": "icon_rune_grid",
-   "value": 10.0,
-   "upgradeTo": null
+   "id": "sk_gen_god", "name": "神之左手", "style": "gen",
+   "desc": "全部伤害 +10%", "rarity": 3, "maxStack": 4, "weight": 8.0,
+   "minLevel": 1, "icon": "icon_rune_grid", "value": 10.0, "upgradeTo": null
+  },
+
+  {
+   "id": "sk_crit_1_ex", "name": "破天裂隙", "style": "crit",
+   "desc": "【超武】主武器伤害 +45%", "rarity": 5, "maxStack": 1, "weight": 3.0,
+   "minLevel": 3, "icon": "skill_crit", "value": 45.0, "upgradeTo": null
+  },
+  {
+   "id": "sk_crit_2_ex", "name": "屠戮临界", "style": "crit",
+   "desc": "【超武】暴击率 +12%，爆伤 +25%", "rarity": 5, "maxStack": 1, "weight": 3.0,
+   "minLevel": 3, "icon": "skill_crit", "value": 12.0, "upgradeTo": null
+  },
+  {
+   "id": "sk_swift_1_ex", "name": "暴风倾泻", "style": "swift",
+   "desc": "【超武】攻速 +30%", "rarity": 5, "maxStack": 1, "weight": 3.0,
+   "minLevel": 3, "icon": "skill_swift", "value": 30.0, "upgradeTo": null
+  },
+  {
+   "id": "sk_void_1_ex", "name": "虚空主宰", "style": "void",
+   "desc": "【超武】召唤上限 +2，并立即召唤两个之影", "rarity": 5, "maxStack": 1, "weight": 3.0,
+   "minLevel": 3, "icon": "skill_void", "value": 2.0, "upgradeTo": null
+  },
+  {
+   "id": "sk_bul_1_ex", "name": "不朽壁垒", "style": "bulwark",
+   "desc": "【超武】最大生命 +40%", "rarity": 5, "maxStack": 1, "weight": 3.0,
+   "minLevel": 3, "icon": "skill_bulwark", "value": 40.0, "upgradeTo": null
+  },
+  {
+   "id": "sk_reb_3_ex", "name": "时空凝滞", "style": "rebirth",
+   "desc": "【超武】冷却缩减 +35%", "rarity": 5, "maxStack": 1, "weight": 3.0,
+   "minLevel": 3, "icon": "skill_rebirth", "value": 35.0, "upgradeTo": null
+  },
+
+  {
+   "id": "rel_crit_rate", "name": "锐利直觉", "style": "relic", "effect": "crit_rate",
+   "desc": "暴击率 +4%", "rarity": 1, "maxStack": 3, "weight": 9.0,
+   "minLevel": 1, "icon": "skill_crit", "value": 4.0
+  },
+  {
+   "id": "rel_crit_dmg", "name": "血战獠牙", "style": "relic", "effect": "crit_dmg",
+   "desc": "爆伤 +12%", "rarity": 1, "maxStack": 3, "weight": 9.0,
+   "minLevel": 1, "icon": "skill_crit", "value": 12.0
+  },
+  {
+   "id": "rel_shock", "name": "碾压重击", "style": "relic", "effect": "shockwave",
+   "desc": "满级暴击冲击波 +25%", "rarity": 3, "maxStack": 2, "weight": 5.0,
+   "minLevel": 2, "icon": "skill_crit", "value": 25.0
+  },
+  {
+   "id": "rel_lifesteal", "name": "嗜血利刃", "style": "relic", "effect": "life_steal",
+   "desc": "造成伤害的 3% 转化为生命", "rarity": 3, "maxStack": 2, "weight": 5.0,
+   "minLevel": 2, "icon": "skill_crit", "value": 3.0
+  },
+  {
+   "id": "rel_hp", "name": "坚韧骨髓", "style": "relic", "effect": "max_hp",
+   "desc": "最大生命 +15%", "rarity": 1, "maxStack": 3, "weight": 9.0,
+   "minLevel": 1, "icon": "skill_bulwark", "value": 15.0
+  },
+  {
+   "id": "rel_regen", "name": "生命契约", "style": "relic", "effect": "regen",
+   "desc": "每秒回复 2 点生命", "rarity": 2, "maxStack": 3, "weight": 7.0,
+   "minLevel": 1, "icon": "skill_bulwark", "value": 2.0
+  },
+  {
+   "id": "rel_shield", "name": "圣光护符", "style": "relic", "effect": "shield",
+   "desc": "获得 20 点护盾", "rarity": 2, "maxStack": 2, "weight": 7.0,
+   "minLevel": 1, "icon": "skill_bulwark", "value": 20.0
+  },
+  {
+   "id": "rel_reduce", "name": "石肤", "style": "relic", "effect": "damage_reduce",
+   "desc": "受到伤害 -8%", "rarity": 2, "maxStack": 3, "weight": 7.0,
+   "minLevel": 1, "icon": "skill_bulwark", "value": 8.0
+  },
+  {
+   "id": "rel_revive", "name": "不灭魂焰", "style": "relic", "effect": "revive",
+   "desc": "复活机会 +1", "rarity": 4, "maxStack": 1, "weight": 3.0,
+   "minLevel": 3, "icon": "skill_bulwark", "value": 1.0
+  },
+  {
+   "id": "rel_move", "name": "风之踏", "style": "relic", "effect": "move_speed",
+   "desc": "移动速度 +10%", "rarity": 1, "maxStack": 3, "weight": 9.0,
+   "minLevel": 1, "icon": "skill_swift", "value": 10.0
+  },
+  {
+   "id": "rel_cast", "name": "迅法", "style": "relic", "effect": "cd_reduce",
+   "desc": "冷却缩减 +10%", "rarity": 2, "maxStack": 2, "weight": 7.0,
+   "minLevel": 2, "icon": "skill_rebirth", "value": 10.0
+  },
+  {
+   "id": "rel_bullet", "name": "扩散弹巢", "style": "relic", "effect": "bullet_count",
+   "desc": "弹道数量 +1", "rarity": 3, "maxStack": 2, "weight": 5.0,
+   "minLevel": 2, "icon": "skill_swift", "value": 1.0
+  },
+  {
+   "id": "rel_summon", "name": "暗影仆从", "style": "relic", "effect": "summon_cap",
+   "desc": "召唤上限 +1", "rarity": 3, "maxStack": 2, "weight": 5.0,
+   "minLevel": 2, "icon": "skill_void", "value": 1.0
+  },
+  {
+   "id": "rel_summon_dmg", "name": "魂器强化", "style": "relic", "effect": "summon_dmg",
+   "desc": "召唤物伤害 +30%", "rarity": 2, "maxStack": 3, "weight": 7.0,
+   "minLevel": 1, "icon": "skill_void", "value": 30.0
+  },
+  {
+   "id": "rel_magnet", "name": "拾荒者", "style": "relic", "effect": "pickup",
+   "desc": "拾取半径 +50%", "rarity": 1, "maxStack": 3, "weight": 9.0,
+   "minLevel": 1, "icon": "icon_rune_grid", "value": 50.0
+  },
+  {
+   "id": "rel_greed", "name": "寻宝贪欲", "style": "relic", "effect": "exp",
+   "desc": "经验获取 +15%", "rarity": 1, "maxStack": 3, "weight": 9.0,
+   "minLevel": 1, "icon": "icon_rune_grid", "value": 15.0
+  },
+  {
+   "id": "rel_echo", "name": "回溯残响", "style": "relic", "effect": "echo",
+   "desc": "每分钟印记 +1", "rarity": 3, "maxStack": 2, "weight": 5.0,
+   "minLevel": 2, "icon": "skill_rebirth", "value": 1.0
+  },
+  {
+   "id": "rel_dmg", "name": "狂战之心", "style": "relic", "effect": "dmg_up",
+   "desc": "全部伤害 +8%", "rarity": 2, "maxStack": 3, "weight": 7.0,
+   "minLevel": 1, "icon": "skill_crit", "value": 8.0
+  },
+  {
+   "id": "rel_buff", "name": "神佑祝福", "style": "relic", "effect": "buff",
+   "desc": "增益效果 +12%", "rarity": 2, "maxStack": 3, "weight": 7.0,
+   "minLevel": 1, "icon": "icon_rune_grid", "value": 12.0
+  },
+  {
+   "id": "rel_aspeed", "name": "疾速扳机", "style": "relic", "effect": "attack_speed",
+   "desc": "攻速 +10%", "rarity": 1, "maxStack": 3, "weight": 9.0,
+   "minLevel": 1, "icon": "skill_swift", "value": 10.0
   }
  ]
 }
