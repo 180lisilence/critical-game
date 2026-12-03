@@ -73,3 +73,7 @@ tools/deploy.local.properties
 # 根级临时检查产物 / 散放原生库（不入库）
 /tmp_font_check.png
 /gdx64.dll
+
+# PC 端独立工程与历史源码归档（不入库）
+pcduan/
+源码存档/
