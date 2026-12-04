@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T19:30:00+08:00",
+  "generatedAt": "2026-12-04T23:40:00+08:00",
   "note": "兜底静态清单：自建更新器不可用时，客户端回退读取本文件，APK 从 GitHub Release 资产下载。随版本更新提交到 main 分支。",
   "apps": [
     {
@@ -8,13 +8,13 @@
       "no": 3,
       "name": "重生之满级暴击",
       "packageName": "com.yunluhezi.maxcrit",
-      "versionCode": 10,
-      "versionName": "1.2.1",
-      "url": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.1/yunshen-1.2.1-vc10.apk",
-      "fallbackUrl": "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-04/3_com.yunluhezi.maxcrit_10_1.2.1.apk",
+      "versionCode": 11,
+      "versionName": "1.2.2",
+      "url": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.2/yunshen-1.2.2-vc11.apk",
+      "fallbackUrl": "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-04/3_com.yunluhezi.maxcrit_11_1.2.2.apk",
       "size": 42381818,
-      "sha256": "bb69fa721b82b16c6e35f1b387bb5610b50b0546c65821b3eeccf97acae1becc",
-      "notes": "1.2.1 新增进游戏启动流程：工作室标识页、健康提示页、标题 Logo 页与版本/资源校验加载页，启动引导更完整。versionCode 10 / versionName 1.2.1。",
+      "sha256": "40927725388da1324bc4c479c7835942c2d74a58705524007c21721f2e8f21af",
+      "notes": "1.2.2 健壮性修复：崩溃/启动日志改走应用外部文件目录，适配 Android 11+ 分区存储；补充分裂怪死亡、怪物表空表两处空指针/越界防御。versionCode 11 / versionName 1.2.2。",
       "force": false,
       "updatedAt": "2026-12-04"
     }

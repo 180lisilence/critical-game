@@ -23,6 +23,9 @@ android/build/outputs/sdk-dependencies/
 core/build/
 desktop/build/
 
+# 无头自测夹具编译产物（.class 可由源码重新生成，不入库）
+tools/headless/out/
+
 # release 签名证书库与口令（本机私有，不入库）
 android/keystore/
 *.jks

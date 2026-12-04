@@ -13,8 +13,8 @@ import java.lang.Thread.UncaughtExceptionHandler;
  * 崩溃现场捕获器。
  *
  * 【为什么必须有】APK 闪退在模拟器/真机上只表现为「点开就没了」，
- * 没有 logcat 就完全拿不到原因。所以这里把崩溃堆栈**写到外部存储的固定文件**：
- *   /sdcard/Android/data/com.yunluhezi.maxcrit/files/crash.log
+ * 没有 logcat 就完全拿不到原因。所以这里把崩溃堆栈**写到应用外部文件目录**：
+ *   <externalFilesDir>/crash.log（即 /sdcard/Android/data/<包名>/files/crash.log）
  * 用户用文件管理器或 adb pull 就能看到真实原因，不必反复复现。
  *
  * 【覆盖范围】只装在 Android 端（core 模块无 android 依赖），
@@ -24,6 +24,9 @@ public final class CrashTrap implements UncaughtExceptionHandler {
 
     private static final String TAG = "MaxCrit";
     private static final Thread.UncaughtExceptionHandler PREV = Thread.getDefaultUncaughtExceptionHandler();
+
+    /** install() 时确定的外部文件目录，供静态日志方法复用，避免硬编码 /sdcard 路径。 */
+    private static File LOG_DIR;
 
     private final File logDir;
 
@@ -36,7 +39,14 @@ public final class CrashTrap implements UncaughtExceptionHandler {
         File dir = ctx.getExternalFilesDir(null);
         if (dir == null) dir = new File(ctx.getFilesDir(), "logs");
         if (!dir.exists() && !dir.mkdirs()) dir = ctx.getFilesDir();
+        LOG_DIR = dir;
         Thread.setDefaultUncaughtExceptionHandler(new CrashTrap(dir));
+    }
+
+    /** 供启动器写启动轨迹日志的目录；未初始化时回退到应用私有 files 目录。 */
+    public static File logDir() {
+        if (LOG_DIR != null) return LOG_DIR;
+        return new File(System.getProperty("user.dir"), "logs");
     }
 
     @Override
@@ -58,7 +68,7 @@ public final class CrashTrap implements UncaughtExceptionHandler {
         try {
             StringWriter sw = new StringWriter();
             e.printStackTrace(new PrintWriter(sw));
-            File dir = new File("/sdcard/Android/data/com.yunluhezi.maxcrit/files");
+            File dir = logDir();
             File f = new File(dir, "crash.log");
             if (!dir.exists()) dir.mkdirs();
             FileWriter w = new FileWriter(f, true);

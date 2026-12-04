@@ -264,7 +264,8 @@ public class BattleWorld {
         if (w == null) return;
         if (monsters.size >= maxMonsters()) return; // 低画质同屏上限，跳过本次刷怪
         MonsterDef def = config.monster(w.monsterId);
-        if (def == null) def = config.monsters.get(0);
+        if (def == null) def = config.monsters.isEmpty() ? null : config.monsters.get(0);
+        if (def == null) return;
 
         BattleMonster m = pools.obtainMonster();
         float angle = (float) (Math.random() * Math.PI * 2);
@@ -516,10 +517,13 @@ public class BattleWorld {
     private void spawnSplitters(BattleMonster parent) {
         MonsterDef base = config.monsters.isEmpty() ? null : config.monsters.get(0);
         if (base == null) return;
+        WaveManager.Wave cur = wave != null ? wave.current() : null;
+        float hpScale = cur != null ? cur.hpScale : 1f;
+        float speedScale = cur != null ? cur.speedScale : 1f;
         for (int i = 0; i < 2; i++) {
             BattleMonster c = pools.obtainMonster();
             float ang = (float) (Math.random() * Math.PI * 2);
-            c.setup(base, wave != null ? wave.current().hpScale : 1f, wave != null ? wave.current().speedScale : 1f);
+            c.setup(base, hpScale, speedScale);
             c.elite = false;
             c.boss = false;
             c.pos.set(parent.pos.x + (float) Math.cos(ang) * 30f,

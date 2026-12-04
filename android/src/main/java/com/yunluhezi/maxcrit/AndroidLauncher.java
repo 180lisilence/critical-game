@@ -16,14 +16,13 @@ public class AndroidLauncher extends AndroidApplication {
 
     /**
      * 启动分阶段日志。闪退时靠它判断崩在 gdx 初始化前还是游戏 create() 里。
-     * 同时写入 /sdcard/Android/data/com.yunluhezi.maxcrit/files/boot_trace.txt，
+     * 同时写入外部文件目录下的 boot_trace.txt，
      * 这样**没有 logcat 也能拿到崩溃发生在哪一步**。
      */
     private static void mark(String s) {
         Log.i(TAG, "[boot] " + s);
         try {
-            java.io.File dir = new java.io.File(
-                    "/sdcard/Android/data/com.yunluhezi.maxcrit/files");
+            java.io.File dir = CrashTrap.logDir();
             if (!dir.exists()) dir.mkdirs();
             java.io.FileWriter w = new java.io.FileWriter(
                     new java.io.File(dir, "boot_trace.txt"), true);
