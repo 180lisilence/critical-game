@@ -49,27 +49,27 @@ public class AchievementScreen extends BaseScreen {
         int row = 0;
         for (AchievementDef a : table) {
             if (a == null) continue;
-            float y = 452f - row * 56f;
-            if (y < 70f) break;
+            float y = 440f - row * 43f;
+            if (y < 88f) break;
             boolean unlocked = d.achievements != null && d.achievements.contains(a.id, false);
 
             batch.setColor(Colors.pick(unlocked,
                     Colors.of(0.2f, 0.3f, 0.16f, 0.92f),
                     Colors.of(0.08f, 0.07f, 0.11f, 0.8f)));
-            Ui.rect(batch, 60f, y, 1160f, 56f);
+            Ui.rect(batch, 60f, y, 1160f, 40f);
 
             game.assets.font.setColor(Colors.pick(unlocked,
                     Colors.of(1f, 0.9f, 0.65f, 1f), Colors.of(0.4f, 0.4f, 0.45f, 1f)));
             game.assets.font.draw(batch, (unlocked ? "✓ " : "◇ ") + a.name,
-                    80f, y + 36f, 360f, Align.left, false);
+                    80f, y + 26f, 360f, Align.left, false);
 
             game.assets.font.setColor(Colors.pick(unlocked,
                     Colors.of(0.85f, 0.88f, 0.95f, 1f), Colors.of(0.35f, 0.35f, 0.4f, 1f)));
-            game.assets.font.draw(batch, a.desc, 460f, y + 36f, 460f, Align.left, false);
+            game.assets.font.draw(batch, a.desc, 460f, y + 26f, 460f, Align.left, false);
 
             String reward = rewardText(a);
             game.assets.font.setColor(0.7f, 0.85f, 1f, 1f);
-            game.assets.font.draw(batch, reward, 960f, y + 36f, 240f, Align.right, false);
+            game.assets.font.draw(batch, reward, 960f, y + 26f, 240f, Align.right, false);
             row++;
         }
 

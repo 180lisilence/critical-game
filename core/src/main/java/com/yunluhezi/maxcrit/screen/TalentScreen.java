@@ -24,7 +24,7 @@ public class TalentScreen extends BaseScreen {
     private static final String[] BRANCHES = {"kill", "endless", "bless"};
     private static final String[] BRANCH_NAMES = {"瞬 杀", "永 续", "神 佑"};
     private static final float[] COL_CX = {240f, 640f, 1040f};
-    private static final float[] TIER_Y = {512f, 384f, 256f, 128f};
+    private static final float[] TIER_Y = {498f, 374f, 250f, 126f};
     private static final float CARD_W = 300f, CARD_H = 112f;
     private static final int TIERS = 4;
 
@@ -100,7 +100,7 @@ public class TalentScreen extends BaseScreen {
 
         // 分支标题
         for (int b = 0; b < 3; b++) {
-            UiKit.text(batch, game.assets.font, BRANCH_NAMES[b], COL_CX[b] - 130, 596, 260,
+            UiKit.text(batch, game.assets.font, BRANCH_NAMES[b], COL_CX[b] - 130, 628, 260,
                     Align.center, UiKit.FS_BODY, UiKit.PURPLE);
         }
 
@@ -151,17 +151,17 @@ public class TalentScreen extends BaseScreen {
         // 名称
         Color nameColor = own ? new Color(0.65f, 1f, 0.65f, 1f)
                 : buy ? UiKit.GOLD : UiKit.TEXT_DIM;
-        UiKit.drawLabel(batch, game.assets.font, t.name, r.x, r.y + r.height - 30, r.width,
+        UiKit.drawLabel(batch, game.assets.font, t.name, r.x, r.y + r.height - 24, r.width,
                 Align.center, UiKit.FS_BODY, nameColor, true);
-        // 效果（单行短文案）
-        UiKit.text(batch, game.assets.font, t.desc, r.x + 12, r.y + 64, r.width - 24,
-                Align.center, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
+        // 效果（单行短文案，不溢出卡边）
+        UiKit.text(batch, game.assets.font, t.desc, r.x + 12, r.y + 52, r.width - 24,
+                Align.center, 0.75f, UiKit.TEXT_LIGHT);
         // 状态 / 费用
         String status;
         if (own) status = "已激活";
         else if (!parentOk(t)) status = "需先激活前置";
         else status = "天赋点 " + t.cost;
-        UiKit.text(batch, game.assets.font, status, r.x, r.y + 12, r.width,
+        UiKit.text(batch, game.assets.font, status, r.x, r.y + 16, r.width,
                 Align.center, UiKit.FS_SMALL, buy ? UiKit.GOLD_SOFT : UiKit.TEXT_DIM);
     }
 

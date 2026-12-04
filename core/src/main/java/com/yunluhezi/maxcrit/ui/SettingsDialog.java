@@ -51,12 +51,12 @@ public class SettingsDialog {
 
     private void layout() {
         // 检查更新整行按钮
-        btnCheck.set(X + 50f, Y + H - 158f, W - 100f, 60f);
+        btnCheck.set(X + 50f, Y + H - 150f, W - 100f, 58f);
 
         // 音量行：标签在左，[－] 数值 [＋] 在右
-        float btnW = 72f, btnH = 52f;
-        float row1 = Y + H - 230f;
-        float row2 = Y + H - 300f;
+        float btnW = 72f, btnH = 50f;
+        float row1 = Y + H - 220f;
+        float row2 = Y + H - 280f;
         float minusX = X + W - 250f;
         float plusX = X + W - 110f;
         bgmMinus.set(minusX, row1, btnW, btnH);
@@ -65,11 +65,11 @@ public class SettingsDialog {
         sfxPlus.set(plusX, row2, btnW, btnH);
 
         // 画质 / 灵敏度整行循环按钮
-        btnQuality.set(X + 50f, Y + H - 370f, W - 100f, 52f);
-        btnStick.set(X + 50f, Y + H - 440f, W - 100f, 52f);
+        btnQuality.set(X + 50f, Y + H - 342f, W - 100f, 50f);
+        btnStick.set(X + 50f, Y + H - 406f, W - 100f, 50f);
 
         // 底部关闭
-        btnClose.set((1280f - 260f) / 2f, Y + 40f, 260f, 60f);
+        btnClose.set((1280f - 260f) / 2f, Y + 32f, 260f, 58f);
     }
 
     public void show() {
@@ -144,8 +144,8 @@ public class SettingsDialog {
         drawButton(batch, font, btnCheck, "检查更新", true);
 
         // 音量行
-        drawVolumeRow(batch, font, "音乐音量", data.bgmVolume, bgmMinus, bgmPlus, Y + H - 230f);
-        drawVolumeRow(batch, font, "音效音量", data.sfxVolume, sfxMinus, sfxPlus, Y + H - 300f);
+        drawVolumeRow(batch, font, "音乐音量", data.bgmVolume, bgmMinus, bgmPlus, Y + H - 220f);
+        drawVolumeRow(batch, font, "音效音量", data.sfxVolume, sfxMinus, sfxPlus, Y + H - 280f);
 
         // 画质 / 灵敏度循环行
         int q = Math.max(0, Math.min(QUALITY_NAMES.length - 1, data.qualityPreset));
@@ -165,11 +165,11 @@ public class SettingsDialog {
     private void drawVolumeRow(SpriteBatch batch, BitmapFont font, String label, float value,
                                 Rectangle minus, Rectangle plus, float rowY) {
         font.setColor(0.9f, 0.9f, 0.95f, 1f);
-        font.getData().setScale(1.3f);
-        font.draw(batch, label, X + 50f, rowY + 18f, 200f, Align.left, false);
+        font.getData().setScale(1.0f);
+        font.draw(batch, label, X + 50f, rowY + 18f, 150f, Align.left, false);
 
         font.setColor(1f, 0.9f, 0.6f, 1f);
-        font.draw(batch, (int) (value * 100) + "%", minus.x - 90f, rowY + 18f, 80f, Align.center, false);
+        font.draw(batch, (int) (value * 100) + "%", minus.x - 100f, rowY + 18f, 90f, Align.center, false);
 
         drawMiniButton(batch, font, minus, "－");
         drawMiniButton(batch, font, plus, "＋");
@@ -182,8 +182,8 @@ public class SettingsDialog {
         batch.setColor(0.7f, 0.5f, 1f, 0.85f);
         Ui.rect(batch, r.x, r.y, r.width, 2f);
         font.setColor(0.9f, 0.9f, 0.95f, 1f);
-        font.getData().setScale(1.3f);
-        font.draw(batch, label, r.x + 24f, r.y + 18f, 200f, Align.left, false);
+        font.getData().setScale(1.0f);
+        font.draw(batch, label, r.x + 24f, r.y + 18f, 220f, Align.left, false);
         font.setColor(1f, 0.9f, 0.6f, 1f);
         font.draw(batch, value, r.x + r.width - 140f, r.y + 18f, 116f, Align.right, false);
         font.getData().setScale(1f);

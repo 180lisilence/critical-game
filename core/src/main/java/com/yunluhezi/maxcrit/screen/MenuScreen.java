@@ -86,11 +86,11 @@ public class MenuScreen extends BaseScreen {
         // 主行动按钮：居中偏下，最华丽
         btnStart = new Rectangle(440, 168, 400, 92);
         // 右上角设置入口（替代原检查更新）
-        btnSettings = new Rectangle(1080, 660, 170, 48);
-        btnShop = new Rectangle(930, 660, 120, 48);
-        btnCodex = new Rectangle(790, 660, 120, 48);
-        btnRole = new Rectangle(650, 660, 120, 48);
-        btnTask = new Rectangle(510, 660, 120, 48);
+        btnSettings = new Rectangle(1080, 664, 170, 44);
+        btnShop = new Rectangle(930, 664, 120, 44);
+        btnCodex = new Rectangle(790, 664, 120, 44);
+        btnRole = new Rectangle(650, 664, 120, 44);
+        btnTask = new Rectangle(510, 664, 120, 44);
 
         // 子菜单图标行：四个等宽图标 + 间距，水平居中
         float size = 96f, gap = 24f;
@@ -126,7 +126,7 @@ public class MenuScreen extends BaseScreen {
         TextureRegion logo = game.assets.region("logo_banner");
         if (logo != null) {
             batch.setColor(1f, 1f, 1f, 1f);
-            batch.draw(logo, 340, 470, 600, 220);
+            batch.draw(logo, 381, 440, 518, 190);
         } else {
             UiKit.drawLabel(batch, game.assets.font, "重生之满级暴击", 0, 570, 1280,
                     Align.center, UiKit.FS_TITLE, UiKit.GOLD, true);
@@ -167,21 +167,21 @@ public class MenuScreen extends BaseScreen {
     /** 左上角分组数据徽章：回溯印记 / 最高层数 / 历史最大暴击。 */
     private void renderDataBadge() {
         SaveData d = save.data();
-        UiKit.panel(batch, 30, 586, 384, 116, UiKit.PURPLE_SOFT);
+        UiKit.panel(batch, 30, 560, 280, 116, UiKit.PURPLE_SOFT);
         float x = 50f;
-        UiKit.text(batch, game.assets.font, "回溯印记", x, 676, 120, Align.left,
+        UiKit.text(batch, game.assets.font, "回溯印记", x, 656, 120, Align.left,
                 UiKit.FS_SMALL, UiKit.TEXT_DIM);
-        UiKit.text(batch, game.assets.font, String.valueOf(d.echoMarks), x + 150, 676, 120,
+        UiKit.text(batch, game.assets.font, String.valueOf(d.echoMarks), x + 130, 656, 120,
                 Align.left, UiKit.FS_SMALL, UiKit.GOLD);
 
-        UiKit.text(batch, game.assets.font, "最高层数", x, 636, 120, Align.left,
+        UiKit.text(batch, game.assets.font, "最高层数", x, 620, 120, Align.left,
                 UiKit.FS_SMALL, UiKit.TEXT_DIM);
-        UiKit.text(batch, game.assets.font, String.valueOf(d.maxTowerFloor), x + 150, 636, 120,
+        UiKit.text(batch, game.assets.font, String.valueOf(d.maxTowerFloor), x + 130, 620, 120,
                 Align.left, UiKit.FS_SMALL, new com.badlogic.gdx.graphics.Color(0.75f, 0.85f, 1f, 1f));
 
-        UiKit.text(batch, game.assets.font, "最大暴击", x, 596, 120, Align.left,
+        UiKit.text(batch, game.assets.font, "最大暴击", x, 584, 120, Align.left,
                 UiKit.FS_SMALL, UiKit.TEXT_DIM);
-        UiKit.text(batch, game.assets.font, String.valueOf((int) d.biggestCrit), x + 150, 596, 120,
+        UiKit.text(batch, game.assets.font, String.valueOf((int) d.biggestCrit), x + 130, 584, 120,
                 Align.left, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
     }
 

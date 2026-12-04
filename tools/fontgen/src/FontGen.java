@@ -29,7 +29,8 @@ public class FontGen {
         Path outDir = Path.of(root, "assets", "ui", "font");
         outDir.toFile().mkdirs();
 
-        String chars = collectChars(coreSrc);
+        Path configDir = Path.of(root, "assets", "config");
+        String chars = collectChars(coreSrc, configDir);
         System.out.println("CHAR_COUNT=" + chars.length());
 
         Lwjgl3Files files = new Lwjgl3Files();
@@ -103,10 +104,10 @@ public class FontGen {
         System.out.println("FONT_OK glyphs=" + count + " png=" + png.length());
     }
 
-    private static String collectChars(Path coreSrc) throws Exception {
+    private static String collectChars(Path coreSrc, Path configDir) throws Exception {
         Set<Character> set = new LinkedHashSet<>();
         for (char c = 32; c < 127; c++) set.add(c);
-        String punct = "，。：、！？％·＋－×÷《》「」（）—…◇★☆✓↑↓";
+        String punct = "，。：、！？％·＋－×÷《》「」（）“”‘’—…◇★☆✓↑↓◇◆";
         for (char c : punct.toCharArray()) set.add(c);
 
         Files.walk(coreSrc).filter(p -> p.toString().endsWith(".java")).forEach(p -> {
@@ -116,6 +117,18 @@ public class FontGen {
             } catch (Exception ignored) {
             }
         });
+
+        // 装备 / 怪物 / 技能 / 成就 / 天赋 / 解锁等配置 JSON 文案同样必须入字库，
+        // 否则商品名、怪物名、技能描述等会出现缺字空白。
+        if (configDir != null && Files.isDirectory(configDir)) {
+            Files.walk(configDir).filter(p -> p.toString().endsWith(".json")).forEach(p -> {
+                try {
+                    String t = Files.readString(p, StandardCharsets.UTF_8);
+                    for (char c : t.toCharArray()) if ((int) c > 127) set.add(c);
+                } catch (Exception ignored) {
+                }
+            });
+        }
 
         StringBuilder sb = new StringBuilder();
         for (Character c : set) sb.append(c);

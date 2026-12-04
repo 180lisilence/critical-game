@@ -87,7 +87,7 @@ public class SkillChoiceDialog {
         // 标题
         font.getData().setScale(2.2f);
         font.setColor(0.95f, 0.85f, 1f, 1f);
-        font.draw(batch, "选择你的力量", w / 2f, h - 110f, w, Align.center, false);
+        font.draw(batch, "选择你的力量", 0f, h - 110f, w, Align.center, false);
         font.getData().setScale(1f);
 
         int n = candidates.size();
@@ -132,13 +132,15 @@ public class SkillChoiceDialog {
             font.draw(batch, "★".repeat(Math.max(1, d.rarity)), x + 10f, cardY + CARD_H - 222f,
                     CARD_W - 20f, Align.center, false);
 
-            // 描述
+            // 描述（小字两行内，底部给流派留位）
             font.setColor(0.9f, 0.9f, 0.95f, a);
-            font.draw(batch, d.desc, x + 18f, cardY + CARD_H - 270f, CARD_W - 36f, Align.center, true);
+            font.getData().setScale(0.8f);
+            font.draw(batch, d.desc, x + 18f, cardY + CARD_H - 262f, CARD_W - 36f, Align.center, true);
+            font.getData().setScale(1.0f);
 
             // 流派
             font.setColor(0.6f, 0.85f, 1f, a);
-            font.draw(batch, styleName(d.style), x + 10f, cardY + 40f, CARD_W - 20f, Align.center, false);
+            font.draw(batch, styleName(d.style), x + 10f, cardY + 36f, CARD_W - 20f, Align.center, false);
 
             hitboxes[i] = new Rectangle(x, cardY, CARD_W, CARD_H);
         }

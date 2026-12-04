@@ -67,7 +67,7 @@
   },
   {
    "id": "sk_reb_2", "name": "死亡凝视", "style": "rebirth",
-   "desc": "获得 1 次复活并回复 50% 生命", "rarity": 4, "maxStack": 1, "weight": 3.0,
+   "desc": "复活 1 次，回 50% 生命", "rarity": 4, "maxStack": 1, "weight": 3.0,
    "minLevel": 1, "icon": "skill_rebirth", "value": 50.0, "upgradeTo": null
   },
   {
@@ -108,7 +108,7 @@
   },
   {
    "id": "sk_void_1_ex", "name": "虚空主宰", "style": "void",
-   "desc": "【超武】召唤上限 +2，并立即召唤两个之影", "rarity": 5, "maxStack": 1, "weight": 3.0,
+   "desc": "【超武】上限+2，立即召两影", "rarity": 5, "maxStack": 1, "weight": 3.0,
    "minLevel": 3, "icon": "skill_void", "value": 2.0, "upgradeTo": null
   },
   {

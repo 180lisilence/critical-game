@@ -22,7 +22,7 @@ public class ResultDialog {
     public static final int ACT_MENU = 1;
 
     private static final float W = 680f;
-    private static final float H = 480f;
+    private static final float H = 560f;
     private static final float X = (1280f - W) / 2f;
     private static final float Y = (720f - H) / 2f;
 
@@ -41,10 +41,10 @@ public class ResultDialog {
     }
 
     private void layout() {
-        float bigW = 280f, bigH = 64f, gap = 30f;
+        float bigW = 280f, bigH = 60f, gap = 30f;
         float bx = (1280f - bigW * 2 - gap) / 2f;
-        btnRetry.set(bx, Y + 70f, bigW, bigH);
-        btnMenu.set(bx + bigW + gap, Y + 70f, bigW, bigH);
+        btnRetry.set(bx, Y + 40f, bigW, bigH);
+        btnMenu.set(bx + bigW + gap, Y + 40f, bigW, bigH);
     }
 
     /** 填充本局结算内容。iconName 可为 null（不画图标）。 */
@@ -93,27 +93,27 @@ public class ResultDialog {
         if (iconName != null && assets != null) {
             TextureRegion icon = assets.region(iconName);
             if (icon != null) {
-                float is = 76f;
+                float is = 56f;
                 batch.setColor(1f, 1f, 1f, 1f);
-                batch.draw(icon, (1280f - is) / 2f, Y + H - 128f, is, is);
+                batch.draw(icon, (1280f - is) / 2f, Y + H - 96f, is, is);
             }
         }
 
         // 标题
-        font.getData().setScale(2.2f);
+        font.getData().setScale(2.0f);
         font.setColor(Colors.pick(win,
                 Colors.of(1f, 0.9f, 0.5f, 1f),
                 Colors.of(0.9f, 0.45f, 0.45f, 1f)));
-        font.draw(batch, title, X, Y + H - 70f, W, Align.center, false);
+        font.draw(batch, title, X, Y + H - 150f, W, Align.center, false);
         font.getData().setScale(1f);
 
         // 数据行
-        float y = Y + H - 160f;
-        font.getData().setScale(1.25f);
+        float y = Y + H - 210f;
+        font.getData().setScale(1.15f);
         for (String r : rows) {
             font.setColor(0.9f, 0.9f, 1f, 1f);
             font.draw(batch, r, X, y, W, Align.center, false);
-            y -= 40f;
+            y -= 44f;
         }
         font.getData().setScale(1f);
 

@@ -134,12 +134,12 @@ public class PauseMenuDialog {
     private void drawVolumeRow(SpriteBatch batch, BitmapFont font, String label, float value,
                                Rectangle minus, Rectangle plus, float rowY) {
         font.setColor(0.9f, 0.9f, 0.95f, 1f);
-        font.getData().setScale(1.3f);
-        font.draw(batch, label, X + 50f, rowY + 18f, 200f, Align.left, false);
+        font.getData().setScale(1.0f);
+        font.draw(batch, label, X + 50f, rowY + 18f, 150f, Align.left, false);
 
         // 数值
         font.setColor(1f, 0.9f, 0.6f, 1f);
-        font.draw(batch, (int) (value * 100) + "%", minus.x - 90f, rowY + 18f, 80f, Align.center, false);
+        font.draw(batch, (int) (value * 100) + "%", minus.x - 100f, rowY + 18f, 90f, Align.center, false);
 
         drawMiniButton(batch, font, minus, "－");
         drawMiniButton(batch, font, plus, "＋");

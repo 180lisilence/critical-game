@@ -33,7 +33,7 @@ public class ShopScreen extends BaseScreen {
         this.batch = new SpriteBatch();
         table.addAll(ShopDef.builtin());
         for (int i = 0; i < table.size(); i++) {
-            boxes.add(new Rectangle(60, 500f - i * 72f, 1160, 64));
+            boxes.add(new Rectangle(60, 486f - i * 62f, 1160, 56));
         }
         Gdx.input.setInputProcessor(this);
     }
@@ -46,12 +46,12 @@ public class ShopScreen extends BaseScreen {
         batch.setColor(0.04f, 0.02f, 0.08f, 1f);
         Ui.rect(batch, 0, 0, 1280, 720);
 
-        UiKit.drawLabel(batch, game.assets.font, "商 店", 0, 650, 1280,
+        UiKit.drawLabel(batch, game.assets.font, "商 店", 0, 656, 1280,
                 Align.center, UiKit.FS_BIG, UiKit.TEXT_LIGHT, true);
 
         SaveData d = game.saveManager.data();
         UiKit.text(batch, game.assets.font, "金币 " + d.gold + "　　印记 " + d.echoMarks,
-                60, 600, 400, Align.left, UiKit.FS_BODY, UiKit.GOLD);
+                60, 614, 400, Align.left, UiKit.FS_BODY, UiKit.GOLD);
 
         for (int i = 0; i < table.size(); i++) {
             ShopDef s = table.get(i);
@@ -67,14 +67,14 @@ public class ShopScreen extends BaseScreen {
                     : affordable ? UiKit.GOLD_SOFT : new com.badlogic.gdx.graphics.Color(0.45f, 0.40f, 0.58f, 0.6f));
             Ui.rect(batch, r.x, r.y, r.width, 2f);
 
-            UiKit.drawLabel(batch, game.assets.font, s.name, r.x + 20, r.y + 36, 300,
+            UiKit.drawLabel(batch, game.assets.font, s.name, r.x + 20, r.y + 30, 300,
                     Align.left, UiKit.FS_BODY, owned ? new com.badlogic.gdx.graphics.Color(0.65f, 1f, 0.65f, 1f)
                     : UiKit.TEXT_LIGHT, true);
-            UiKit.text(batch, game.assets.font, s.desc, r.x + 340, r.y + 36, 500,
+            UiKit.text(batch, game.assets.font, s.desc, r.x + 340, r.y + 30, 500,
                     Align.left, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
 
             String priceText = owned ? "已拥有" : s.price + ("echo".equals(s.currency) ? " 印记" : " 金币");
-            UiKit.text(batch, game.assets.font, priceText, r.x + r.width - 240, r.y + 36, 210,
+            UiKit.text(batch, game.assets.font, priceText, r.x + r.width - 240, r.y + 30, 210,
                     Align.right, UiKit.FS_BODY, owned ? new com.badlogic.gdx.graphics.Color(0.65f, 1f, 0.65f, 1f)
                     : affordable ? UiKit.GOLD : UiKit.TEXT_DIM);
         }

@@ -14,7 +14,7 @@ import com.yunluhezi.maxcrit.util.Ui;
 public class NoticeDialog {
 
     private static final float W = 660f;
-    private static final float H = 360f;
+    private static final float H = 450f;
     private static final float X = (1280f - W) / 2f;
     private static final float Y = (720f - H) / 2f;
 
@@ -32,8 +32,8 @@ public class NoticeDialog {
     }
 
     private void layout() {
-        float bw = 260f, bh = 64f;
-        btnOk.set((1280f - bw) / 2f, Y + 56f, bw, bh);
+        float bw = 260f, bh = 60f;
+        btnOk.set((1280f - bw) / 2f, Y + 34f, bw, bh);
     }
 
     public void show() {
@@ -65,12 +65,12 @@ public class NoticeDialog {
         UiKit.panelSolid(batch, X, Y, W, H, UiKit.GOLD_SOFT);
 
         // 标题
-        UiKit.drawLabel(batch, font, TITLE, X, Y + H - 86f, W, Align.center,
+        UiKit.drawLabel(batch, font, TITLE, X, Y + H - 76f, W, Align.center,
                 UiKit.FS_HEADER, UiKit.GOLD, true);
 
         // 公告正文（自动折行）
-        UiKit.textWrap(batch, font, BODY, X + 50f, Y + H - 160f, W - 100f,
-                Align.center, UiKit.FS_BODY, UiKit.TEXT_LIGHT);
+        UiKit.textWrap(batch, font, BODY, X + 40f, Y + H - 140f, W - 80f,
+                Align.center, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
 
         // 按钮
         UiKit.button(batch, btnOk, "知道了", font, true, false);

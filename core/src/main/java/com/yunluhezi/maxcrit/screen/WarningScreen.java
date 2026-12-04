@@ -48,10 +48,8 @@ public class WarningScreen extends BaseScreen {
             UiKit.drawLabel(batch, game.assets.font, "温馨提示 · 游戏前请阅读", 0, 596, 1280,
                     Align.center, UiKit.FS_HEADER, UiKit.GOLD, true);
 
-            UiKit.textWrap(batch, game.assets.font, BODY_1, 180, 500, 920,
-                    Align.center, UiKit.FS_BODY, UiKit.TEXT_LIGHT);
-            UiKit.textWrap(batch, game.assets.font, BODY_2, 180, 330, 920,
-                    Align.center, UiKit.FS_BODY, UiKit.TEXT_LIGHT);
+            UiKit.textWrap(batch, game.assets.font, BODY_1 + " " + BODY_2, 160, 520, 960,
+                    Align.center, 0.8f, UiKit.TEXT_LIGHT);
 
             UiKit.button(batch, btnOk, "我已知晓，进入游戏", game.assets.font, true, false);
         }

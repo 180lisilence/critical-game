@@ -71,16 +71,17 @@ public class Hud {
         font.draw(batch, sb2.toString(), px, py + 2f);
 
         // ===== 右侧：满级暴击进度 =====
-        float bx = sw - 260f, by = sh - 200f;
+        float bx = sw - 260f;
+        float ty = sh - 24f;
         font.setColor(0.75f, 0.6f, 1f, 1f);
-        font.draw(batch, "满级暴击", bx, by + 62f);
+        font.draw(batch, "满级暴击", bx, ty);
         float cr = Math.min(1f, (w.player.stats.critRate + w.extraCritRate) / 85f);
         float cd = Math.min(1f, (w.player.stats.critDamage + w.extraCritDamage) / 150f);
         font.setColor(1f, 0.95f, 0.7f, 1f);
-        font.draw(batch, "暴击率 " + (int) (w.player.stats.critRate + w.extraCritRate) + "/85", bx, by + 46f);
-        drawBar(batch, bx, by + 32f, 230f, 12f, cr, 0.9f, 0.3f, 0.9f);
-        font.draw(batch, "爆伤 " + (int) (w.player.stats.critDamage + w.extraCritDamage) + "/150", bx, by + 20f);
-        drawBar(batch, bx, by + 6f, 230f, 12f, cd, 1f, 0.75f, 0.25f);
+        font.draw(batch, "暴击率 " + (int) (w.player.stats.critRate + w.extraCritRate) + "/85", bx, ty - 28f);
+        drawBar(batch, bx, ty - 46f, 230f, 12f, cr, 0.9f, 0.3f, 0.9f);
+        font.draw(batch, "爆伤 " + (int) (w.player.stats.critDamage + w.extraCritDamage) + "/150", bx, ty - 66f);
+        drawBar(batch, bx, ty - 84f, 230f, 12f, cd, 1f, 0.75f, 0.25f);
 
         font.getData().setScale(1f);
         batch.setColor(Color.WHITE);

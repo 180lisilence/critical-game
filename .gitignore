@@ -80,3 +80,7 @@ tools/deploy.local.properties
 # PC 端独立工程与历史源码归档（不入库）
 pcduan/
 源码存档/
+
+# UI 审计截图原件（证据留本地，台账 Markdown 入库）
+docs/ui-audit/after/
+docs/ui-audit/before/

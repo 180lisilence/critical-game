@@ -25,7 +25,6 @@ public class BagScreen extends BaseScreen {
     private final SpriteBatch batch;
     private final List<EquipDef> table = new ArrayList<>();
     private final List<Rectangle> slotBoxes = new ArrayList<>();
-    private final List<Rectangle> ownedBoxes = new ArrayList<>();
     private final Rectangle btnBack = new Rectangle(36, 30, 120, 52);
     private final Rectangle btnRune = new Rectangle(1100, 30, 120, 52);
     private final Rectangle btnWear = new Rectangle(472, 128, 260, 52);
@@ -34,6 +33,14 @@ public class BagScreen extends BaseScreen {
     /** 当前在中列查看的装备在 table 中的下标，-1 表示未选。 */
     private int selected = -1;
     private String infoText = "";
+
+    /** 左列装备列表纵向滚动偏移（仅左列面板内裁剪可见）。 */
+    private float scrollY = 0f;
+    private float lastDragY = 0f;
+    private static final float LIST_TOP = 500f;
+    private static final float LIST_BOTTOM = 172f;
+    private static final float ROW_H = 35f;
+    private static final float BOX_H = 32f;
 
     private static final String[] SLOT_NAMES = {"武器", "头冠", "披风", "护符", "战靴", "戒印"};
 
@@ -47,7 +54,6 @@ public class BagScreen extends BaseScreen {
 
     private void layout() {
         slotBoxes.clear();
-        ownedBoxes.clear();
 
         // 右列 6 槽：两列三行
         float[][] slotPos = {
@@ -58,12 +64,22 @@ public class BagScreen extends BaseScreen {
         for (int i = 0; i < 6; i++) {
             slotBoxes.add(new Rectangle(slotPos[i][0], slotPos[i][1], 130, 116));
         }
+    }
 
-        // 左列已解锁装备列表
-        for (int i = 0; i < table.size(); i++) {
-            float y = 486f - i * 60f;
-            ownedBoxes.add(new Rectangle(48, y, 356, 56));
-        }
+    /** 列表项在当前滚动偏移下的矩形；超出裁剪区的项不参与绘制/命中。 */
+    private Rectangle itemRect(int i) {
+        float y = LIST_TOP - ROW_H - i * ROW_H + scrollY;
+        return new Rectangle(48, y, 356, BOX_H);
+    }
+
+    private float maxScroll() {
+        float total = table.size() * ROW_H;
+        float view = LIST_TOP - LIST_BOTTOM;
+        return Math.max(0f, total - view);
+    }
+
+    private void clampScroll() {
+        scrollY = Math.max(0f, Math.min(maxScroll(), scrollY));
     }
 
     @Override
@@ -103,8 +119,10 @@ public class BagScreen extends BaseScreen {
                 Align.left, UiKit.FS_BODY, UiKit.TEXT_DIM);
 
         for (int i = 0; i < table.size(); i++) {
+            Rectangle r = itemRect(i);
+            // 裁剪：底边落到列表下沿以下的项不绘制
+            if (r.y < LIST_BOTTOM || r.y > LIST_TOP) continue;
             EquipDef d = table.get(i);
-            Rectangle r = ownedBoxes.get(i);
             boolean unlocked = game.saveManager.data().unlockedEquips.contains(d.id, false);
             boolean worn = game.saveManager.data().equipped.containsValue(d.id);
             boolean sel = (i == selected);
@@ -122,15 +140,21 @@ public class BagScreen extends BaseScreen {
             TextureRegion icon = unlocked ? game.assets.region(d.icon) : null;
             if (icon != null) {
                 batch.setColor(1f, 1f, 1f, 1f);
-                batch.draw(icon, r.x + 10, r.y + 8, 40, 40);
+                batch.draw(icon, r.x + 8, r.y + 5, 22, 22);
             } else {
                 batch.setColor(0.18f, 0.16f, 0.24f, 1f);
-                Ui.circle(batch, r.x + 30, r.y + 28, 18);
+                Ui.circle(batch, r.x + 19, r.y + 16, 11);
             }
 
             Color nameColor = unlocked ? UiKit.qualityColor(d.quality) : UiKit.TEXT_DIM;
-            UiKit.drawLabel(batch, game.assets.font, d.name, r.x + 62, r.y + r.height / 2f,
-                    r.width - 72, Align.left, UiKit.FS_BODY, nameColor, true);
+            UiKit.drawLabel(batch, game.assets.font, d.name, r.x + 40, r.y + r.height / 2f + 2f,
+                    r.width - 48, Align.left, 0.72f, nameColor, true);
+        }
+
+        // 滚动提示（列表区下方，不与条目重叠）
+        if (maxScroll() > 0.1f) {
+            UiKit.text(batch, game.assets.font, "滑动查看更多", 52, 128, 200,
+                    Align.left, 0.6f, UiKit.TEXT_DIM);
         }
     }
 
@@ -158,9 +182,9 @@ public class BagScreen extends BaseScreen {
 
         boolean wearable = d != null
                 && game.saveManager.data().unlockedEquips.contains(d.id, false);
-        UiKit.button(batch, btnWear, wearable ? "穿 戴" : "未解锁", game.assets.font, wearable, false);
-
         if (d != null) {
+            UiKit.button(batch, btnWear, wearable ? "穿 戴" : "未解锁", game.assets.font, wearable, false);
+
             int lv = com.yunluhezi.maxcrit.save.ForgeSystem.levelOf(game.saveManager.data(), d.id);
             boolean maxed = lv >= com.yunluhezi.maxcrit.save.ForgeSystem.MAX_LEVEL;
             boolean canForge = wearable && !maxed
@@ -215,16 +239,16 @@ public class BagScreen extends BaseScreen {
 
     /** 套装效果小框：与底部按钮分家，置于右列下方，右侧留出符文按钮位。 */
     private void renderSetPanel() {
-        UiKit.panel(batch, 796, 36, 256, 84, UiKit.PURPLE_SOFT);
-        UiKit.text(batch, game.assets.font, "套装效果 (2/4/6)", 812, 96, 228,
+        UiKit.panel(batch, 796, 30, 256, 96, UiKit.PURPLE_SOFT);
+        UiKit.text(batch, game.assets.font, "套装效果 (2/4/6)", 812, 108, 228,
                 Align.left, UiKit.FS_BODY, UiKit.PURPLE);
         int[] c = setCounts();
         UiKit.text(batch, game.assets.font,
                 "裂隙 " + c[0] + " 虚空 " + c[1] + " 破晓 " + c[2],
-                812, 74, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
+                812, 80, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
         UiKit.text(batch, game.assets.font,
                 "追猎 " + c[3] + " 炎烬 " + c[4],
-                812, 46, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
+                812, 52, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
     }
 
     private int[] setCounts() {
@@ -299,6 +323,7 @@ public class BagScreen extends BaseScreen {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         Vector2 w = Ui.touch(uiVp, screenX, screenY);
         float x = w.x, y = w.y;
+        lastDragY = w.y;
 
         if (btnBack.contains(x, y)) {
             game.assets.playSfx("sfx_ui_click");
@@ -376,8 +401,10 @@ public class BagScreen extends BaseScreen {
         }
 
         // 列表 → 选中（已解锁直接穿戴）
-        for (int i = 0; i < ownedBoxes.size(); i++) {
-            if (ownedBoxes.get(i).contains(x, y)) {
+        for (int i = 0; i < table.size(); i++) {
+            Rectangle r = itemRect(i);
+            boolean inView = r.y >= LIST_BOTTOM && r.y <= LIST_TOP;
+            if (inView && r.contains(x, y)) {
                 EquipDef d = table.get(i);
                 selected = i;
                 if (game.saveManager.data().unlockedEquips.contains(d.id, false)) {
@@ -389,6 +416,19 @@ public class BagScreen extends BaseScreen {
                 }
                 return true;
             }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean touchDragged(int screenX, int screenY, int pointer) {
+        Vector2 w = Ui.touch(uiVp, screenX, screenY);
+        float dy = w.y - lastDragY;
+        lastDragY = w.y;
+        // 仅在左列面板区域内拖动才滚动列表
+        if (w.x >= 36 && w.x <= 416 && w.y >= LIST_BOTTOM && w.y <= LIST_TOP) {
+            scrollY += dy;
+            clampScroll();
         }
         return true;
     }
