@@ -8,6 +8,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.yunluhezi.maxcrit.asset.GameAssets;
 import com.yunluhezi.maxcrit.screen.BootErrorScreen;
 import com.yunluhezi.maxcrit.screen.MenuScreen;
+import com.yunluhezi.maxcrit.screen.SplashStudioScreen;
 
 /**
  * 《重生之满级暴击》主游戏类。
@@ -58,8 +59,8 @@ public class MaxCritGame extends Game {
                     + " uiScreens=" + assets.uiScreenNames.size
                     + " skills=" + assets.config.skills.size());
 
-            stage = "menu";
-            setScreen(new MenuScreen(this));
+            stage = "boot";
+            setScreen(new SplashStudioScreen(this));
             Gdx.app.log("MaxCrit", "=== boot ok ===");
         } catch (Throwable t) {
             // 启动期异常必须抓住：否则直接杀进程，表现为「点开就闪退」且无日志
