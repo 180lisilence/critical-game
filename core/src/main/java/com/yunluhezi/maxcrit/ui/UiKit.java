@@ -90,6 +90,12 @@ public final class UiKit {
      */
     public static void button(Batch b, Rectangle r, String text, BitmapFont font,
                               boolean primary, boolean hover) {
+        button(b, r, text, font, primary, hover, FS_BIG);
+    }
+
+    /** 主按钮（可指定文案字号，长文案弹窗用较小字号避免溢出相撞）。 */
+    public static void button(Batch b, Rectangle r, String text, BitmapFont font,
+                              boolean primary, boolean hover, float scale) {
         Color border = primary ? GOLD : PURPLE;
         Color fill = primary
                 ? new Color(0.24f, 0.13f, 0.38f, hover ? 0.98f : 0.9f)
@@ -107,7 +113,7 @@ public final class UiKit {
         Ui.rect(b, r.x + t, r.y + r.height - t - 2f, r.width - t * 2f, 2f);
 
         drawLabel(b, font, text, r.x, r.y + r.height / 2f, r.width,
-                Align.center, FS_BIG, primary ? GOLD : TEXT_LIGHT, true);
+                Align.center, scale, primary ? GOLD : TEXT_LIGHT, true);
     }
 
     /** 小徽章按钮（检查更新/返回等）。 */

@@ -1,5 +1,6 @@
 package com.yunluhezi.maxcrit.ui;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -22,7 +23,7 @@ public class ResultDialog {
     public static final int ACT_MENU = 1;
 
     private static final float W = 680f;
-    private static final float H = 560f;
+    private static final float H = 600f;
     private static final float X = (1280f - W) / 2f;
     private static final float Y = (720f - H) / 2f;
 
@@ -41,10 +42,10 @@ public class ResultDialog {
     }
 
     private void layout() {
-        float bigW = 280f, bigH = 60f, gap = 30f;
+        float bigW = 300f, bigH = 60f, gap = 24f;
         float bx = (1280f - bigW * 2 - gap) / 2f;
-        btnRetry.set(bx, Y + 40f, bigW, bigH);
-        btnMenu.set(bx + bigW + gap, Y + 40f, bigW, bigH);
+        btnRetry.set(bx, Y + 36f, bigW, bigH);
+        btnMenu.set(bx + bigW + gap, Y + 36f, bigW, bigH);
     }
 
     /** 填充本局结算内容。iconName 可为 null（不画图标）。 */
@@ -93,49 +94,31 @@ public class ResultDialog {
         if (iconName != null && assets != null) {
             TextureRegion icon = assets.region(iconName);
             if (icon != null) {
-                float is = 56f;
+                float is = 52f;
                 batch.setColor(1f, 1f, 1f, 1f);
-                batch.draw(icon, (1280f - is) / 2f, Y + H - 96f, is, is);
+                batch.draw(icon, (1280f - is) / 2f, Y + H - 64f - is / 2f, is, is);
             }
         }
 
-        // 标题
-        font.getData().setScale(2.0f);
-        font.setColor(Colors.pick(win,
+        // 标题（垂直中心口径，与公告弹窗一致）
+        Color titleColor = Colors.pick(win,
                 Colors.of(1f, 0.9f, 0.5f, 1f),
-                Colors.of(0.9f, 0.45f, 0.45f, 1f)));
-        font.draw(batch, title, X, Y + H - 150f, W, Align.center, false);
-        font.getData().setScale(1f);
+                Colors.of(0.9f, 0.45f, 0.45f, 1f));
+        UiKit.drawLabel(batch, font, title, X, Y + H - 128f, W, Align.center,
+                UiKit.FS_HEADER, titleColor, true);
 
         // 数据行
-        float y = Y + H - 210f;
-        font.getData().setScale(1.15f);
+        float rowY = Y + H - 196f;
         for (String r : rows) {
-            font.setColor(0.9f, 0.9f, 1f, 1f);
-            font.draw(batch, r, X, y, W, Align.center, false);
-            y -= 44f;
+            UiKit.drawLabel(batch, font, r, X, rowY, W, Align.center,
+                    UiKit.FS_BODY, UiKit.TEXT_LIGHT, false);
+            rowY -= 42f;
         }
-        font.getData().setScale(1f);
 
-        // 按钮
-        drawButton(batch, font, btnRetry, "再来一局", true);
-        drawButton(batch, font, btnMenu, "返回主菜单", false);
+        // 按钮（长文案用较小字号，避免溢出按钮相撞）
+        UiKit.button(batch, btnRetry, "再来一局", font, true, false, UiKit.FS_BODY);
+        UiKit.button(batch, btnMenu, "返回主菜单", font, false, false, UiKit.FS_BODY);
 
         batch.setColor(com.badlogic.gdx.graphics.Color.WHITE);
-    }
-
-    private void drawButton(SpriteBatch batch, BitmapFont font, Rectangle r, String text, boolean primary) {
-        batch.setColor(Colors.pick(primary,
-                Colors.of(0.22f, 0.12f, 0.38f, 0.95f),
-                Colors.of(0.14f, 0.10f, 0.24f, 0.85f)));
-        Ui.rect(batch, r.x, r.y, r.width, r.height);
-        batch.setColor(Colors.pick(primary,
-                Colors.of(0.8f, 0.6f, 1f, 1f),
-                Colors.of(0.5f, 0.45f, 0.65f, 0.8f)));
-        Ui.rect(batch, r.x, r.y, r.width, 3f);
-        font.setColor(1f, 0.92f, 0.75f, 1f);
-        font.getData().setScale(1.4f);
-        font.draw(batch, text, r.x, r.y + r.height / 2f - 8f, r.width, Align.center, false);
-        font.getData().setScale(1f);
     }
 }

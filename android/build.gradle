@@ -17,8 +17,8 @@ android {
         applicationId "com.yunluhezi.maxcrit"
         minSdk 24
         targetSdk 34
-        versionCode 22
-        versionName "1.2.13"
+        versionCode 23
+        versionName "1.2.14"
 
         // 关键：LibGDX 从 assets 读取纹理/音频时需要文件未被 aapt 压缩，
         // 否则 Texture 解码失败直接崩溃。

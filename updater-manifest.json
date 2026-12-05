@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T23:40:00+08:00",
+  "generatedAt": "2026-12-06T00:20:00+08:00",
   "note": "兜底静态清单：自建更新器不可用时，客户端回退读取本文件，APK 从 GitHub Release 资产下载。随版本更新提交到 main 分支。",
   "apps": [
     {
@@ -8,15 +8,15 @@
       "no": 3,
       "name": "重生之满级暴击",
       "packageName": "com.yunluhezi.maxcrit",
-      "versionCode": 22,
-      "versionName": "1.2.13",
-      "url": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.13/yunshen-1.2.13-vc22.apk",
-      "fallbackUrl": "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-05/3_com.yunluhezi.maxcrit_22_1.2.13.apk",
-      "size": 42495674,
-      "sha256": "69af2cdef86d41298eec4e3b7afd6f182d5f065321093db5592912d3da3494e2",
-      "notes": "1.2.13 界面与设置：公告更名「更新公告」；设置新增更新公告、自动更新、跳过开屏提示三个开关；修复角色/天赋/背包多屏标题与卡片、底部按钮叠压，列表与状态列分行避让；启动链按跳过提示开关直达。versionCode 22 / versionName 1.2.13。",
+      "versionCode": 23,
+      "versionName": "1.2.14",
+      "url": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.14/yunshen-1.2.14-vc23.apk",
+      "fallbackUrl": "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-05/3_com.yunluhezi.maxcrit_23_1.2.14.apk",
+      "size": 42495670,
+      "sha256": "be12f80019b083c2009789ed7785096d3fbfcda85d46da0e278ed1331285c6db",
+      "notes": "1.2.14 结算弹窗排版修复：标题与首行数据、末行数据与按钮留出间距，再来一局/返回主菜单两按钮加宽并降字号，消除文字相撞；公告更名与三项设置开关沿用上一版。versionCode 23 / versionName 1.2.14。",
       "force": false,
-      "updatedAt": "2026-12-05"
+      "updatedAt": "2026-12-06"
     }
   ]
 }
