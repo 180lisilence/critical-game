@@ -24,7 +24,7 @@ public class TalentScreen extends BaseScreen {
     private static final String[] BRANCHES = {"kill", "endless", "bless"};
     private static final String[] BRANCH_NAMES = {"瞬 杀", "永 续", "神 佑"};
     private static final float[] COL_CX = {240f, 640f, 1040f};
-    private static final float[] TIER_Y = {498f, 374f, 250f, 126f};
+    private static final float[] TIER_Y = {480f, 366f, 252f, 138f};
     private static final float CARD_W = 300f, CARD_H = 112f;
     private static final int TIERS = 4;
 
@@ -32,8 +32,8 @@ public class TalentScreen extends BaseScreen {
     private final Rectangle[][] boxes = new Rectangle[3][TIERS];
 
     private final Rectangle btnBack = new Rectangle(30, 30, 120, 52);
-    private final Rectangle btnContinue = new Rectangle(930, 30, 320, 84);
-    private final Rectangle btnActivate = new Rectangle(720, 40, 160, 52);
+    private final Rectangle btnContinue = new Rectangle(900, 30, 300, 84);
+    private final Rectangle btnActivate = new Rectangle(700, 40, 150, 52);
 
     /** 当前选中查看详情的天赋；null 表示未选。 */
     private TalentDef selected = null;
@@ -90,17 +90,17 @@ public class TalentScreen extends BaseScreen {
         Ui.rect(batch, 0, 0, 1280, 720);
 
         // 大标题
-        UiKit.drawLabel(batch, game.assets.font, "觉 醒 天 赋", 0, 664, 1280,
+        UiKit.drawLabel(batch, game.assets.font, "觉 醒 天 赋", 0, 672, 1280,
                 Align.center, UiKit.FS_BIG, UiKit.TEXT_LIGHT, true);
 
-        // 点数发光徽章（左上）
-        UiKit.panel(batch, 30, 656, 210, 48, UiKit.GOLD_SOFT);
+        // 点数发光徽章（左上，与大标题同排，不压分支标题）
+        UiKit.panel(batch, 30, 656, 240, 44, UiKit.GOLD_SOFT);
         UiKit.text(batch, game.assets.font, "天赋点  " + game.saveManager.data().talentPoints,
-                46, 672, 180, Align.left, UiKit.FS_BODY, UiKit.GOLD);
+                46, 670, 200, Align.left, UiKit.FS_BODY, UiKit.GOLD);
 
         // 分支标题
         for (int b = 0; b < 3; b++) {
-            UiKit.text(batch, game.assets.font, BRANCH_NAMES[b], COL_CX[b] - 130, 628, 260,
+            UiKit.text(batch, game.assets.font, BRANCH_NAMES[b], COL_CX[b] - 130, 616, 260,
                     Align.center, UiKit.FS_BODY, UiKit.PURPLE);
         }
 
@@ -167,10 +167,10 @@ public class TalentScreen extends BaseScreen {
 
     /** 底部固定详情面板：选中天赋的完整信息 + 激活按钮。 */
     private void renderDetailPanel() {
-        UiKit.panelSolid(batch, 140, 26, 760, 92, UiKit.PURPLE_SOFT);
+        UiKit.panelSolid(batch, 170, 24, 700, 92, UiKit.PURPLE_SOFT);
 
         if (selected == null) {
-            UiKit.text(batch, game.assets.font, "点击上方天赋节点查看详情", 160, 62, 720,
+            UiKit.text(batch, game.assets.font, "点击上方天赋节点查看详情", 190, 62, 640,
                     Align.left, UiKit.FS_BODY, UiKit.TEXT_DIM);
             return;
         }
@@ -178,9 +178,9 @@ public class TalentScreen extends BaseScreen {
         boolean own = owned(selected);
         boolean buy = canBuy(selected);
 
-        UiKit.drawLabel(batch, game.assets.font, selected.name, 160, 88, 300,
+        UiKit.drawLabel(batch, game.assets.font, selected.name, 190, 88, 300,
                 Align.left, UiKit.FS_BIG, own ? new Color(0.65f, 1f, 0.65f, 1f) : UiKit.GOLD, true);
-        UiKit.text(batch, game.assets.font, selected.desc, 160, 58, 520,
+        UiKit.text(batch, game.assets.font, selected.desc, 190, 58, 480,
                 Align.left, UiKit.FS_BODY, UiKit.TEXT_LIGHT);
 
         String state;
@@ -188,7 +188,7 @@ public class TalentScreen extends BaseScreen {
         else if (buy) state = "消耗 " + selected.cost + " 天赋点";
         else if (!parentOk(selected)) state = "需先激活前置天赋";
         else state = "天赋点不足";
-        UiKit.text(batch, game.assets.font, state, 160, 32, 520,
+        UiKit.text(batch, game.assets.font, state, 190, 32, 480,
                 Align.left, UiKit.FS_SMALL, buy ? UiKit.GOLD : UiKit.TEXT_DIM);
 
         // 激活按钮：仅可购买时高亮可点

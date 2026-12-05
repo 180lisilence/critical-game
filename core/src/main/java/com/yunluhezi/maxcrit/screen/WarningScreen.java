@@ -32,6 +32,10 @@ public class WarningScreen extends BaseScreen {
         super(game);
         this.batch = new SpriteBatch();
         this.btnOk = new Rectangle(320, 138, 640, 80);
+        // 设置里开启「跳过开屏提示页」时，不再停留本屏，直接进入标题页
+        if (game.saveManager != null && game.saveManager.data().skipWarning) {
+            game.setScreen(new GameLogoScreen(game));
+        }
     }
 
     @Override

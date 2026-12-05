@@ -40,6 +40,10 @@ public class MenuScreen extends BaseScreen {
     private boolean backConfirm = false;
     private float backConfirmTimer = 0f;
 
+    /** 本次应用会话内是否已弹过公告 / 已做过后台更新检查；子屏返回菜单不再重复触发。 */
+    private static boolean sessionNoticeShown = false;
+    private static boolean sessionAutoChecked = false;
+
     public MenuScreen(MaxCritGame game) {
         super(game);
         this.batch = new SpriteBatch();
@@ -57,9 +61,16 @@ public class MenuScreen extends BaseScreen {
         settingsDialog = new SettingsDialog(save.data(), this::onSettingsCheck,
                 this::onVolumeChanged, this::closeSettings);
         game.assets.setSfxVolume(save.data().sfxVolume);
-        checkUpdate(false);
-        // 进入应用即展示项目收尾公告
-        noticeDialog.show();
+        // 自动更新开关关闭时不做进入后台检查（手动「检查更新」始终可用）；每会话仅首次进菜单检查一次
+        if (save.data().autoUpdate && !sessionAutoChecked) {
+            checkUpdate(false);
+            sessionAutoChecked = true;
+        }
+        // 公告开关关闭时不弹；每会话仅首次进菜单弹一次，子屏返回不再重复弹出
+        if (save.data().showNotice && !sessionNoticeShown) {
+            noticeDialog.show();
+            sessionNoticeShown = true;
+        }
     }
 
     /** 后台检查统一更新器；有新版弹出更新框。manual=true 时把最新/失败弹成轻提示。 */
@@ -150,7 +161,7 @@ public class MenuScreen extends BaseScreen {
         // 更新弹窗盖在最上层
         updateDialog.render(batch, game.assets.font);
 
-        // 收尾公告盖在最前
+        // 更新公告盖在最前
         noticeDialog.render(batch, game.assets.font);
 
         // 二次确认退出提示
@@ -207,7 +218,7 @@ public class MenuScreen extends BaseScreen {
 
     @Override
     public boolean onBackPressed() {
-        // 收尾公告可见时优先关闭
+        // 更新公告可见时优先关闭
         if (noticeDialog.visible) { noticeDialog.hide(); return true; }
         // 更新弹窗可见时优先处理弹窗
         if (updateDialog.isVisible()) {
@@ -235,7 +246,7 @@ public class MenuScreen extends BaseScreen {
         Vector2 w = Ui.touch(uiVp, screenX, screenY);
         float x = w.x, y = w.y;
 
-        // 收尾公告最优先拦截
+        // 更新公告最优先拦截
         if (noticeDialog.visible) {
             noticeDialog.touchDown(x, y);
             return true;

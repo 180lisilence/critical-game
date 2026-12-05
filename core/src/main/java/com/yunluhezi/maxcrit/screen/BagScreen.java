@@ -57,9 +57,9 @@ public class BagScreen extends BaseScreen {
 
         // 右列 6 槽：两列三行
         float[][] slotPos = {
-                {812, 420}, {956, 420},
-                {812, 292}, {956, 292},
-                {812, 164}, {956, 164}
+                {812, 400}, {956, 400},
+                {812, 272}, {956, 272},
+                {812, 144}, {956, 144}
         };
         for (int i = 0; i < 6; i++) {
             slotBoxes.add(new Rectangle(slotPos[i][0], slotPos[i][1], 130, 116));
@@ -115,7 +115,7 @@ public class BagScreen extends BaseScreen {
     /** 左列：已解锁神装卡片列表（图标 + 稀有度名 + 属性小字）。 */
     private void renderLeftList() {
         UiKit.panel(batch, 36, 110, 380, 466, UiKit.PURPLE_SOFT);
-        UiKit.text(batch, game.assets.font, "已解锁神装", 52, 556, 200,
+        UiKit.text(batch, game.assets.font, "已解锁神装", 52, 532, 200,
                 Align.left, UiKit.FS_BODY, UiKit.TEXT_DIM);
 
         for (int i = 0; i < table.size(); i++) {
@@ -153,7 +153,7 @@ public class BagScreen extends BaseScreen {
 
         // 滚动提示（列表区下方，不与条目重叠）
         if (maxScroll() > 0.1f) {
-            UiKit.text(batch, game.assets.font, "滑动查看更多", 56, 128, 240,
+            UiKit.text(batch, game.assets.font, "查看更多", 56, 124, 200,
                     Align.left, 0.7f, UiKit.TEXT_LIGHT);
         }
     }
@@ -201,7 +201,7 @@ public class BagScreen extends BaseScreen {
 
     /** 右列：6 个装备槽（空槽虚线感暗框，不写「空」字）。 */
     private void renderRightSlots() {
-        UiKit.text(batch, game.assets.font, "装备部位", 812, 556, 200,
+        UiKit.text(batch, game.assets.font, "装备部位", 812, 532, 200,
                 Align.left, UiKit.FS_BODY, UiKit.TEXT_DIM);
 
         for (int s = 0; s < 6; s++) {
@@ -239,16 +239,16 @@ public class BagScreen extends BaseScreen {
 
     /** 套装效果小框：与底部按钮分家，置于右列下方，右侧留出符文按钮位。 */
     private void renderSetPanel() {
-        UiKit.panel(batch, 796, 30, 220, 96, UiKit.PURPLE_SOFT);
-        UiKit.text(batch, game.assets.font, "套装效果 (2/4/6)", 810, 108, 196,
+        UiKit.panel(batch, 796, 24, 220, 116, UiKit.PURPLE_SOFT);
+        UiKit.text(batch, game.assets.font, "套装效果 (2/4/6)", 810, 118, 196,
                 Align.left, UiKit.FS_SMALL, UiKit.PURPLE);
         int[] c = setCounts();
         UiKit.text(batch, game.assets.font,
                 "裂隙 " + c[0] + " 虚空 " + c[1] + " 破晓 " + c[2],
-                810, 80, 196, Align.left, 0.65f, UiKit.TEXT_LIGHT);
+                810, 88, 196, Align.left, 0.6f, UiKit.TEXT_LIGHT);
         UiKit.text(batch, game.assets.font,
                 "追猎 " + c[3] + " 炎烬 " + c[4],
-                810, 52, 196, Align.left, 0.65f, UiKit.TEXT_LIGHT);
+                810, 56, 196, Align.left, 0.6f, UiKit.TEXT_LIGHT);
     }
 
     private int[] setCounts() {

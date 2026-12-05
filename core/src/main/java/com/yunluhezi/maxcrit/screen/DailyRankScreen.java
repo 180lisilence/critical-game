@@ -28,15 +28,15 @@ public class DailyRankScreen extends BaseScreen {
     private final Rectangle btnBack = new Rectangle(36, 30, 120, 56);
     private String infoText = "";
 
-    private static final float TASK_Y0 = 556f;
-    private static final float TASK_H = 54f;
+    private static final float TASK_Y0 = 542f;
+    private static final float TASK_H = 96f;
 
     public DailyRankScreen(MaxCritGame game) {
         super(game);
         this.batch = new SpriteBatch();
         this.table = DailyDef.builtin();
         for (int i = 0; i < table.size(); i++) {
-            taskBoxes.add(new Rectangle(60, TASK_Y0 - i * TASK_H, 1160, TASK_H - 6f));
+            taskBoxes.add(new Rectangle(60, TASK_Y0 - i * TASK_H, 1160, TASK_H - 8f));
         }
         // 进入屏即按自然日刷新基线与领取记录
         DailySystem.refresh(game.saveManager.data(), table);
@@ -51,15 +51,12 @@ public class DailyRankScreen extends BaseScreen {
         batch.setColor(0.04f, 0.02f, 0.08f, 1f);
         Ui.rect(batch, 0, 0, 1280, 720);
 
-        UiKit.drawLabel(batch, game.assets.font, "每日任务 · 战绩榜", 0, 650, 1280,
+        UiKit.drawLabel(batch, game.assets.font, "每日任务 · 战绩榜", 0, 688, 1280,
                 Align.center, UiKit.FS_BIG, UiKit.TEXT_LIGHT, true);
 
         SaveData d = game.saveManager.data();
 
         // ---- 每日任务 ----
-        UiKit.text(batch, game.assets.font, "每日任务（每日 0 点刷新）", 60, 606, 400,
-                Align.left, UiKit.FS_SMALL, UiKit.PURPLE);
-
         for (int i = 0; i < table.size(); i++) {
             DailyDef def = table.get(i);
             Rectangle box = taskBoxes.get(i);
@@ -74,32 +71,39 @@ public class DailyRankScreen extends BaseScreen {
             Ui.rect(batch, box.x, box.y, box.width, box.height);
 
             Color nameColor = claimed ? UiKit.TEXT_DIM : done ? UiKit.GOLD : UiKit.TEXT_LIGHT;
-            UiKit.drawLabel(batch, game.assets.font, def.name, box.x + 24, box.y + 26, 260,
+            // 主行：名称（左）→ 进度（左）→ 奖励（右对齐）→ 状态（最右独立段）
+            UiKit.drawLabel(batch, game.assets.font, def.name, box.x + 24, box.y + 58, 200,
                     Align.left, UiKit.FS_BODY, nameColor, true);
-            UiKit.text(batch, game.assets.font, def.desc, box.x + 300, box.y + 26, 420,
-                    Align.left, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
 
             String prog = "进度 " + (int) Math.min(progress, def.target) + "/" + (int) def.target;
-            UiKit.text(batch, game.assets.font, prog, box.x + 740, box.y + 26, 160,
+            UiKit.text(batch, game.assets.font, prog, box.x + 280, box.y + 58, 210,
                     Align.left, UiKit.FS_SMALL, UiKit.TEXT_DIM);
 
             String state = claimed ? "已领取" : done ? "点击领取" : "未达成";
-            UiKit.text(batch, game.assets.font, rewardText(def) + "　" + state,
-                    box.x + box.width - 300, box.y + 26, 280,
+            // 奖励段右对齐到状态列左侧，状态段最右独立，二者预留间距不叠压
+            UiKit.text(batch, game.assets.font, rewardText(def),
+                    box.x + 470, box.y + 58, 470,
                     Align.right, UiKit.FS_SMALL, claimed ? UiKit.TEXT_DIM : UiKit.GOLD);
+            UiKit.text(batch, game.assets.font, state,
+                    box.x + 958, box.y + 58, 180,
+                    Align.right, UiKit.FS_SMALL, nameColor);
+
+            // 次行：任务描述（折到名称下方，与主行留足行距，避免上下穿叠）
+            UiKit.text(batch, game.assets.font, def.desc, box.x + 24, box.y + 18, 760,
+                    Align.left, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
         }
 
         // ---- 本地战绩榜 ----
-        UiKit.text(batch, game.assets.font, "本地战绩榜（按伤害降序）", 60, 330, 400,
+        UiKit.text(batch, game.assets.font, "本地战绩榜（按伤害降序）", 60, 214, 400,
                 Align.left, UiKit.FS_SMALL, UiKit.PURPLE);
         com.badlogic.gdx.utils.Array<String> rows = RankSystem.leaderboard(d);
         int shown = Math.min(8, rows.size);
         for (int i = 0; i < shown; i++) {
-            UiKit.text(batch, game.assets.font, rows.get(i), 60, 296f - i * 30f, 900,
+            UiKit.text(batch, game.assets.font, rows.get(i), 60, 180f - i * 28f, 900,
                     Align.left, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
         }
         if (rows.isEmpty()) {
-            UiKit.text(batch, game.assets.font, "暂无战绩，先去打一局吧", 60, 296, 600,
+            UiKit.text(batch, game.assets.font, "暂无战绩，先去打一局吧", 60, 180, 600,
                     Align.left, UiKit.FS_SMALL, UiKit.TEXT_DIM);
         }
 

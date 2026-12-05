@@ -85,6 +85,12 @@ public class SaveManager {
         public Map<String, Float> dailyBaseline = new LinkedHashMap<>();
         /** 本地历史战绩榜（编码行，按伤害降序截断）。 */
         public Array<String> runHistory = new Array<>();
+        /** 设置：是否在进入主菜单时展示更新公告（默认开）。 */
+        public boolean showNotice = true;
+        /** 设置：进入主菜单时是否后台自动检查更新（默认开；手动检查始终可用）。 */
+        public boolean autoUpdate = true;
+        /** 设置：是否跳过开屏健康/癫痫提示页（默认否，仍先阅读提示）。 */
+        public boolean skipWarning = false;
     }
 
     private final PlatformBridge platform;
@@ -213,6 +219,9 @@ public class SaveManager {
         sb.append(",\"dailyClaimed\":").append(strArray(d.dailyClaimed));
         sb.append(",\"dailyBaseline\":").append(floatMap(d.dailyBaseline));
         sb.append(",\"runHistory\":").append(strArray(d.runHistory));
+        sb.append(",\"showNotice\":").append(d.showNotice);
+        sb.append(",\"autoUpdate\":").append(d.autoUpdate);
+        sb.append(",\"skipWarning\":").append(d.skipWarning);
         sb.append('}');
         return sb.toString();
     }
@@ -252,6 +261,9 @@ public class SaveManager {
         sb.append(",\"dailyClaimed\":").append(strArray(v.get("dailyClaimed")));
         sb.append(",\"dailyBaseline\":").append(floatMap(v.get("dailyBaseline")));
         sb.append(",\"runHistory\":").append(strArray(v.get("runHistory")));
+        sb.append(",\"showNotice\":").append(v.getBoolean("showNotice", true));
+        sb.append(",\"autoUpdate\":").append(v.getBoolean("autoUpdate", true));
+        sb.append(",\"skipWarning\":").append(v.getBoolean("skipWarning", false));
         sb.append('}');
         return sb.toString();
     }
@@ -314,6 +326,9 @@ public class SaveManager {
             d.dailyClaimed = toArray(v.get("dailyClaimed"));
             d.dailyBaseline = toFloatMap(v.get("dailyBaseline"));
             d.runHistory = toArray(v.get("runHistory"));
+            d.showNotice = v.getBoolean("showNotice", true);
+            d.autoUpdate = v.getBoolean("autoUpdate", true);
+            d.skipWarning = v.getBoolean("skipWarning", false);
             // 解锁/成就/天赋等列表语义上不允许重复，往返后统一去重
             d.unlockedEquips = dedupe(d.unlockedEquips);
             d.talents = dedupe(d.talents);

@@ -7,21 +7,22 @@ import com.badlogic.gdx.utils.Align;
 import com.yunluhezi.maxcrit.util.Ui;
 
 /**
- * 进入应用时展示的项目收尾公告弹窗。
+ * 进入应用时展示的更新公告弹窗。
  * 居中面板 + 公告正文 + 单按钮「知道了」；弹窗可见期间拦截触摸，不穿透到主菜单。
  * 平台无关，SpriteBatch + 位图字体，与暂停 / 结算弹窗同风格。
  */
 public class NoticeDialog {
 
     private static final float W = 660f;
-    private static final float H = 450f;
+    private static final float H = 480f;
     private static final float X = (1280f - W) / 2f;
     private static final float Y = (720f - H) / 2f;
 
-    private static final String TITLE = "项目已收尾";
+    private static final String TITLE = "更新公告";
     private static final String BODY =
-            "本版本为《重生之满级暴击》最终版本，后续不再进行内容更新与维护。"
-            + "已有的存档、成就与玩法保持现状，感谢一路游玩，祝冒险愉快。";
+            "本次更新：优化任务界面排版，修复文字叠压；"
+            + "新增公告、自动更新、跳过开屏提示三项设置开关。"
+            + "感谢游玩，祝冒险愉快。";
 
     public boolean visible = false;
 
@@ -33,7 +34,7 @@ public class NoticeDialog {
 
     private void layout() {
         float bw = 400f, bh = 60f;
-        btnOk.set((1280f - bw) / 2f, Y + 34f, bw, bh);
+        btnOk.set((1280f - bw) / 2f, Y + 28f, bw, bh);
     }
 
     public void show() {
@@ -69,7 +70,7 @@ public class NoticeDialog {
                 UiKit.FS_HEADER, UiKit.GOLD, true);
 
         // 公告正文（自动折行）
-        UiKit.textWrap(batch, font, BODY, X + 40f, Y + H - 140f, W - 80f,
+        UiKit.textWrap(batch, font, BODY, X + 40f, Y + H - 138f, W - 80f,
                 Align.center, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
 
         // 按钮

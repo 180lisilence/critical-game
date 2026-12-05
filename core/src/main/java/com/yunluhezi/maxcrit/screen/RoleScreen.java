@@ -33,7 +33,7 @@ public class RoleScreen extends BaseScreen {
         this.batch = new SpriteBatch();
         table.addAll(RoleDef.builtin());
         for (int i = 0; i < table.size(); i++) {
-            boxes.add(new Rectangle(60, 486f - i * 150f, 1160, 146));
+            boxes.add(new Rectangle(60, 478f - i * 146f, 1160, 142));
         }
         Gdx.input.setInputProcessor(this);
     }
@@ -46,7 +46,7 @@ public class RoleScreen extends BaseScreen {
         batch.setColor(0.04f, 0.02f, 0.08f, 1f);
         Ui.rect(batch, 0, 0, 1280, 720);
 
-        UiKit.drawLabel(batch, game.assets.font, "角 色 选 择", 0, 656, 1280,
+        UiKit.drawLabel(batch, game.assets.font, "角 色 选 择", 0, 690, 1280,
                 Align.center, UiKit.FS_BIG, UiKit.TEXT_LIGHT, true);
 
         SaveData d = game.saveManager.data();

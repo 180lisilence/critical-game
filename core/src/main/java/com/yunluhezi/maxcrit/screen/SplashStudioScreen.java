@@ -55,6 +55,15 @@ public class SplashStudioScreen extends BaseScreen {
         batch.end();
 
         if (timer >= DURATION) {
+            advance();
+        }
+    }
+
+    /** 按「跳过开屏提示」设置决定下一屏：跳过则直达标题页，否则先看健康提示。 */
+    private void advance() {
+        if (game.saveManager != null && game.saveManager.data().skipWarning) {
+            game.setScreen(new GameLogoScreen(game));
+        } else {
             game.setScreen(new WarningScreen(game));
         }
     }
@@ -62,7 +71,7 @@ public class SplashStudioScreen extends BaseScreen {
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
         // 点击可提前跳过本屏
-        game.setScreen(new WarningScreen(game));
+        advance();
         return true;
     }
 
