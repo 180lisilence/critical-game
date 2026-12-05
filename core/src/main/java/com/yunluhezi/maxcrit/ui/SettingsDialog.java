@@ -166,10 +166,10 @@ public class SettingsDialog {
                                 Rectangle minus, Rectangle plus, float rowY) {
         font.setColor(0.9f, 0.9f, 0.95f, 1f);
         font.getData().setScale(1.0f);
-        font.draw(batch, label, X + 50f, rowY + 18f, 150f, Align.left, false);
+        font.draw(batch, label, X + 50f, rowY + 18f, 120f, Align.left, false);
 
         font.setColor(1f, 0.9f, 0.6f, 1f);
-        font.draw(batch, (int) (value * 100) + "%", minus.x - 100f, rowY + 18f, 90f, Align.center, false);
+        font.draw(batch, (int) (value * 100) + "%", minus.x - 96f, rowY + 18f, 86f, Align.right, false);
 
         drawMiniButton(batch, font, minus, "－");
         drawMiniButton(batch, font, plus, "＋");

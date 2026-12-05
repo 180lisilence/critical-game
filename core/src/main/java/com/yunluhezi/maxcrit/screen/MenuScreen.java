@@ -169,20 +169,20 @@ public class MenuScreen extends BaseScreen {
         SaveData d = save.data();
         UiKit.panel(batch, 30, 560, 280, 116, UiKit.PURPLE_SOFT);
         float x = 50f;
-        UiKit.text(batch, game.assets.font, "回溯印记", x, 656, 120, Align.left,
+        UiKit.text(batch, game.assets.font, "回溯印记", x, 656, 100, Align.left,
                 UiKit.FS_SMALL, UiKit.TEXT_DIM);
-        UiKit.text(batch, game.assets.font, String.valueOf(d.echoMarks), x + 130, 656, 120,
-                Align.left, UiKit.FS_SMALL, UiKit.GOLD);
+        UiKit.text(batch, game.assets.font, String.valueOf(d.echoMarks), 150, 656, 140,
+                Align.right, UiKit.FS_SMALL, UiKit.GOLD);
 
-        UiKit.text(batch, game.assets.font, "最高层数", x, 620, 120, Align.left,
+        UiKit.text(batch, game.assets.font, "最高层数", x, 620, 100, Align.left,
                 UiKit.FS_SMALL, UiKit.TEXT_DIM);
-        UiKit.text(batch, game.assets.font, String.valueOf(d.maxTowerFloor), x + 130, 620, 120,
-                Align.left, UiKit.FS_SMALL, new com.badlogic.gdx.graphics.Color(0.75f, 0.85f, 1f, 1f));
+        UiKit.text(batch, game.assets.font, String.valueOf(d.maxTowerFloor), 150, 620, 140,
+                Align.right, UiKit.FS_SMALL, new com.badlogic.gdx.graphics.Color(0.75f, 0.85f, 1f, 1f));
 
-        UiKit.text(batch, game.assets.font, "最大暴击", x, 584, 120, Align.left,
+        UiKit.text(batch, game.assets.font, "最大暴击", x, 584, 100, Align.left,
                 UiKit.FS_SMALL, UiKit.TEXT_DIM);
-        UiKit.text(batch, game.assets.font, String.valueOf((int) d.biggestCrit), x + 130, 584, 120,
-                Align.left, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
+        UiKit.text(batch, game.assets.font, String.valueOf((int) d.biggestCrit), 150, 584, 140,
+                Align.right, UiKit.FS_SMALL, UiKit.TEXT_LIGHT);
     }
 
     /** 子菜单图标行：图标底 + 图标 + 下方小字。 */

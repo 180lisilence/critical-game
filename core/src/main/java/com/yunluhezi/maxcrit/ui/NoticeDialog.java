@@ -32,7 +32,7 @@ public class NoticeDialog {
     }
 
     private void layout() {
-        float bw = 260f, bh = 60f;
+        float bw = 400f, bh = 60f;
         btnOk.set((1280f - bw) / 2f, Y + 34f, bw, bh);
     }
 

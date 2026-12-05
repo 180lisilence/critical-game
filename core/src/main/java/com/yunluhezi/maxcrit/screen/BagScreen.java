@@ -26,7 +26,7 @@ public class BagScreen extends BaseScreen {
     private final List<EquipDef> table = new ArrayList<>();
     private final List<Rectangle> slotBoxes = new ArrayList<>();
     private final Rectangle btnBack = new Rectangle(36, 30, 120, 52);
-    private final Rectangle btnRune = new Rectangle(1100, 30, 120, 52);
+    private final Rectangle btnRune = new Rectangle(1040, 30, 180, 52);
     private final Rectangle btnWear = new Rectangle(472, 128, 260, 52);
     private final Rectangle btnForge = new Rectangle(472, 64, 260, 52);
 
@@ -153,8 +153,8 @@ public class BagScreen extends BaseScreen {
 
         // 滚动提示（列表区下方，不与条目重叠）
         if (maxScroll() > 0.1f) {
-            UiKit.text(batch, game.assets.font, "滑动查看更多", 52, 128, 200,
-                    Align.left, 0.6f, UiKit.TEXT_DIM);
+            UiKit.text(batch, game.assets.font, "滑动查看更多", 56, 128, 240,
+                    Align.left, 0.7f, UiKit.TEXT_LIGHT);
         }
     }
 
@@ -239,16 +239,16 @@ public class BagScreen extends BaseScreen {
 
     /** 套装效果小框：与底部按钮分家，置于右列下方，右侧留出符文按钮位。 */
     private void renderSetPanel() {
-        UiKit.panel(batch, 796, 30, 256, 96, UiKit.PURPLE_SOFT);
-        UiKit.text(batch, game.assets.font, "套装效果 (2/4/6)", 812, 108, 228,
-                Align.left, UiKit.FS_BODY, UiKit.PURPLE);
+        UiKit.panel(batch, 796, 30, 220, 96, UiKit.PURPLE_SOFT);
+        UiKit.text(batch, game.assets.font, "套装效果 (2/4/6)", 810, 108, 196,
+                Align.left, UiKit.FS_SMALL, UiKit.PURPLE);
         int[] c = setCounts();
         UiKit.text(batch, game.assets.font,
                 "裂隙 " + c[0] + " 虚空 " + c[1] + " 破晓 " + c[2],
-                812, 80, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
+                810, 80, 196, Align.left, 0.65f, UiKit.TEXT_LIGHT);
         UiKit.text(batch, game.assets.font,
                 "追猎 " + c[3] + " 炎烬 " + c[4],
-                812, 52, 228, Align.left, 0.65f, UiKit.TEXT_LIGHT);
+                810, 52, 196, Align.left, 0.65f, UiKit.TEXT_LIGHT);
     }
 
     private int[] setCounts() {

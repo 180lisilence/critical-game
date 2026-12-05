@@ -75,7 +75,7 @@ public class RoleScreen extends BaseScreen {
             UiKit.text(batch, game.assets.font, r.desc, box.x + 24, box.y + 66, 560,
                     Align.left, UiKit.FS_SMALL, unlocked ? UiKit.TEXT_LIGHT : UiKit.TEXT_DIM);
 
-            String stats = "生命 ×" + trim(r.hpMul) + "　攻击 ×" + trim(r.attackMul)
+            String stats = "生命 × " + trim(r.hpMul) + "　攻击 × " + trim(r.attackMul)
                     + (r.critRateBonus > 0 ? "　暴击 +" + (int) r.critRateBonus + "%" : "");
             UiKit.text(batch, game.assets.font, stats, box.x + 24, box.y + 24, 560,
                     Align.left, UiKit.FS_SMALL, UiKit.PURPLE);

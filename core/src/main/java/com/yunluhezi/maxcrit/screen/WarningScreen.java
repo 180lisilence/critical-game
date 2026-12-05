@@ -31,7 +31,7 @@ public class WarningScreen extends BaseScreen {
     public WarningScreen(MaxCritGame game) {
         super(game);
         this.batch = new SpriteBatch();
-        this.btnOk = new Rectangle(440, 138, 400, 80);
+        this.btnOk = new Rectangle(320, 138, 640, 80);
     }
 
     @Override

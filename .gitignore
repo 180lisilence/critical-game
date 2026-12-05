@@ -84,3 +84,9 @@ pcduan/
 # UI 审计截图原件（证据留本地，台账 Markdown 入库）
 docs/ui-audit/after/
 docs/ui-audit/before/
+docs/ui-audit/before2_vc16/
+docs/ui-audit/after2_vc17/
+
+# 无头自测运行存档（本机产物，不入库）
+selftest_save.json
+selftest_save_new.json
