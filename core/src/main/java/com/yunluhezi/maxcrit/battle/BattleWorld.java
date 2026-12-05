@@ -663,18 +663,18 @@ public class BattleWorld {
                 case "sk_gen_greed": expGainMul *= (1f + v / 100f); break;
                 case "sk_gen_god": buffMul *= (1f + v / 100f); break;
 
-                // ===== 超武（进化形态）：基础技能满级后由 SkillSystem 替换入池 =====
-                case "sk_crit_1_ex": styleMul *= (1f + 45f / 100f); break;
-                case "sk_crit_2_ex": extraCritRate += 12f; extraCritDamage += 25f; break;
-                case "sk_swift_1_ex": attackSpeedMul *= (1f + 30f / 100f); break;
-                case "sk_void_1_ex": summonCap += 2; spawnSummon(); spawnSummon(); break;
+                // ===== 超武（进化形态）：数值统一读配置 value 字段，不在代码内写死 =====
+                case "sk_crit_1_ex": styleMul *= (1f + v / 100f); break;
+                case "sk_crit_2_ex": extraCritRate += v; extraCritDamage += d.value2; break;
+                case "sk_swift_1_ex": attackSpeedMul *= (1f + v / 100f); break;
+                case "sk_void_1_ex": summonCap += (int) v; spawnSummon(); spawnSummon(); break;
                 case "sk_bul_1_ex": {
-                    float add = baseMaxHp * 40f / 100f;
+                    float add = baseMaxHp * v / 100f;
                     player.maxHp += add;
                     player.curHp += add;
                     break;
                 }
-                case "sk_reb_3_ex": cdReduction += 35f; break;
+                case "sk_reb_3_ex": cdReduction += v; break;
                 default: break;
             }
         }

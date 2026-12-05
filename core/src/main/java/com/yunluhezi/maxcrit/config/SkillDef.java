@@ -21,6 +21,8 @@ public class SkillDef {
     public String upgradeTo;
     /** 技能效果参数（按类型解释）。 */
     public float value = 0f;
+    /** 第二效果参数（同一条技能需要两个数值时使用，如超武暴击率/爆伤）；单数值技能留 0。 */
+    public float value2 = 0f;
     /** 图标资源名（assets/textures/icons/ 下）。 */
     public String icon;
     /**

@@ -54,7 +54,7 @@ public class GameScreen extends BaseScreen {
         super(game);
         this.mode = mode;
         this.batch = new SpriteBatch();
-        this.vp = new FitViewport(1280, 720);
+        this.vp = new FitViewport(MaxCritGame.DESIGN_W, MaxCritGame.DESIGN_H);
 
         // 计算入局属性
         MetaProgress.Stats stats = MetaProgress.compute(

@@ -14,6 +14,20 @@ import java.util.List;
  */
 public class MetaProgress {
 
+    // ===== 回溯印记永久加成常量（每枚印记提供的面板增量） =====
+    /** 每枚印记提供的暴击率（%）。 */
+    private static final float ECHO_CRIT_RATE_PER = 1.5f;
+    /** 每枚印记提供的爆伤（%）。 */
+    private static final float ECHO_CRIT_DMG_PER = 4f;
+    /** 印记全局乘区系数（预留）。 */
+    private static final float ECHO_MUL_PER = 0.015f;
+    /** 无定义旧符文兜底：暴击率（%）。 */
+    private static final float FALLBACK_RUNE_CRIT_RATE = 1.5f;
+    /** 无定义旧符文兜底：爆伤（%）。 */
+    private static final float FALLBACK_RUNE_CRIT_DMG = 5f;
+    /** 锻造每级属性线性倍率（6%/级）。 */
+    private static final float FORGE_PER_LEVEL_MUL = 0.06f;
+
     /** 局内战斗属性（进入对局时的基础面板）。 */
     public static class Stats {
         public float maxHp = 100f;
@@ -41,10 +55,10 @@ public class MetaProgress {
                                 List<TalentDef> talentTable, List<RuneDef> runeTable) {
         Stats s = new Stats();
 
-        // --- 回溯印记：每枚永久 +1.5% 暴击率、+4% 爆伤 ---
-        float echoMul = 1f + sd.echoMarks * 0.015f;
-        s.critRate = 5f + sd.echoMarks * 1.5f;
-        s.critDamage = 50f + sd.echoMarks * 4f;
+        // --- 回溯印记：每枚永久 +暴击率 / 爆伤（系数见类常量） ---
+        float echoMul = 1f + sd.echoMarks * ECHO_MUL_PER;
+        s.critRate = 5f + sd.echoMarks * ECHO_CRIT_RATE_PER;
+        s.critDamage = 50f + sd.echoMarks * ECHO_CRIT_DMG_PER;
 
         // --- 神装 ---
         int setCounts[] = new int[8];
@@ -53,11 +67,11 @@ public class MetaProgress {
             if (eqId == null) continue;
             EquipDef def = find(equipTable, eqId);
             if (def == null) continue;
-            // 锻造强化等级：线性倍率（每级 +6%，封顶 15 级），不做平方/指数膨胀
+            // 锻造强化等级：线性倍率（每级 +6%，封顶 ForgeSystem.MAX_LEVEL），不做平方/指数膨胀
             int lvl = 0;
             Integer lv = sd.equipLevels == null ? null : sd.equipLevels.get(eqId);
-            if (lv != null) lvl = Math.max(0, Math.min(15, lv));
-            float mul = 1f + lvl * 0.06f;
+            if (lv != null) lvl = Math.max(0, Math.min(ForgeSystem.MAX_LEVEL, lv));
+            float mul = 1f + lvl * FORGE_PER_LEVEL_MUL;
             s.critRate += def.critRate * mul;
             s.critDamage += def.critDamage * mul;
             s.attack += def.attack * mul;
@@ -97,8 +111,8 @@ public class MetaProgress {
                     s.maxHp += r.hp;
                     s.moveSpeed += r.moveSpeed;
                 } else {
-                    s.critRate += 1.5f;
-                    s.critDamage += 5f;
+                    s.critRate += FALLBACK_RUNE_CRIT_RATE;
+                    s.critDamage += FALLBACK_RUNE_CRIT_DMG;
                 }
             }
         }

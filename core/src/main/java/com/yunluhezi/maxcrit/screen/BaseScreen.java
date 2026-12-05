@@ -6,6 +6,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.yunluhezi.maxcrit.core.MaxCritGame;
 
 /**
  * 所有 Screen 的公共基类：统一输入处理与视口。
@@ -26,8 +27,8 @@ public abstract class BaseScreen extends InputAdapter implements Screen {
 
     public BaseScreen(com.yunluhezi.maxcrit.core.MaxCritGame game) {
         this.game = game;
-        this.vp = new FitViewport(1280, 720);
-        this.uiVp = new FitViewport(1280, 720);
+        this.vp = new FitViewport(MaxCritGame.DESIGN_W, MaxCritGame.DESIGN_H);
+        this.uiVp = new FitViewport(MaxCritGame.DESIGN_W, MaxCritGame.DESIGN_H);
         if (Gdx.graphics != null) {
             uiVp.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
         }
