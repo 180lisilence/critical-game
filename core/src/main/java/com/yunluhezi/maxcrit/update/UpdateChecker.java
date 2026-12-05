@@ -26,13 +26,12 @@ import java.security.MessageDigest;
 public class UpdateChecker {
 
     /**
-     * 清单源，按顺序回退：主源走 8443 HTTPS 反代（公网稳定，8081 直链在部分移动网络被重置），
-     * 其次 8081 直链，最后仓库内静态清单（随版本提交到 main 分支）。
+     * 清单源，按顺序回退：全部走 HTTPS 加密传输，避免明文 HTTP 被中间人篡改清单 / 安装包地址。
+     * 主源为 8443 HTTPS 反代，最后回退仓库内静态清单（随版本提交到 main 分支）。
      * 换机 / 换域名只需调整本列表，无需改动其它代码。
      */
     public static final String[] MANIFEST_URLS = {
             "https://lizyi.asia:8443/updater/manifest.json",
-            "http://59.110.105.227:8081/updater/manifest.json",
             "https://raw.githubusercontent.com/180lisilence/critical-game/main/updater-manifest.json"
     };
 
@@ -206,7 +205,15 @@ public class UpdateChecker {
 
     private interface Progress { void on(float ratio); }
 
+    /** 清单 / 下载仅允许 HTTPS，拒绝明文 HTTP，防止中间人篡改更新包地址。 */
+    private static void requireHttps(String urlStr) {
+        if (urlStr == null || !urlStr.startsWith("https://")) {
+            throw new SecurityException("仅允许 HTTPS 地址，拒绝明文连接: " + urlStr);
+        }
+    }
+
     private long downloadTo(String urlStr, File dest, long expectSize, Progress p) throws Exception {
+        requireHttps(urlStr);
         HttpURLConnection conn = null;
         try {
             URL url = new URL(urlStr);
@@ -265,6 +272,7 @@ public class UpdateChecker {
 
     private static byte[] httpGet(String urlStr) throws Exception {
         HttpURLConnection conn = null;
+        requireHttps(urlStr);
         try {
             URL url = new URL(urlStr);
             conn = (HttpURLConnection) url.openConnection();
