@@ -93,6 +93,10 @@ public class EquipDef {
         // 虚空 / 破晓补件（每套均衡到 3 件）
         add(list, "eq_amn_03", "虚空垂饰", "amulet", 3, 9f, 28f, 0f, 25f, 0f, "set_void", "equip_amulet");
         add(list, "eq_rng_04", "破晓戒印", "ring", 3, 14f, 30f, 0f, 0f, 8f, "set_dawn", "equip_ring");
+        // 追猎 / 破晓 / 炎烬 补件（兜盔 / 披风 / 战靴，补齐空缺部位）
+        add(list, "eq_hlm_02", "游侠兜盔", "helmet", 2, 4f, 10f, 4f, 10f, 8f, "set_stalker", "equip_helmet");
+        add(list, "eq_cape_02", "破晓披风", "cape", 3, 10f, 28f, 0f, 30f, 6f, "set_dawn", "equip_cape");
+        add(list, "eq_bts_03", "炎烬战靴", "boots", 3, 6f, 18f, 0f, 0f, 16f, "set_ember", "equip_boots");
         return list;
     }
 

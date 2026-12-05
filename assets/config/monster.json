@@ -31,6 +31,21 @@
    "texture": "enemy_golem", "ai": "charger"
   },
   {
+   "id": "mon_bat", "name": "疾翼蝠", "hp": 26, "speed": 108, "damage": 8,
+   "critResist": 0, "exp": 3, "radius": 18, "elite": false, "boss": false,
+   "texture": "enemy_demon", "ai": "chase", "affix": "swift", "affixValue": 0
+  },
+  {
+   "id": "mon_cult", "name": "蚀影术士", "hp": 44, "speed": 72, "damage": 10,
+   "critResist": 8, "exp": 5, "radius": 22, "elite": false, "boss": false,
+   "texture": "enemy_demon", "ai": "chase", "affix": "resist", "affixValue": 8
+  },
+  {
+   "id": "mon_beetle", "name": "岩甲甲虫", "hp": 105, "speed": 42, "damage": 13,
+   "critResist": 0, "exp": 7, "radius": 28, "elite": false, "boss": false,
+   "texture": "enemy_stone", "ai": "chase", "affix": "shield", "affixValue": 80
+  },
+  {
    "id": "mon_elite", "name": "深渊精英", "hp": 260, "speed": 60, "damage": 22,
    "critResist": 15, "exp": 15, "radius": 38, "elite": true, "boss": false,
    "texture": "enemy_demon", "ai": "chase"
@@ -49,6 +64,11 @@
    "id": "mon_elite_resist", "name": "磐石守卫", "hp": 280, "speed": 45, "damage": 17,
    "critResist": 30, "exp": 16, "radius": 34, "elite": true, "boss": false,
    "texture": "enemy_golem", "ai": "chase", "affix": "resist", "affixValue": 15
+  },
+  {
+   "id": "mon_elite_swift", "name": "疾风猎手", "hp": 250, "speed": 100, "damage": 19,
+   "critResist": 5, "exp": 16, "radius": 36, "elite": true, "boss": false,
+   "texture": "enemy_demon", "ai": "chase", "affix": "swift", "affixValue": 0
   },
   {
    "id": "mon_boss", "name": "裂隙主宰", "hp": 1200, "speed": 45, "damage": 30,

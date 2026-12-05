@@ -155,10 +155,14 @@ public class ConfigHub {
         m(l, "mon_wisp", "幽光浮灵", 24, 95, 7, 0, 4, 18, "enemy_demon", "chase", false, false, "swift", 0);
         m(l, "mon_spitter", "酸蚀爬虫", 36, 70, 9, 0, 5, 20, "enemy_stone", "chase", false, false, "explode", 14);
         m(l, "mon_brute", "裂地蛮兵", 90, 48, 14, 5, 7, 28, "enemy_golem", "charger", false, false, null, 0);
+        m(l, "mon_bat", "疾翼蝠", 26, 108, 8, 0, 3, 18, "enemy_demon", "chase", false, false, "swift", 0);
+        m(l, "mon_cult", "蚀影术士", 44, 72, 10, 8, 5, 22, "enemy_demon", "chase", false, false, "resist", 8);
+        m(l, "mon_beetle", "岩甲甲虫", 105, 42, 13, 0, 7, 28, "enemy_stone", "chase", false, false, "shield", 80);
         m(l, "mon_elite", "深渊精英", 260, 60, 22, 15, 15, 38, "enemy_demon", "chase", true, false, null, 0);
         m(l, "mon_elite_shield", "圣域卫士", 300, 55, 20, 10, 16, 36, "enemy_golem", "chase", true, false, "shield", 120);
         m(l, "mon_elite_split", "分裂母体", 240, 52, 18, 5, 15, 34, "enemy_stone", "chase", true, false, "split", 0);
         m(l, "mon_elite_resist", "磐石守卫", 280, 45, 17, 30, 16, 34, "enemy_golem", "chase", true, false, "resist", 15);
+        m(l, "mon_elite_swift", "疾风猎手", 250, 100, 19, 5, 16, 36, "enemy_demon", "chase", true, false, "swift", 0);
         m(l, "mon_boss", "裂隙主宰", 1200, 45, 30, 25, 60, 60, "enemy_golem", "chase", true, true, null, 0);
         m(l, "mon_boss_2", "深渊吞噬者", 1400, 50, 34, 20, 70, 58, "enemy_demon", "charger", true, true, "explode", 60);
         return l;

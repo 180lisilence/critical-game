@@ -48,6 +48,7 @@ public class LogicSelfTest {
         testRankSystem();
         testLootSystem();
         testSeasonSystem();
+        testContentPool();
 
         System.out.println();
         System.out.println("========================================");
@@ -955,5 +956,43 @@ public class LogicSelfTest {
         MetaProgress.Stats s = new MetaProgress.Stats();
         com.yunluhezi.maxcrit.save.SeasonSystem.apply(s, s0);
         check("嗜血赛季攻击乘算", Math.abs(s.attack - 11f) < 0.01f, "atk=" + s.attack);
+    }
+
+    // ---------- 内容池扩充：新怪物 / 新装备在册且数值不越界 ----------
+    private static void testContentPool() {
+        System.out.println("[内容池扩充]");
+        ConfigHub cfg = new ConfigHub();
+        cfg.loadAll();
+
+        check("怪物条目扩充到 16", cfg.monsters.size() == 16, "n=" + cfg.monsters.size());
+        check("装备条目扩充到 18", cfg.equips.size() == 18, "n=" + cfg.equips.size());
+
+        java.util.Set<String> monIds = new java.util.HashSet<>();
+        for (MonsterDef m : cfg.monsters) monIds.add(m.id);
+        check("新增普通怪在册", monIds.contains("mon_bat") && monIds.contains("mon_cult")
+                && monIds.contains("mon_beetle"), "");
+        MonsterDef swift = null;
+        for (MonsterDef m : cfg.monsters) if ("mon_elite_swift".equals(m.id)) swift = m;
+        check("新增精英在册且非 Boss", swift != null && swift.elite && !swift.boss, "");
+
+        java.util.Set<String> eqIds = new java.util.HashSet<>();
+        for (com.yunluhezi.maxcrit.config.EquipDef e : cfg.equips) eqIds.add(e.id);
+        check("新增装备在册", eqIds.contains("eq_hlm_02") && eqIds.contains("eq_cape_02")
+                && eqIds.contains("eq_bts_03"), "");
+
+        java.util.Set<String> slots = java.util.Set.of(
+                "weapon", "helmet", "cape", "amulet", "boots", "ring");
+        java.util.Set<String> sets = java.util.Set.of(
+                "set_crack", "set_void", "set_dawn", "set_stalker", "set_ember");
+        boolean bounds = true;
+        StringBuilder detail = new StringBuilder();
+        for (com.yunluhezi.maxcrit.config.EquipDef e : cfg.equips) {
+            boolean slotOk = slots.contains(e.slot);
+            boolean setOk = e.setId == null || sets.contains(e.setId);
+            boolean numOk = e.critRate <= 35f && e.critDamage <= 120f && e.attack <= 12f
+                    && e.hp <= 50f && e.moveSpeed <= 25f && e.quality >= 2 && e.quality <= 5;
+            if (!slotOk || !setOk || !numOk) { bounds = false; detail.append(e.id).append(' '); }
+        }
+        check("装备部位/套装/数值不越界", bounds, detail.toString());
     }
 }

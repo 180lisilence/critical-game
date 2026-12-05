@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T04:19:49+08:00",
+  "generatedAt": "2026-12-05T16:12:12+08:00",
   "note": "兜底静态清单：自建更新器不可用时，客户端回退读取本文件，APK 从 GitHub Release 资产下载。随版本更新提交到 main 分支。",
   "apps": [
     {
@@ -8,13 +8,13 @@
       "no": 3,
       "name": "重生之满级暴击",
       "packageName": "com.yunluhezi.maxcrit",
-      "versionCode": 15,
-      "versionName": "1.2.6",
-      "url": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.6/yunshen-1.2.6-vc15.apk",
-      "fallbackUrl": "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-05/3_com.yunluhezi.maxcrit_15_1.2.6.apk",
-      "size": 42495286,
-      "sha256": "4d8738da9e7ab860eb9da4c02893d601f1c546860e3848e746de6ec1d35dd3ba",
-      "notes": "1.2.6 UI 真机复测修复：补全中文字体字符集并去黄底；逐屏校正警告/菜单/角色/图鉴/商店/背包/天赋/成就/设置/暂停/技能/结算的行距字号与分区；结算弹窗加高重排，修复图标压标题、末行压按钮；精简超长文案消除折行叠字。versionCode 15 / versionName 1.2.6。",
+      "versionCode": 16,
+      "versionName": "1.2.7",
+      "url": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.7/yunshen-1.2.7-vc16.apk",
+      "fallbackUrl": "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-05/3_com.yunluhezi.maxcrit_16_1.2.7.apk",
+      "size": 42495550,
+      "sha256": "c2c0b306db4ea15ea623b2b27c2f2a5bf75c369fce1553316ff45228e01a387b",
+      "notes": "1.2.7 内容池扩充：怪物池新增疾翼蝠、蚀影术士、岩甲甲虫、疾风猎手，纳入普通/精英轮转并同步图鉴；神装新增游侠兜盔、破晓披风、炎烬战靴，补齐追猎/破晓/炎烬空缺部位，分别按对局数、回溯印记、无尽层数解锁；属性沿用现有区间，不做数值膨胀。versionCode 16 / versionName 1.2.7。",
       "force": false,
       "updatedAt": "2026-12-05"
     }
