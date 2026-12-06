@@ -8,15 +8,19 @@
       "no": 3,
       "name": "重生之满级暴击",
       "packageName": "com.yunluhezi.maxcrit",
-      "versionCode": 24,
-      "versionName": "1.2.15",
-      "url": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.15/yunshen-1.2.15-vc24.apk",
-      "fallbackUrl": "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-05/3_com.yunluhezi.maxcrit_24_1.2.15.apk",
-      "size": 42495670,
-      "sha256": "e03363f541432258f9a48d24594193ae38fab6a4fb897f7a302c9e13e612a03d",
-      "notes": "1.2.15 开屏温馨提示改为自动加载过渡，无需点击确认；修正全角标点偏上、浮于文字右上角的问题，标点贴近文字底部。versionCode 24 / versionName 1.2.15。",
+      "versionCode": 25,
+      "versionName": "1.2.16",
+      "url": "https://gitee.com/lcllllllliiiiiii/yunshen-ota/releases/download/v1.2.16/yunshen-1.2.16-vc25.apk",
+      "fallbackUrl": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.16/yunshen-1.2.16-vc25.apk",
+      "size": 42495674,
+      "sha256": "b7830dfe14026a494ef1cfe2c26aef4c0528542f63a2e53951f37777d8b0fdf0",
+      "notes": "1.2.16 应用内更新下载支持多来源顺序兜底，主源不通自动切换备用镜像；下载缓冲加大，连接更稳。versionCode 25 / versionName 1.2.16。",
       "force": false,
-      "updatedAt": "2026-12-06"
+      "updatedAt": "2026-12-06",
+      "mirrorUrls": [
+        "https://gitee.com/lcllllllliiiiiii/yunshen-apks/releases/download/apk-archive-2026-12-06/3_com.yunluhezi.maxcrit_25_1.2.16.apk",
+        "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-06/3_com.yunluhezi.maxcrit_25_1.2.16.apk"
+      ]
     }
   ]
 }

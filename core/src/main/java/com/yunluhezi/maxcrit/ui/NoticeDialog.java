@@ -20,9 +20,8 @@ public class NoticeDialog {
 
     private static final String TITLE = "更新公告";
     private static final String BODY =
-            "本次更新：开屏温馨提示改为自动加载过渡，无需点击确认；"
-            + "修正全角标点偏上、浮于文字右上角的问题，标点现已贴近文字底部。"
-            + "感谢游玩，祝冒险愉快。";
+            "本次更新：应用内更新下载支持多来源顺序兜底，主源不通时自动切换备用镜像；"
+            + "下载缓冲加大，连接更稳。感谢游玩，祝冒险愉快。";
 
     public boolean visible = false;
 

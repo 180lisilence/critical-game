@@ -13,6 +13,8 @@ public class UpdateInfo {
     public String url;
     /** 可选下载兜底地址（主地址失败时回退，如 GitHub Release 资产直链）。 */
     public String fallbackUrl = "";
+    /** 额外镜像下载地址（主地址、兜底地址都失败后依次尝试）。 */
+    public java.util.List<String> mirrorUrls = new java.util.ArrayList<>();
     /** 整包字节数；0 表示清单未给。 */
     public long size;
     /** 整包 sha256（小写十六进制）；空串表示不校验。 */

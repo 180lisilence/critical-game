@@ -119,6 +119,13 @@ public class UpdateChecker {
                 info.versionName = v.getString("versionName", "");
                 info.url = v.getString("url", "");
                 info.fallbackUrl = v.getString("fallbackUrl", "");
+                JsonValue mirrors = v.get("mirrorUrls");
+                if (mirrors != null && mirrors.isArray()) {
+                    for (JsonValue m : mirrors) {
+                        String mu = m.asString();
+                        if (mu != null && !mu.isEmpty()) info.mirrorUrls.add(mu);
+                    }
+                }
                 info.size = v.getLong("size", 0L);
                 info.sha256 = v.getString("sha256", "").toLowerCase();
                 info.notes = v.getString("notes", "");
@@ -145,16 +152,33 @@ public class UpdateChecker {
                 apkFile = new File(dir, safeName);
                 File part = new File(dir, safeName + ".part");
 
-                post(() -> cb.onDownloadProgress(0f, "开始下载"));
-                try {
-                    downloadTo(info.url, part, info.size, ratio ->
-                            post(() -> cb.onDownloadProgress(ratio, "下载中")));
-                } catch (Exception mainErr) {
-                    if (info.fallbackUrl == null || info.fallbackUrl.isEmpty()) throw mainErr;
-                    if (part.exists()) part.delete();
-                    post(() -> cb.onDownloadProgress(0f, "主源失败，切换备用下载"));
-                    downloadTo(info.fallbackUrl, part, info.size, ratio ->
-                            post(() -> cb.onDownloadProgress(ratio, "下载中")));
+                java.util.List<String> sources = new java.util.ArrayList<>();
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                addSource(sources, seen, info.url);
+                addSource(sources, seen, info.fallbackUrl);
+                if (info.mirrorUrls != null) {
+                    for (String m : info.mirrorUrls) addSource(sources, seen, m);
+                }
+                if (sources.isEmpty()) throw new IllegalStateException("无可用下载地址");
+
+                Exception lastErr = null;
+                boolean downloaded = false;
+                for (int i = 0; i < sources.size(); i++) {
+                    final int idx = i;
+                    String src = sources.get(i);
+                    try {
+                        post(() -> cb.onDownloadProgress(0f, idx == 0 ? "开始下载" : "切换备用下载"));
+                        downloadTo(src, part, info.size, ratio ->
+                                post(() -> cb.onDownloadProgress(ratio, "下载中")));
+                        downloaded = true;
+                        break;
+                    } catch (Exception e) {
+                        lastErr = e;
+                        if (part.exists()) part.delete();
+                    }
+                }
+                if (!downloaded) {
+                    throw lastErr != null ? lastErr : new IllegalStateException("所有下载源均失败");
                 }
 
                 // sha256 校验（清单给了才做）
@@ -203,6 +227,11 @@ public class UpdateChecker {
         return local;
     }
 
+    private static void addSource(java.util.List<String> out, java.util.Set<String> seen, String url) {
+        if (url == null || url.isEmpty()) return;
+        if (seen.add(url)) out.add(url);
+    }
+
     private interface Progress { void on(float ratio); }
 
     /** 清单 / 下载仅允许 HTTPS，拒绝明文 HTTP，防止中间人篡改更新包地址。 */
@@ -232,7 +261,7 @@ public class UpdateChecker {
 
             try (InputStream in = conn.getInputStream();
                  FileOutputStream out = new FileOutputStream(dest)) {
-                byte[] buf = new byte[1 << 16];
+                byte[] buf = new byte[1 << 17];
                 long done = 0;
                 int n;
                 while ((n = in.read(buf)) != -1) {
