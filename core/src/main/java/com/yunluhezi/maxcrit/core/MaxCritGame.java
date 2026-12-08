@@ -28,6 +28,11 @@ public class MaxCritGame extends Game {
     public com.yunluhezi.maxcrit.save.SaveManager saveManager;
     /** 统一更新器客户端。 */
     public com.yunluhezi.maxcrit.update.UpdateChecker updateChecker;
+    /**
+     * 壳层在 create() 之前预置的更新桥。core 不直接依赖 Android 类型；
+     * 解决启动器主线程早于 GL 线程 create() 注入、platform 尚未建好导致桥丢失的时序竞态。
+     */
+    public com.yunluhezi.maxcrit.update.UpdateBridge preloadedBridge;
     /** 启动失败时的错误信息（非空则说明启动异常）。 */
     public String bootError;
 
@@ -46,6 +51,7 @@ public class MaxCritGame extends Game {
 
             stage = "save";
             platform = new PlatformBridge(this);
+            if (preloadedBridge != null) platform.setUpdateBridge(preloadedBridge);
             updateChecker = new com.yunluhezi.maxcrit.update.UpdateChecker(platform.getUpdateBridge());
             saveManager = new com.yunluhezi.maxcrit.save.SaveManager(platform);
             saveManager.load();

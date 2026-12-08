@@ -56,9 +56,13 @@ public class AndroidLauncher extends AndroidApplication {
 
         try {
             game = new MaxCritGame();
+            // 必须在 initialize（GL 线程）之前预置桥：create() 可能晚于本主线程执行，
+            // 若等 attach 时再取 platform 注入，platform 尚为 null 会把桥丢掉。
+            AndroidUpdateBridge bridge = new AndroidUpdateBridge(this);
+            game.preloadedBridge = bridge;
             initialize(game, buildConfig());
             mark("gdx initialize done");
-            attachUpdateBridge();
+            attachUpdateBridge(bridge);
         } catch (Throwable t) {
             CrashTrap.log("gdx initialize", t);
             mark("gdx initialize FAILED: " + t);
@@ -118,13 +122,19 @@ public class AndroidLauncher extends AndroidApplication {
         }
     }
 
-    /** 启动后把 Android 更新桥接挂到 platform 上，并重建更新检查器。 */
-    private void attachUpdateBridge() {
+    /**
+     * 启动后把 Android 更新桥接挂到 platform 上，并重建更新检查器。
+     * 双保险：无论 GL 线程 create() 是否已跑完，preloadedBridge 都已就位；
+     * 若 platform 已建好则同步补挂并重建 checker，避免持有旧的默认空桥。
+     */
+    private void attachUpdateBridge(AndroidUpdateBridge bridge) {
         try {
-            if (game == null || game.platform == null) return;
-            AndroidUpdateBridge bridge = new AndroidUpdateBridge(this);
-            game.platform.setUpdateBridge(bridge);
-            game.updateChecker = new com.yunluhezi.maxcrit.update.UpdateChecker(bridge);
+            if (game == null || bridge == null) return;
+            game.preloadedBridge = bridge;
+            if (game.platform != null) {
+                game.platform.setUpdateBridge(bridge);
+                game.updateChecker = new com.yunluhezi.maxcrit.update.UpdateChecker(bridge);
+            }
             mark("update bridge attached");
         } catch (Throwable t) {
             CrashTrap.log("attach update bridge", t);

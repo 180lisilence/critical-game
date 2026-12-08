@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T18:30:00+08:00",
+  "generatedAt": "2026-12-08T18:14:24+08:00",
   "note": "兜底静态清单：自建更新器不可用时，客户端回退读取本文件，APK 从 GitHub Release 资产下载。随版本更新提交到 main 分支。",
   "apps": [
     {
@@ -8,18 +8,18 @@
       "no": 3,
       "name": "重生之满级暴击",
       "packageName": "com.yunluhezi.maxcrit",
-      "versionCode": 25,
-      "versionName": "1.2.16",
-      "url": "https://gitee.com/lcllllllliiiiiii/yunshen-ota/releases/download/v1.2.16/yunshen-1.2.16-vc25.apk",
-      "fallbackUrl": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.16/yunshen-1.2.16-vc25.apk",
+      "versionCode": 26,
+      "versionName": "1.2.17",
+      "url": "https://gitee.com/lcllllllliiiiiii/yunshen-ota/releases/download/v1.2.17/yunshen-1.2.17-vc26.apk",
+      "fallbackUrl": "https://github.com/180lisilence/yunshen-ota/releases/download/v1.2.17/yunshen-1.2.17-vc26.apk",
       "size": 42495674,
-      "sha256": "b7830dfe14026a494ef1cfe2c26aef4c0528542f63a2e53951f37777d8b0fdf0",
-      "notes": "1.2.16 应用内更新下载支持多来源顺序兜底，主源不通自动切换备用镜像；下载缓冲加大，连接更稳。versionCode 25 / versionName 1.2.16。",
+      "sha256": "799e4ed11ee701de037f78ab8d89bb39e6f895d59da11a131b47c8aecb87be32",
+      "notes": "1.2.17 修复启动阶段更新桥接注入时序竞态：部分机型更新桥未挂载，安装被误报为「当前平台不支持安装」；现于 GL 线程初始化前预置更新桥并双保险补挂。versionCode 26 / versionName 1.2.17。",
       "force": false,
-      "updatedAt": "2026-12-06",
+      "updatedAt": "2026-12-08",
       "mirrorUrls": [
-        "https://gitee.com/lcllllllliiiiiii/yunshen-apks/releases/download/apk-archive-2026-12-06/3_com.yunluhezi.maxcrit_25_1.2.16.apk",
-        "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-06/3_com.yunluhezi.maxcrit_25_1.2.16.apk"
+        "https://gitee.com/lcllllllliiiiiii/yunshen-apks/releases/download/apk-archive-2026-12-06/3_com.yunluhezi.maxcrit_26_1.2.17.apk",
+        "https://github.com/180lisilence/yunshen-apks/releases/download/apk-archive-2026-12-06/3_com.yunluhezi.maxcrit_26_1.2.17.apk"
       ]
     }
   ]

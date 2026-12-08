@@ -22,6 +22,7 @@ public class PlatformBridge {
         @Override public int getInstalledVersionCode() { return 0; }
         @Override public String getInstalledVersionName() { return ""; }
         @Override public boolean installApk(String absoluteApkPath) { return false; }
+        @Override public String installError() { return "当前平台无应用内安装能力（非 Android 环境）"; }
         @Override public String downloadDir() { return null; }
     };
 
